@@ -2,6 +2,7 @@
 #include "ui/palette.h"
 #include "app/glass.h"
 #include "app/ring_view.h"
+#include "ui/layered.h"
 #include <windows.h>
 #include <shobjidl.h>
 #include <wincodec.h>
@@ -73,7 +74,7 @@ std::vector<uint32_t> wallpaper_view(RectI r, int ow, int oh) {
   DESKTOP_WALLPAPER_POSITION pos = DWPOS_FILL; dw->GetPosition(&pos);
   com_ptr<IWICImagingFactory> wic; com_ptr<IWICBitmapDecoder> d; com_ptr<IWICBitmapFrameDecode> fr; UINT iw = 0, ih = 0;
   if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(wic.put()))) || FAILED(wic->CreateDecoderFromFilename(path.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand, d.put())) || FAILED(d->GetFrame(0, fr.put())) || FAILED(fr->GetSize(&iw, &ih)) || !iw || !ih) return out;
-  auto& M = mi.rcMonitor; float mw = float(M.right - M.left), mh = float(M.bottom - M.top); auto fit = pos == DWPOS_STRETCH ? Fit::Stretch : pos == DWPOS_FIT ? Fit::Fit : pos == DWPOS_CENTER || pos == DWPOS_TILE ? Fit::Center : Fit::Fill;
+  auto mon = monitor_at(c); RECT M{mon.x, mon.y, mon.x + mon.w, mon.y + mon.h}; float mw = float(M.right - M.left), mh = float(M.bottom - M.top); auto fit = pos == DWPOS_STRETCH ? Fit::Stretch : pos == DWPOS_FIT ? Fit::Fit : pos == DWPOS_CENTER || pos == DWPOS_TILE ? Fit::Center : Fit::Fill;
   auto s = wallpaper_source({float(r.x - M.left), float(r.y - M.top), float(r.w), float(r.h)}, mw, mh, float(iw), float(ih), fit);
   float x0 = std::max(0.f, s.x), y0 = std::max(0.f, s.y), x1 = std::min(float(iw), s.x + s.w), y1 = std::min(float(ih), s.y + s.h); if (x1 - x0 < 1 || y1 - y0 < 1) return out;
   float kx = ow / s.w, ky = oh / s.h; int ox = int((x0 - s.x) * kx), oy = int((y0 - s.y) * ky), dwid = std::clamp(int(std::lround((x1 - x0) * kx)), 1, std::max(1, ow - ox)), dh = std::clamp(int(std::lround((y1 - y0) * ky)), 1, std::max(1, oh - oy));

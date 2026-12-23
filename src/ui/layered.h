@@ -17,6 +17,7 @@ class Layered {
   static LRESULT CALLBACK proc(HWND, UINT, WPARAM, LPARAM);
   HWND h_ = nullptr; Proc p_;
 };
+void pretend_screen(int w, int h, float scale);  // numai în probe: programul crede că stă pe alt monitor
 float scale_at(POINT);        // 2.0 la 200%
 RectI monitor_at(POINT);      // tot ecranul
 RectI work_area_at(POINT);    // fără bara Windows

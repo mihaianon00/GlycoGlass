@@ -5,7 +5,7 @@
 struct Day { int y, m, d; bool operator==(const Day&) const = default; };
 Day today();
 std::string active_theme(const Settings&, Day);  // Crăciun singură numai între 1 și 26 decembrie și numai dacă omul a acceptat
-struct Palette; Palette palette_of(const Settings&); void wear_colors(const Settings&);  // wear_colors: de aici încolo, programul acesta desenează cu culorile alese
+struct Palette; const std::string& colors_of(const Settings&, const std::string& theme); const std::string& colors_of(const Settings&); void set_colors(Settings&, const std::string&); Palette palette_of(const Settings&); void wear_colors(const Settings&);  // wear_colors: de aici încolo, programul acesta desenează cu culorile alese
 Theme theme_of(const Settings&);                 // tema de azi
 int days_to_christmas(Day);                      // 0 în 25 și 26 decembrie
 std::wstring days_word(int n);                   // zi, zile, de zile

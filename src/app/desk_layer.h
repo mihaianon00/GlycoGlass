@@ -21,7 +21,7 @@ class DeskLayer {
   DeskLayer(const RunOptions&, DeskEvents); ~DeskLayer() { close(); } DeskLayer(const DeskLayer&) = delete;
   void set(const Settings&, RectF area, std::vector<RectF> busy);  // unități logice; busy: locurile ocupate de widgeturi
   void expand(bool open, bool lifted); bool open() const { return ext_; } int count() const { return have_ ? int(all_.size()) : -1; }  // extensia HUD-ului: aripi de sticlă cu ce e pe birou; lifted: și peste ferestre
-  void tick(); void level(); void refresh(); void close();          // tick: a apărut sau a dispărut ceva de pe birou?
+  void tick(); void level(); void refresh(); void recolor(); void close();          // tick: a apărut sau a dispărut ceva de pe birou?
   int shown() const { return page_info_.count; } int total() const { return int(items_.size()); }
  private:
   static constexpr UINT kItems = WM_APP + 1, kTurn = WM_APP + 2; static constexpr UINT_PTR kPics = 1, kFade = 2; struct Slot { RectF r; int item; }; struct Block { Layered w; RectI rc; std::vector<Slot> v; std::vector<uint32_t> glass; int hot = -1; bool in = false; };  // item -1: „mai multe”

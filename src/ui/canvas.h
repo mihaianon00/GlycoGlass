@@ -37,6 +37,7 @@ class Canvas {
  private:
   struct Impl; std::unique_ptr<Impl> p_;
 };
+const wchar_t* font_here(const std::wstring& name);  // Windows 10 nu are fonturile noi: întoarce ce are laptopul acesta și seamănă cel mai mult
 int canvas_idle();  // de câte milisecunde n-a mai desenat nimeni; -1 = memoria e deja dată înapoi
 void rest_canvas();  // dă înapoi memoria strânsă de Windows pentru desen; se cheamă când nu mai desenăm o vreme
 bool save_png(const std::filesystem::path&, std::span<const uint32_t> px, int w, int h);

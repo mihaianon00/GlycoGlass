@@ -31,7 +31,7 @@ GlycoGlass pune glicemia ta în mijlocul ecranului, într-un laptop care arată 
 
 Programul e scris în **C++**, nativ pentru Windows, fără biblioteci externe; de aceea e mic și pornește repede.
 
-Îți trebuie: un laptop sau calculator cu Windows 11 și, pentru glicemie, o pagină Nightscout. Fără Nightscout merge tot restul.
+Îți trebuie: un laptop sau calculator cu Windows 11 și, pentru glicemie, o pagină Nightscout. Programul e făcut să pornească și pe Windows 10 (versiunea 1809 sau mai nouă), dar încă nu a fost încercat pe un calculator cu Windows 10 adevărat. Merge pe orice mărime de ecran, de la laptop mic la monitor lat sau curbat. Fără Nightscout merge tot restul.
 
 ## 2. Instalarea
 
@@ -110,7 +110,7 @@ Din **Teme** (bara de sus, un buton de pe HUD sau click dreapta). Aranjarea ta r
 | ![Junglă](img/tema-jungla.jpg) **Junglă**, cu licurici | ![Copii](img/tema-copii.jpg) **Copii**, cu Momo, stele și zona verde |
 | ![Jucători](img/tema-jucatori.jpg) **Jucători**, cu starea calculatorului și timpul de joc | |
 
-Fiecare temă poate purta alte culori: **ale temei, calde, reci, moderne** (cu scântei), **blânde** sau **alese** de tine cu un cursor. Culorile glicemiei, ale alarmelor și ale butonului roșu nu se schimbă niciodată.
+Fiecare temă poate purta alte culori: **ale temei, calde, reci, moderne** (cu scântei), **blânde** sau **alese** de tine cu un cursor. Culorile alese rămân numai la tema pe care ești; celelalte își păstrează culorile lor. Dacă nu îți plac, apasă **Ale temei**. Culorile glicemiei, ale alarmelor și ale butonului roșu nu se schimbă niciodată.
 
 ![Culorile](img/culori.jpg)
 
@@ -319,6 +319,7 @@ Tasta Windows și `Alt + Tab` rămân ale Windows-ului.
 - **Nu apare glicemia.** Apasă pe mijlocul inelului sau intră în Setări → Date → Încearcă. Mesajul spune ce nu e bine: internetul, adresa sau cheia.
 - **„Fără date”.** Verifică senzorul, telefonul și pagina Nightscout.
 - **Alarma nu se aude.** Verifică volumul laptopului și căștile. Programul scrie „Fără sunet” dacă boxele sunt oprite.
+- **Am legat laptopul la alt monitor.** Panourile se așază singure pentru ecranul nou. Când revii la cel vechi, revin exact cum erau.
 - **Nu văd barele.** Du mouse-ul până la marginea de sus sau de jos a ecranului și ține-l o clipă acolo.
 - **Barele rămân pe ecran.** Mută mouse-ul în mijlocul ecranului. Dacă tot nu se ascund, alege „Numai la mouse” din **Setări → Bară**.
 - **Vreau de la capăt.** Setări → Date → Configurare pas cu pas.

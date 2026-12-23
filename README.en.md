@@ -2,7 +2,7 @@
 
 <h1 align="center">GlycoGlass</h1>
 
-<p align="center"><b>Your glucose, in the middle of a beautiful laptop.</b><br>A bar, a notch, themes and widgets for Windows 11, made for people with diabetes: adults, kids, gamers and those who care for them.</p>
+<p align="center"><b>Your glucose, in the middle of a beautiful laptop.</b><br>A bar, a notch, themes and widgets for Windows, made for people with diabetes: adults, kids, gamers and those who care for them.</p>
 
 <p align="center"><a href="README.md"><b>Română</b></a> · <a href="GHID.md">Full guide (Romanian)</a> · <a href="CONFIDENTIALITATE.md">Privacy (Romanian)</a> · <a href="LICENSE">Licence</a></p>
 
@@ -48,6 +48,8 @@ The program is **not digitally signed yet**, so Windows may show “Windows prot
 <!-- VIRUSTOTAL -->
 
 ## How much it uses
+
+Made and tested on Windows 11. It is built to run on Windows 10 too (1809 or later), but it has not been tried on a real Windows 10 computer yet.
 
 Measured on 23 December 2026 on a Windows 11 laptop with a 3072×1920 screen, with made-up data and effects off. Private memory, used only by the program.
 

@@ -2,7 +2,7 @@
 
 <h1 align="center">GlycoGlass</h1>
 
-<p align="center"><b>Glicemia ta, în mijlocul unui laptop frumos.</b><br>Bară, notch, teme și widgeturi pentru Windows 11, gândite pentru oameni cu diabet: adulți, copii, jucători și cei care au grijă de ei.</p>
+<p align="center"><b>Glicemia ta, în mijlocul unui laptop frumos.</b><br>Bară, notch, teme și widgeturi pentru Windows, gândite pentru oameni cu diabet: adulți, copii, jucători și cei care au grijă de ei.</p>
 
 <p align="center"><a href="README.en.md"><b>English</b></a> · <a href="GHID.md"><b>Ghidul complet</b></a> · <a href="GlycoGlass-prezentare.pdf"><b>Prezentarea</b></a> · <a href="CONFIDENTIALITATE.md">Datele tale</a> · <a href="NORME.md">Norme medicale</a> · <a href="LICENSE">Licența</a></p>
 
@@ -48,6 +48,8 @@ Programul **nu este încă semnat digital**, așa că Windows poate arăta „Wi
 <!-- VIRUSTOTAL -->
 
 ## Cât consumă
+
+Făcut și încercat pe Windows 11. E construit să meargă și pe Windows 10 (1809 sau mai nou), dar acolo nu a fost încă încercat pe un calculator adevărat.
 
 Măsurat pe 23 decembrie 2026, pe un laptop cu Windows 11, ecran 3072×1920, cu date inventate și efectele oprite. Cifrele sunt memorie privată, adică folosită numai de program.
 

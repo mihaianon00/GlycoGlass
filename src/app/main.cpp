@@ -2,6 +2,7 @@
 // app.exe: widgeturile, bara, notch-ul, editarea și prima pornire. Alarmele stau în guard.exe și merg și fără el.
 #include "app/carol_bell.h"
 #include "app/power_panel.h"
+#include "core/screen_fit.h"
 #include "app/data_panel.h"
 #include "app/iris_panel.h"
 #include "app/momo_panel.h"
@@ -89,7 +90,7 @@ static constexpr UINT kSnap = WM_APP + 1, kTested = WM_APP + 2, kOpen = WM_APP +
   void go(int k) const { PostMessageW(h, kGo, WPARAM(k), 0); }
   RectI desk() const { float s = scale_at({0, 0}); auto a = work_area_at({0, 0}); return {int(a.x / s), int(a.y / s), int(a.w / s), int(a.h / s)}; }
   void show() {
-    if (!ed && !fr) { bool a = !set.hud_ready || !set.panels_ready; adopt_hud(set, desk()); adopt_panels(set, desk()); if (fit_layout(set, today(), desk()) || a) save_settings(opt.dir, set); }
+    if (!ed && !fr) { bool a = !set.hud_ready || !set.panels_ready; adopt_hud(set, desk()); adopt_panels(set, desk()); bool b = fit_layout(set, today(), desk()), c = fit_screen(set, desk()); if (a || b || c) save_settings(opt.dir, set); }
     if (set.windows) win_ = as_windows(set); auto& s = now_set(); while (ws.size() > s.widgets.size()) ws.pop_back(); while (ws.size() < s.widgets.size()) ws.push_back(std::make_unique<WidgetWindow>(ws.size(), &ev));
     for (size_t i = 0; i < ws.size(); ++i) { auto w = s.widgets[i]; if (!ed) w.rc = on_screen(w.rc); ws[i]->set(w, s, ed != nullptr, ed && ed->selected() == i, ed ? ed->piece() : -1); ws[i]->update(snap, lost, utc_now_ms()); }
     theme_id = theme_of(s).id; shell(); desk_icons(); effects(); hotkey(); SetTimer(h, 5, 2500, nullptr);  // după ce se așază tot, memoria strânsă de desen se dă înapoi
@@ -125,7 +126,7 @@ static constexpr UINT kSnap = WM_APP + 1, kTested = WM_APP + 2, kOpen = WM_APP +
   std::wstring fx_note() const { if (!fx.running() && now_set().fx.on) { if (no_animations()) return ro::kFxNoAnim; if (on_battery() && !now_set().fx.battery) return ro::kFxOnBattery; } return {}; }
   // Lansatorul și fișierele: procese separate, care se închid odată cu fereastra lor
   HANDLE start_part(const wchar_t* what, const std::wstring& arg = L"") {
-    wchar_t e[MAX_PATH]; GetModuleFileNameW(nullptr, e, MAX_PATH); std::wstring c = L"\"" + std::wstring(e) + L"\" " + what + (arg.empty() ? L"" : L" \"" + arg + L"\"") + L" --dir \"" + opt.dir.wstring() + L"\"" + (demo ? L" --demo " + wide(opt.demo) : L"");
+    wchar_t e[MAX_PATH]; GetModuleFileNameW(nullptr, e, MAX_PATH); std::wstring c = L"\"" + std::wstring(e) + L"\" " + what + (arg.empty() ? L"" : L" \"" + arg + L"\"") + L" --dir \"" + opt.dir.wstring() + L"\"" + (demo ? L" --demo " + wide(opt.demo) + (opt.screen.empty() ? L"" : L" --ecran " + wide(opt.screen)) : L"");
     STARTUPINFOW si{sizeof si}; PROCESS_INFORMATION pi{}; if (!CreateProcessW(e, c.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) return nullptr; AllowSetForegroundWindow(pi.dwProcessId); CloseHandle(pi.hThread); return pi.hProcess;
   }
   void launcher() {  // a doua apăsare îl închide
@@ -208,13 +209,14 @@ static constexpr UINT kSnap = WM_APP + 1, kTested = WM_APP + 2, kOpen = WM_APP +
       a.key = [this, slot](const std::string& k) { if (demo) return; if (k.empty()) delete_secret(slot); else save_secret(k, slot); }; a.find = [this] { if (demo) return; std::thread([h = h] { auto* c = new Chat; safely([&] { if (auto k = load_secret(kTelegramSlot)) *c = find_chat(*k).value_or(Chat{}); }); if (!PostMessageW(h, kGo, kGoChatFound, LPARAM(c))) delete c; }).detach(); };
       a.test = [this] { if (!help_ready(set)) { setup_note = ro::kTestFirst; return; } setup_note = ro::kTestWait; send(HelpWhy::Test); }; a.close = [this] { shut_flyout(); }; build_help_setup(u, set, a); }, [this] { shut_flyout(); }, o); }
   // Temele și modul Windows
-  void use_theme(int k) { if (ed || fr) return; desk_open(false); bool open = gallery_on; shut_flyout(); set.windows = false; change([&](Settings& s) { pick_theme(s, theme_card(k).id, today()); fit_layout(s, today(), desk()); }); wallpaper(); forget_own_icons(); if (open) gallery(); }
-  void paint(const std::string& c, bool done) { if (ed || fr) return; set.look.colors = c; wear_colors(set); if (!done) { flyout.refresh(); return; } save(set); repaint(); bool open = gallery_on; shut_flyout(); wallpaper(); if (open) gallery(); }
-  void repaint() { forget_own_icons(); pics.forget(); ws.clear(); desk_.reset(); show(); for (auto& x : ws) x->background_changed(); if (dock) dock->display_changed(); if (notch) notch->display_changed(); if (top) top->background_changed(); }  // alte culori: tot ce e desenat dinainte se face din nou
+  void use_theme(int k) { if (ed || fr) return; desk_open(false); bool open = gallery_on; shut_flyout(); set.windows = false; auto n = set; pick_theme(n, theme_card(k).id, today()); fit_layout(n, today(), desk()); save(n); rewear(); wallpaper(); forget_own_icons(); if (open) gallery(); }
+  void rewear() { if (palette_now() == palette_of(now_set())) { show(); return; } wear_colors(now_set()); repaint(); }  // fiecare temă vine cu culorile ei
+  void paint(const std::string& c, bool done) { if (ed || fr) return; set_colors(set, c); wear_colors(set); if (!done) { flyout.refresh(); return; } save(set); repaint(); bool open = gallery_on; shut_flyout(); wallpaper(); if (open) gallery(); }
+  void repaint() { forget_own_icons(); ws.clear(); show(); if (desk_) desk_->recolor(); for (auto& x : ws) x->background_changed(); if (dock) dock->display_changed(); if (notch) notch->display_changed(); if (top) top->background_changed(); }  // alte culori: tot ce e desenat dinainte se face din nou
   void windows_mode(bool on) { if (ed || fr || set.windows == on) return; if (on) { hud_down(); desk_open(false); shut_flyout(); if (notch) notch->close(); box.stop(); song_shown(); } auto n = set; n.windows = on; save(n); show(); wallpaper(); }
   void gallery() {
-    if (ed || fr) return; if (flyout.is_open()) { bool same = gallery_on; shut_flyout(); if (same) return; } if (veil.is_open()) hud_down(); auto m = monitor_at({0, 0}); auto a = work_area_at({0, 0}); float s = std::min({scale_at({0, 0}), a.w / (kGalleryW + 40), a.h / (kGalleryH + 40)}); auto th = theme_of(set); RectI r{m.x + (m.w - int(kGalleryW * s)) / 2, m.y + (m.h - int(kGalleryH * s)) / 2, int(kGalleryW * s), int(kGalleryH * s)}; Panel::Opt o; o.movable = false; o.light = true; gallery_on = true;
-    flyout.open(L"Teme", r, s, th, panel_glass(r, th.radius, th, s), [this](Ui& u) { build_gallery(u, set.windows ? "" : theme_of(set).id, pics, {[this](const std::string& id) { for (int i = 0; i < kThemes; ++i) if (id == theme_card(i).id) go(i); }, [this] { go(kGoWindows); }, [this] { go(kGoThemeTab); }, set.look.colors, [this](const std::string& c, bool done) { paint(c, done); }}); }, [this] { shut_flyout(); }, o); }
+    if (ed || fr) return; if (flyout.is_open()) { bool same = gallery_on; shut_flyout(); if (same) return; } if (veil.is_open()) hud_down(); auto m = monitor_at({0, 0}); auto a = work_area_at({0, 0}); float s = std::min({scale_at({0, 0}), a.w / (kGalleryW + 40), a.h / (kGalleryH + 40)}); auto th = theme_of(set); RectI r{m.x + (m.w - int(kGalleryW * s)) / 2, m.y + (m.h - int(kGalleryH * s)) / 2, int(kGalleryW * s), int(kGalleryH * s)}; Panel::Opt o; o.movable = false; o.light = true; gallery_on = true; pics.wear(set);
+    flyout.open(L"Teme", r, s, th, panel_glass(r, th.radius, th, s), [this](Ui& u) { build_gallery(u, set.windows ? "" : theme_of(set).id, pics, {[this](const std::string& id) { for (int i = 0; i < kThemes; ++i) if (id == theme_card(i).id) go(i); }, [this] { go(kGoWindows); }, [this] { go(kGoThemeTab); }, colors_of(set), [this](const std::string& c, bool done) { paint(c, done); }}); }, [this] { shut_flyout(); }, o); }
   void goes(int k) { if (k >= 0 && k < kThemes) use_theme(k); else if (k >= kGoGame) run_game(size_t(k - kGoGame)); else if (k == kGoUnwell) unwell(); else if (k == kGoHelpSetup) help_setup(); else if (k == kGoGroups) groups(); else if (k == kGoTips) tips_setup(); else if (k == kGoAsk) assistant(); else if (k == kGoGames) pick_games(); else if (k == kGoGallery) gallery(); else if (k == kGoWindows) { shut_flyout(); windows_mode(true); } else if (k == kGoBack) windows_mode(false); else if (k == kGoDeskShut) { if (veil.is_open()) hud_down(); else desk_open(false); } else if (k == kGoThemeTab || k == kGoIcons) { shut_flyout(); windows_mode(false); edit(0, k == kGoIcons ? 8 : 6); } }
   void switcher() { if (swap.is_open()) { swap.next(); return; } if (!dock) return; std::vector<HWND> v; for (auto& x : dock->watch().windows()) v.push_back(x.h); if (v.empty()) return; shut_flyout(); swap.open_all(v, theme_of(set)); if (swap.is_open()) SetTimer(h, 8, 40, nullptr); }  // cât ții Alt, ` trece la următoarea; când îl lași, se deschide  // dacă alt program are deja Alt+Spațiu, rămâne al lui
   bool has_key_[5] = {};
@@ -315,13 +317,13 @@ static constexpr UINT kSnap = WM_APP + 1, kTested = WM_APP + 2, kOpen = WM_APP +
   }
   void edit(size_t i, int tab = 0) {
     if (fr) return; if (ed) { SetForegroundWindow(panel.hwnd()); return; } if (set.windows) windows_mode(false); if (set.widgets.empty()) return; desk_open(false); Editor::Deps d;
-    d.preview = [this](const Settings& s) { if (palette_now() == palette_of(s)) { show(); return; } wear_colors(s); repaint(); }; d.refresh = [this] { panel.refresh(); }; d.listen = [](float v) { play_once(AlarmKind::Low, v); }; d.listen_stop = [] { stop_alarm(); }; d.test = [this](std::string u) { test(u); }; d.save_key = [this](const std::string& k) { return save_key(k); }; d.has_key = [this] { return has_key(); };
+    d.preview = [this](const Settings&) { rewear(); }; d.refresh = [this] { panel.refresh(); }; d.listen = [](float v) { play_once(AlarmKind::Low, v); }; d.listen_stop = [] { stop_alarm(); }; d.test = [this](std::string u) { test(u); }; d.save_key = [this](const std::string& k) { return save_key(k); }; d.has_key = [this] { return has_key(); };
     d.setup = [this] { PostMessageW(h, kOpen, 4, 0); }; d.data = [this] { PostMessageW(h, kOpen, 5, 0); }; d.tips = [this] { PostMessageW(h, kOpen, 8, 0); }; d.stars = [this] { PostMessageW(h, kOpen, 9, 0); }; d.language = [this](bool en) { PostMessageW(h, kOpen, 1, LPARAM(new Settings(ed->settings()))); PostMessageW(h, kOpen, en ? 7 : 6, 0); }; d.finish = [this](const Settings& s) { auto c = s; for (auto& w : c.widgets) w.rc = on_screen(w.rc); PostMessageW(h, kOpen, 1, LPARAM(new Settings(c))); }; d.cancel = [this] { PostMessageW(h, kOpen, 1, 0); }; d.autostart = [] { return autostart(); }; d.set_autostart = [this](bool v) { set_autostart(v); };
     d.song = [this] { song(); }; d.song_on = [this] { return box.playing(); }; d.fx_note = [this] { return fx_note(); }; d.wall_ok = [ok = can_change_wall() || wall_saved(opt.dir)] { return ok; }; d.area = [this] { return desk(); };
     d.export_to = [this](const std::string& t) { if (auto f = pick(true); !f.empty()) std::ofstream(f, std::ios::binary) << t; }; d.import_from = [this]() -> std::optional<std::string> { auto f = pick(false); if (f.empty()) return {}; std::ifstream i(f, std::ios::binary); std::stringstream s; s << i.rdbuf(); return s.str(); };
     ed = std::make_unique<Editor>(set, std::min(i, set.widgets.size() - 1), d, tab); show(); open_panel(580, 780, true, [this](Ui& u) { if (ed) ed->build(u); }, [this] { PostMessageW(h, kOpen, 1, 0); });
   }
-  void end_edit(Settings* s) { std::unique_ptr<Settings> keep(s); stop_alarm(); panel.close(); ed.reset(); if (keep) save(*keep); if (palette_now() == palette_of(set)) show(); else { wear_colors(set); repaint(); } wallpaper(); trim(); }
+  void end_edit(Settings* s) { std::unique_ptr<Settings> keep(s); stop_alarm(); panel.close(); ed.reset(); if (keep) save(*keep); rewear(); wallpaper(); trim(); }
   DataView data_; bool wipe_ = false;
   void look_at_data() { for (int i = 0; i < kDataKinds; ++i) data_.size[i] = data_size(opt.dir, DataKind(i)); const wchar_t* slots[] = {L"nightscout", kTelegramSlot, kHookSlot, L"asistent", kAdultSlot}; for (int i = 0; i < 5; ++i) data_.keys[i] = !demo && load_secret(slots[i]).has_value(); }
   void my_data() {
@@ -359,7 +361,7 @@ static constexpr UINT kSnap = WM_APP + 1, kTested = WM_APP + 2, kOpen = WM_APP +
     int64_t now = utc_now_ms(); bool bad = !pipe->connected() || now - last_msg > 25'000; if (!bad) lost_since = 0; else if (!lost_since) lost_since = now; lost = bad && now - lost_since >= 8'000;
     if (bad && !opt.alone && !gave_up && !running(Part::Guard, opt)) {  // repornit imediat, fără să așteptăm avertizarea
       if (budget.allow(now)) launch(Part::Guard, opt); else { gave_up = true; std::thread([] { MessageBoxW(nullptr, ro::kGuardStops, kAppName, MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST); }).detach(); } }
-    auto w = wall_stamp(); bool changed = w != wall; wall = w; for (auto& x : ws) if (!x->alive()) { ws.clear(); show(); break; } for (auto& x : ws) { if (changed) x->background_changed(); x->update(snap, lost, now); } if (dock) { if (changed) { dock->display_changed(); top->background_changed(); } else dock->keep(); } after_sleep(); tips_tick(); second_view(); if (live.day.date && live.day.date != day_number()) keep_day(); game_tick(); if (desk_) desk_->tick(); if (wall_again && !wall_busy) { wall_again = false; wallpaper(); } if (flyout.is_open() && !flyout.busy()) flyout.refresh(); notices(); if (!fr && theme_id != theme_of(now_set()).id) { show(); wallpaper(); } effects(); push();
+    auto w = wall_stamp(); bool changed = w != wall; wall = w; for (auto& x : ws) if (!x->alive()) { ws.clear(); show(); break; } for (auto& x : ws) { if (changed) x->background_changed(); x->update(snap, lost, now); } if (dock) { if (changed) { dock->display_changed(); top->background_changed(); } else dock->keep(); } after_sleep(); tips_tick(); second_view(); if (live.day.date && live.day.date != day_number()) keep_day(); game_tick(); if (desk_) desk_->tick(); if (wall_again && !wall_busy) { wall_again = false; wallpaper(); } if (flyout.is_open() && !flyout.busy()) flyout.refresh(); notices(); if (!fr && theme_id != theme_of(now_set()).id) { rewear(); wallpaper(); } effects(); push();
   }
 };
 static App* g;
@@ -380,7 +382,7 @@ static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) { if (g && m ==
   }
   return DefWindowProcW(h, m, w, l);
 }
-static RunOptions options() { auto o = read_options(); std::error_code e; if (!o.demo.empty() && std::filesystem::exists(o.dir / L"proba.jpg", e)) pretend_wallpaper((o.dir / L"proba.jpg").wstring()); return o; }
+static RunOptions options() { auto o = read_options(); std::error_code e; if (!o.demo.empty() && std::filesystem::exists(o.dir / L"proba.jpg", e)) pretend_wallpaper((o.dir / L"proba.jpg").wstring()); if (int w = 0, h = 0, k = 0; !o.demo.empty() && sscanf_s(o.screen.c_str(), "%dx%d@%d", &w, &h, &k) == 3 && w >= 600 && h >= 400 && k >= 75) pretend_screen(w, h, k / 100.f); return o; }
 int WINAPI wWinMain(HINSTANCE hi, HINSTANCE, PWSTR, int) {
   if (__argc == 3 && !wcscmp(__wargv[1], L"--iconite")) { icon_helper(__wargv[2]); return 0; } if (__argc == 4 && !wcscmp(__wargv[1], L"--fundal")) return wallpaper_helper(__wargv[2], __wargv[3]);  // ajutorul pentru iconițe
   if (__argc >= 2 && !wcscmp(__wargv[1], L"--dezinstaleaza")) { SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); return run_uninstaller(read_options()); }

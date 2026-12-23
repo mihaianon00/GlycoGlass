@@ -12,6 +12,7 @@
 #include <charconv>
 #include <cmath>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <numbers>
 using winrt::com_ptr; using winrt::check_hresult;
@@ -30,11 +31,16 @@ struct Fact {
 static std::mutex guard; static std::shared_ptr<Fact> shared; static ULONGLONG used = 0; int canvas_idle() { std::lock_guard k(guard); return shared ? int(std::min<ULONGLONG>(GetTickCount64() - used, 1'000'000)) : -1; }
 static std::shared_ptr<Fact> fact() { std::lock_guard k(guard); used = GetTickCount64(); if (!shared) shared = std::make_shared<Fact>(); return shared; }
 void rest_canvas() { std::shared_ptr<Fact> old; { std::lock_guard k(guard); old.swap(shared); } }
+static bool has_font(const std::wstring& n) { LOGFONTW q{}; q.lfCharSet = DEFAULT_CHARSET; wcsncpy_s(q.lfFaceName, n.c_str(), _TRUNCATE); bool yes = false; HDC d = GetDC(nullptr); EnumFontFamiliesExW(d, &q, [](const LOGFONTW*, const TEXTMETRICW*, DWORD, LPARAM p) -> int { *reinterpret_cast<bool*>(p) = true; return 0; }, LPARAM(&yes), 0); ReleaseDC(nullptr, d); return yes; }
+const wchar_t* font_here(const std::wstring& n) {
+  static std::mutex lock; static std::map<std::wstring, std::wstring> known; std::lock_guard k(lock); if (auto i = known.find(n); i != known.end()) return i->second.c_str(); static const bool old = GetEnvironmentVariableW(L"DL_WIN10", nullptr, 0) > 0;  // DL_WIN10: numai pentru probe
+  bool fresh = n.starts_with(L"Segoe UI Variable") || n == L"Segoe Fluent Icons" || n.starts_with(L"Cascadia"); auto use = n; if ((old && fresh) || !has_font(n)) use = n == L"Segoe Fluent Icons" ? L"Segoe MDL2 Assets" : n.starts_with(L"Cascadia") ? L"Consolas" : L"Segoe UI"; return known.emplace(n, use).first->second.c_str();
+}
 struct Canvas::Impl {
   std::shared_ptr<Fact> f_ = fact(); int w, h; float s; std::wstring font; com_ptr<IWICBitmap> bmp; com_ptr<ID2D1RenderTarget> rt; com_ptr<ID2D1SolidColorBrush> br; bool open = true; std::vector<D2D1_MATRIX_3X2_F> places;
   ID2D1SolidColorBrush* b(uint32_t c) { c = toned(c); br->SetColor(D2D1::ColorF((c >> 24) / 255.f, (c >> 16 & 255) / 255.f, (c >> 8 & 255) / 255.f, (c & 255) / 255.f)); return br.get(); }
   com_ptr<IDWriteTextLayout> layout(const std::wstring& t, const TextStyle& st, float mw, float mh) {
-    com_ptr<IDWriteTextFormat> f; check_hresult(f_->dw->CreateTextFormat(st.font ? st.font : font.c_str(), nullptr, DWRITE_FONT_WEIGHT(st.weight), DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, st.size, L"ro-RO", f.put()));
+    com_ptr<IDWriteTextFormat> f; check_hresult(f_->dw->CreateTextFormat(font_here(st.font ? std::wstring(st.font) : font), nullptr, DWRITE_FONT_WEIGHT(st.weight), DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, st.size, L"ro-RO", f.put()));
     f->SetWordWrapping(st.wrap ? DWRITE_WORD_WRAPPING_WRAP : DWRITE_WORD_WRAPPING_NO_WRAP);
     f->SetTextAlignment(st.h == Align::Left ? DWRITE_TEXT_ALIGNMENT_LEADING : st.h == Align::Right ? DWRITE_TEXT_ALIGNMENT_TRAILING : DWRITE_TEXT_ALIGNMENT_CENTER);
     f->SetParagraphAlignment(st.v == Align::Left ? DWRITE_PARAGRAPH_ALIGNMENT_NEAR : st.v == Align::Right ? DWRITE_PARAGRAPH_ALIGNMENT_FAR : DWRITE_PARAGRAPH_ALIGNMENT_CENTER);

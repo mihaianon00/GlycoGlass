@@ -79,7 +79,7 @@ static WNDPROC g_edit; static Panel* g_owner;
 void Panel::edit(const Ui::Hot& h) {
   end_edit(true); field_ = h; int x = rc_.x + int((h.r.x + 10) * s_), y = rc_.y + int((h.r.y + 9) * s_), w = int((h.r.w - 20) * s_), hh = int((h.r.h - 16) * s_);
   box_ = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_TOPMOST, L"EDIT", wide(h.initial).c_str(), WS_POPUP | ES_AUTOHSCROLL | (h.password ? ES_PASSWORD : 0), x, y, w, hh, w_.hwnd(), nullptr, GetModuleHandleW(nullptr), nullptr); if (!box_) return;
-  if (!font_) font_ = CreateFontW(-int(14.5f * s_), 0, 0, 0, 500, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, L"Segoe UI Variable Text"); SendMessageW(box_, WM_SETFONT, WPARAM(font_), 0); SendMessageW(box_, EM_SETLIMITTEXT, 500, 0); g_owner = this; g_edit = WNDPROC(SetWindowLongPtrW(box_, GWLP_WNDPROC, LONG_PTR(edit_proc))); SendMessageW(box_, EM_SETSEL, 0, -1); ShowWindow(box_, SW_SHOW); SetFocus(box_);
+  if (!font_) font_ = CreateFontW(-int(14.5f * s_), 0, 0, 0, 500, 0, 0, 0, DEFAULT_CHARSET, 0, 0, CLEARTYPE_QUALITY, 0, font_here(L"Segoe UI Variable Text")); SendMessageW(box_, WM_SETFONT, WPARAM(font_), 0); SendMessageW(box_, EM_SETLIMITTEXT, 500, 0); g_owner = this; g_edit = WNDPROC(SetWindowLongPtrW(box_, GWLP_WNDPROC, LONG_PTR(edit_proc))); SendMessageW(box_, EM_SETSEL, 0, -1); ShowWindow(box_, SW_SHOW); SetFocus(box_);
 }
 void Panel::write_in_first() { for (auto& h : hots_) if (h.kind == Ui::Field) { edit(Ui::Hot(h)); return; } }
 void Panel::end_edit(bool keep) {

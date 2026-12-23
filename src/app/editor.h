@@ -19,5 +19,5 @@ class Editor {
   bool undo(); void finish(); void remove_selected_piece(size_t widget, size_t piece);
  private:
   void pieces(Ui&); void look(Ui&); void alarms(Ui&); void data(Ui&); void bar(Ui&); void notch(Ui&); void themes(Ui&); void hud(Ui&); void icons(Ui&); void kids(Ui&, float y); void game(Ui&, float y); void whole(std::function<void(Settings&)>, bool done); void confirm(Ui&); Widget& w() { return cur_.widgets[sel_]; }
-  Settings before_, cur_; size_t sel_; int piece_ = -1, tab_ = 0, slot_ = 0; Deps d_; UndoStack undo_; bool asking_ = false, sliding_ = false; std::wstring note_; std::vector<uint32_t> thumb_[kThemes]; std::vector<std::vector<uint32_t>> backs_;
+  Settings before_, cur_; size_t sel_; int piece_ = -1, tab_ = 0, slot_ = 0; Deps d_; UndoStack undo_; bool asking_ = false, sliding_ = false; std::wstring note_; std::vector<uint32_t> thumb_[kThemes]; std::string worn_[kThemes]; std::vector<std::vector<uint32_t>> backs_;
 };

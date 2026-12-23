@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+#include "core/screen_fit.h"
 #include "core/settings.h"
 using enum PieceKind;
 Theme night(Theme t) { if (t.bright) { t.ink = 0xFFF0F6FF; t.ok = 0x86EBC8FF; t.high = 0xFFC65AFF; t.low = 0xFF8A9AFF; t.accent = 0xFF9CC2FF; t.on = 0x06201CFF; t.bright = false; } return t; }
@@ -48,7 +49,7 @@ std::vector<Widget> spatial_layout(Therapy, RectI a) {
   int kw = std::min(a.w - left - right, 780), mid = x + sw + gap + cw / 2; auto k = one("spatial-butoane", {std::clamp(mid - kw / 2, a.x + left, a.x + a.w - right - kw), top + h + 16, kw, kh}); k.corner = kh / 2; k.pieces = {{SpaceKeys, {0, 0, 1, 1}, {}}}; v.push_back(k); return v;
 }
 std::string layout_key(const Theme& t) { return t.id == "copii" || t.id == "jucatori" || t.id == "spatial" ? t.id : ""; }
-std::vector<Widget> make_layout(const std::string& k, Therapy t, RectI a) { return k == "spatial" ? spatial_layout(t, a) : k == "copii" ? kids_layout(t, a) : k == "jucatori" ? game_layout(t, a) : hud_layout(t, a); }
+std::vector<Widget> make_layout(const std::string& k, Therapy t, RectI a) { a = wide_band(a); return k == "spatial" ? spatial_layout(t, a) : k == "copii" ? kids_layout(t, a) : k == "jucatori" ? game_layout(t, a) : hud_layout(t, a); }
 bool has_hud(const Settings& s) { for (auto& w : s.widgets) for (auto& p : w.pieces) if (p.kind == Hud) return true; return false; }
 std::vector<Widget> hud_layout(Therapy t, RectI a) {  // Sticlă, Crăciun, Flori, Junglă: HUD-ul la mijloc, graficul și ziua de azi în stânga, insulina și senzorul în dreapta; sus rămâne loc pentru numele de pe fundal
   auto v = ring_layout(t, a); auto L1 = v[1].rc, L2 = v[2].rc, R = v[3].rc; v.resize(1); int low = L2.y + L2.h, all = std::max(246, (low - L1.y) * 66 / 100), gap = 14, day = std::clamp(all * 22 / 100, 64, 86); auto g = box_of("diabet-grafic", "ULTIMELE 4 ORE", {L1.x, low - all, L1.w, all - gap - day}); g.pieces.push_back({Graph, {.04f, .19f, .92f, .77f}, {}}); v.push_back(g);

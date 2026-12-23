@@ -8,7 +8,9 @@
 #include <utility>
 Day today() { SYSTEMTIME t; GetLocalTime(&t); return {t.wYear, t.wMonth, t.wDay}; }
 std::string active_theme(const Settings& s, Day d) { return s.fx.holidays && d.m == 12 && d.d <= 26 ? "craciun" : s.theme; }
-Palette palette_of(const Settings& s) { return palette_from(s.look.colors); }
+const std::string& colors_of(const Settings& s, const std::string& id) { static const std::string own; auto i = s.look.tints.find(id); return i == s.look.tints.end() ? own : i->second; } const std::string& colors_of(const Settings& s) { return colors_of(s, active_theme(s, today())); }
+void set_colors(Settings& s, const std::string& c) { auto id = active_theme(s, today()); if (auto p = palette_id(palette_from(c)); p.empty()) s.look.tints.erase(id); else s.look.tints[id] = p; }  // numai tema de acum: celelalte rămân cum sunt
+Palette palette_of(const Settings& s) { return palette_from(colors_of(s)); }
 void wear_colors(const Settings& s) {
   static const bool kept = [] { std::vector<uint32_t> v{0xEF5148, 0xDB3A33, 0x9E2620, 0xD93A33, 0xC62F2A, 0xB45309, 0x12805A, 0xE5484D, 0xF23B4E, 0xFEBC2E, 0x28C840, 0xFF5F57, 0xD99A12, 0x1C9E31, 0xD93A33, 0xFFD36A}; for (auto id : {"sticla", "spatial", "craciun", "flori", "jungla", "copii", "jucatori"}) for (auto t : {find_theme(id), night(find_theme(id))}) for (auto c : {t.ok, t.high, t.low}) v.push_back(c >> 8); keep_colors(std::move(v)); return true; }(); (void)kept; use_palette(palette_of(s)); }
 Theme theme_of(const Settings& s) { auto t = find_theme(active_theme(s, today())); if (palette_of(s).tone == Shade::Modern && !t.falls && !t.winter) t.falls = 5; return t; }  // la culorile moderne vin și scânteile

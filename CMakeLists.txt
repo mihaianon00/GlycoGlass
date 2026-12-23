@@ -8,7 +8,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/utf-8;/W4;/permissive-;/EHsc;/MP;/Zc:__cplusplus>")
 file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}" SRC_NATIVE)
 add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/d1trimfile:${SRC_NATIVE}>")  # dosarul celui care construiește nu intră în programe
-add_compile_definitions(UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
+add_compile_definitions(UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00 NTDDI_VERSION=0x0A000006)  # nicio funcție mai nouă decât Windows 10 din 2018 (1809): altfel nu se construiește
 include_directories(src)
 link_libraries(windowsapp winhttp bcrypt user32 gdi32 d2d1 dwrite windowscodecs shcore advapi32 shell32 ole32)
 

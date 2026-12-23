@@ -3,6 +3,7 @@
 #include "helpers.h"
 #include <format>
 #include "app/editor.h"
+#include "core/season.h"
 #include "core/strings_ro.h"
 #include <algorithm>
 struct EdRig {
@@ -47,5 +48,5 @@ TEST(editorbar_games_are_chosen) {
   Settings s; s.widgets = default_layout(Therapy::Pens); s.theme = "jucatori"; for (int i = 0; i < 14; ++i) s.bar.pins.push_back({std::format(L"Joc {}", i), std::format(L"C:\\jocuri\\{}.exe", i)}); EdRig r(6, s); clean(r); auto& g = r.e->settings().game.games; CHECK(r.press(L"Joc 1")); CHECK(g.size() == 1 && g[0].name == L"Joc 1"); CHECK(r.press(L"Joc 2")); CHECK(g.size() == 2); clean(r); r.save("editor-jucatori.png"); CHECK(r.press(L"Joc 1")); CHECK(g.size() == 1 && g[0].name == L"Joc 2"); }
 TEST(editorbar_all_pages_clean) { for (int t = 0; t < 9; ++t) { EdRig r(t); clean(r); if (t == 0) r.save("editor-piese.png"); if (t == 1) r.save("editor-aspect.png"); } }
 TEST(editorbar_colors_in_every_theme) {  // șase feluri de culori, în fiecare temă, fără să se calce nimic
-  for (auto id : {"sticla", "spatial", "craciun", "flori", "jungla", "copii", "jucatori"}) { Settings s; s.widgets = default_layout(Therapy::Pens); s.theme = id; for (int i = 0; i < 14; ++i) s.bar.pins.push_back({std::format(L"Joc {}", i), std::format(L"C:\\jocuri\\{}.exe", i)}); EdRig r(6, s); CHECK(r.press(ro::kColors[1])); CHECK(r.e->settings().look.colors == "calde"); clean(r); CHECK(r.press(ro::kColors[5])); CHECK(r.e->settings().look.colors == "alese-200"); clean(r); CHECK(r.slide(L" ", 120)); CHECK(r.e->settings().look.colors == "alese-120"); CHECK(r.press(ro::kColors[0])); CHECK(r.e->settings().look.colors.empty()); } }
+  for (auto id : {"sticla", "spatial", "craciun", "flori", "jungla", "copii", "jucatori"}) { Settings s; s.widgets = default_layout(Therapy::Pens); s.theme = id; for (int i = 0; i < 14; ++i) s.bar.pins.push_back({std::format(L"Joc {}", i), std::format(L"C:\\jocuri\\{}.exe", i)}); EdRig r(6, s); CHECK(r.press(ro::kColors[1])); CHECK(colors_of(r.e->settings()) == "calde"); clean(r); CHECK(r.press(ro::kColors[5])); CHECK(colors_of(r.e->settings()) == "alese-34"); clean(r); CHECK(r.slide(L" ", 120)); CHECK(colors_of(r.e->settings()) == "alese-120"); CHECK(r.press(ro::kColors[0])); CHECK(colors_of(r.e->settings()).empty()); } }
 TEST(editorbar_every_button_can_be_chosen) { EdRig r(7); r.press(ro::kHudOn); clean(r); for (int i = 0; i < kHudKeys; ++i) if (HudKey(i) != HudKey::Program) { CHECK(r.press(L"loc 3")); bool found = false; r.ui([&](Ui& u) { for (auto& h : u.hots) if (h.name == ro::kHudName[i] && h.r.y > 440 && h.r.y < 625) { auto f = h.click; f(); found = true; break; } return true; }); CHECK(found); CHECK(r.e->settings().hud.slots[2].key == HudKey(i)); } }  // și Grupuri, Ajutor, Browser

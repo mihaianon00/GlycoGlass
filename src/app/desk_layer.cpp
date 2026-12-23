@@ -56,7 +56,8 @@ void DeskLayer::set(const Settings& s, RectF area, std::vector<RectF> busy) {
   if (closed_) return; set_ = s; area_ = area; busy_ = std::move(busy); s_ = scale_at({0, 0}); if (!s.desk.button) ext_ = lift_ = false; if (s.desk.on || s.desk.hide || s.desk.button) { if (!have_) { refresh(); if (!have_) return; } } else have_ = false; layout(); windows_icons();
 }
 void DeskLayer::expand(bool on, bool lifted) { if (closed_ || (on == ext_ && lifted == lift_)) return; ext_ = on && set_.desk.button; lift_ = ext_ && lifted; page_ = 0; layout(true); if (ext_ && !opt_.mock() && stamp() != stamp_) refresh(); }
-void DeskLayer::tick() { if (closed_ || !have_) return; if (may() && set_.desk.hide) icons_.hide(); if (!opt_.mock() && stamp() != stamp_) refresh(); }
+void DeskLayer::recolor() { if (closed_) return; dressed_.clear(); for (auto& [id, b] : blocks_) b->glass.clear(); if (have_) layout(true); }  // alte culori: se desenează din nou, dar iconițele Windows rămân ascunse tot timpul
+void DeskLayer::tick() { if (closed_) return; if (!have_) { if (set_.desk.on || set_.desk.hide || set_.desk.button) refresh(); return; }  /* o citire care nu a mers se încearcă din nou */ if (may() && set_.desk.hide) icons_.hide(); if (!opt_.mock() && stamp() != stamp_) refresh(); }
 std::string DeskLayer::own_for(const DeskItem& i) const { if (!set_.look.tiles) return {}; if (i.target == kBinItem) return "cos"; if (i.target == kPcItem) return "laptop"; if (i.group == DeskGroup::Folder) return tinted("dosar", theme_of(set_).id); return {}; }
 Picture DeskLayer::dress(const DeskItem&, const Picture& p) const { auto t = theme_of(set_); return style_icon(p, icon_style(set_, t), px_, t); }
 void DeskLayer::load() {

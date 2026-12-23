@@ -7,7 +7,7 @@
 #include <mutex>
 #include <thread>
 #include <unordered_map>
-static std::atomic<uint32_t> g_now{200}; static std::mutex g_lock; static std::vector<uint32_t> g_keep; static thread_local int t_natural = 0;
+static std::atomic<uint32_t> g_now{34}; static std::mutex g_lock; static std::vector<uint32_t> g_keep; static thread_local int t_natural = 0;
 Natural::Natural() { ++t_natural; } Natural::~Natural() { --t_natural; }
 void use_palette(Palette p) { g_now = uint32_t(p.tone) << 16 | uint32_t(std::clamp(p.hue, 0, 359)); } Palette palette_now() { uint32_t v = g_now; return {Shade(v >> 16), int(v & 0xFFFF)}; }
 void keep_colors(std::vector<uint32_t> v) { std::sort(v.begin(), v.end()); std::lock_guard l(g_lock); g_keep = std::move(v); }
@@ -31,4 +31,5 @@ void tone_pixels(std::vector<uint32_t>& v, int w, int h) {  // un tabel de 33 x 
 }
 static constexpr const char* kIds[kTones] = {"", "calde", "reci", "moderne", "blande", "alese"};
 std::string palette_id(Palette p) { return p.tone == Shade::Chosen ? "alese-" + std::to_string(p.hue) : kIds[int(p.tone)]; }
-Palette palette_from(const std::string& s) { if (s.starts_with("alese")) { int h = s.size() > 6 ? atoi(s.c_str() + 6) : 200; return {Shade::Chosen, std::clamp(h, 0, 359)}; } for (int i = 1; i < kTones; ++i) if (s == kIds[i]) return {Shade(i), 200}; return {}; }
+static int hue_from(Shade t) { return t == Shade::Cool ? 206 : t == Shade::Modern ? 272 : t == Shade::Pastel ? 330 : 34; }  // „Alese” pornește de la culorile de acum; de la ale temei, de la cald
+Palette palette_from(const std::string& s) { if (s.starts_with("alese")) { int h = s.size() > 6 ? atoi(s.c_str() + 6) : 34; return {Shade::Chosen, std::clamp(h, 0, 359)}; } for (int i = 1; i < kTones; ++i) if (s == kIds[i]) return {Shade(i), hue_from(Shade(i))}; return {Shade::Own, hue_from(Shade::Own)}; }

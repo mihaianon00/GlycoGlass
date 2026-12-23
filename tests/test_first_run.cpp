@@ -3,6 +3,7 @@
 #include "app/editor.h"
 #include "app/first_run.h"
 #include "app/pieces.h"
+#include "core/season.h"
 #include "core/runtime.h"
 #include "core/strings_ro.h"
 #include <windows.h>
@@ -20,7 +21,7 @@ TEST(first_all_pages) {  // drumul întreg, ca al unui om care nu a mai văzut p
   R r; r.with([](Ui&) {}, "pornire-1.png"); CHECK(r.press(ro::kContinue)); CHECK(r.f.step() == FirstRun::Insulin); CHECK(r.press(ro::kPump)); r.with([](Ui&) {}, "pornire-2.png"); CHECK(r.press(ro::kContinue)); CHECK(r.f.step() == FirstRun::Source); CHECK(!r.press(ro::kTry)); CHECK(!r.press(ro::kContinue));
   r.clip = "Adresa ta e https://site.exemplu.ro/?token=laptop-0123456789abcdef mersi"; CHECK(r.press(ro::kPaste)); CHECK(r.url == "https://site.exemplu.ro" && r.key == "laptop-0123456789abcdef"); r.with([](Ui&) {}, "pornire-3a.png"); r.answer(FetchStatus::Ok); r.with([](Ui&) {}, "pornire-3.png"); CHECK(r.press(ro::kContinue)); CHECK(r.f.step() == FirstRun::Numbers);
   r.with([](Ui&) {}, "pornire-4.png"); CHECK(r.press(L"mmol/L")); CHECK(r.f.settings().mmol); CHECK(r.press(L"mg/dL")); CHECK(r.press(ro::kContinue)); CHECK(r.f.step() == FirstRun::Alarms); r.with([](Ui&) {}, "pornire-5.png"); CHECK(!r.press(ro::kContinue)); CHECK(!r.press(ro::kLater)); CHECK(r.press(ro::kOwnValues)); r.with([](Ui&) {}, "pornire-5b.png"); CHECK(r.press(ro::kSimpleView)); CHECK(r.press(ro::kUnderstood)); CHECK(r.press(ro::kContinue)); CHECK(r.f.step() == FirstRun::Person);
-  r.with([](Ui& u) { CHECK(u.type(ro::kHelperName, "Maria")); CHECK(u.type(ro::kHelperPhone, "0722 111 222")); }); r.with([](Ui&) {}, "pornire-6.png"); CHECK(r.f.settings().help.contact == "Maria" && !r.f.settings().help.agreed && !r.f.settings().help.automatic); CHECK(r.press(ro::kContinue)); CHECK(r.f.step() == FirstRun::Looks); CHECK(r.press(ro::kJungleTheme)); CHECK(r.f.settings().theme == "jungla"); CHECK(r.press(ro::kColors[1])); CHECK(r.f.settings().look.colors == "calde"); CHECK(r.press(ro::kColors[0])); r.with([](Ui&) {}, "pornire-7.png");
+  r.with([](Ui& u) { CHECK(u.type(ro::kHelperName, "Maria")); CHECK(u.type(ro::kHelperPhone, "0722 111 222")); }); r.with([](Ui&) {}, "pornire-6.png"); CHECK(r.f.settings().help.contact == "Maria" && !r.f.settings().help.agreed && !r.f.settings().help.automatic); CHECK(r.press(ro::kContinue)); CHECK(r.f.step() == FirstRun::Looks); CHECK(r.press(ro::kJungleTheme)); CHECK(r.f.settings().theme == "jungla"); CHECK(r.press(ro::kColors[1])); CHECK(colors_of(r.f.settings()) == "calde"); CHECK(r.press(ro::kColors[0])); r.with([](Ui&) {}, "pornire-7.png");
   CHECK(r.press(ro::kContinue)); CHECK(!r.done); CHECK(!r.starts); CHECK(r.press(ro::kAutostart)); CHECK(r.starts); r.with([](Ui&) {}, "pornire-8.png"); CHECK(r.press(ro::kFinish)); CHECK(r.done && r.done->setup_done && r.done->theme == "jungla" && r.done->ns_url == "https://site.exemplu.ro");
 }
 TEST(first_can_skip_nightscout) { R r({}, FirstRun::Source); CHECK(r.press(ro::kLater)); CHECK(r.f.step() == FirstRun::Numbers && r.f.settings().ns_url.empty()); R q({}, FirstRun::Source); CHECK(q.press(ro::kPaste)); CHECK(q.url.empty()); CHECK(q.press(ro::kAskGroup)); CHECK(q.groups == 1); }

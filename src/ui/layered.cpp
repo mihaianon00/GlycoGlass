@@ -23,7 +23,8 @@ void Layered::present(Canvas& c, POINT at, BYTE alpha) {
 void Layered::shift(POINT at, BYTE a) { if (!h_) return; BLENDFUNCTION f{AC_SRC_OVER, 0, a, AC_SRC_ALPHA}; UpdateLayeredWindow(h_, nullptr, &at, nullptr, nullptr, nullptr, 0, &f, ULW_ALPHA); }
 void Layered::show(bool on) { if (h_) ShowWindow(h_, on ? SW_SHOWNOACTIVATE : SW_HIDE); }
 void Layered::destroy() { if (h_) { auto h = h_; h_ = nullptr; SetWindowLongPtrW(h, GWLP_USERDATA, 0); DestroyWindow(h); } p_ = nullptr; }
-float scale_at(POINT p) { UINT x = 96, y; GetDpiForMonitor(MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST), MDT_EFFECTIVE_DPI, &x, &y); return x / 96.f; }
+static RectI g_screen; static float g_scale = 0; void pretend_screen(int w, int h, float s) { g_screen = {0, 0, w, h}; g_scale = s; }
+float scale_at(POINT p) { if (g_scale > 0) return g_scale; UINT x = 96, y; GetDpiForMonitor(MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST), MDT_EFFECTIVE_DPI, &x, &y); return x / 96.f; }
 static MONITORINFO info(POINT p) { MONITORINFO m{sizeof m}; GetMonitorInfoW(MonitorFromPoint(p, MONITOR_DEFAULTTONEAREST), &m); return m; }
 static RectI conv(RECT r) { return {r.left, r.top, r.right - r.left, r.bottom - r.top}; }
-RectI monitor_at(POINT p) { return conv(info(p).rcMonitor); } RectI work_area_at(POINT p) { return conv(info(p).rcWork); }
+RectI monitor_at(POINT p) { return g_scale > 0 ? g_screen : conv(info(p).rcMonitor); } RectI work_area_at(POINT p) { return g_scale > 0 ? g_screen : conv(info(p).rcWork); }

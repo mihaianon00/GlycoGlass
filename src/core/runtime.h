@@ -4,7 +4,7 @@
 #include <string>
 #include <windows.h>
 // Opțiuni comune celor două programe. În demo, setările și canalul sunt separate de cele adevărate.
-struct RunOptions { std::string demo; std::filesystem::path dir; bool silent = false, alone = false, first = false, edit = false, taskbar = false, system = false; bool mock() const { return !demo.empty() && !system; } };  // mock: și bateria, muzica, textele copiate sunt inventate
+struct RunOptions { std::string demo; std::filesystem::path dir; bool silent = false, alone = false, first = false, edit = false, taskbar = false, system = false; std::string screen; bool mock() const { return !demo.empty() && !system; } };  // mock: și bateria, muzica, textele copiate sunt inventate
 inline constexpr wchar_t kAppWindow[] = L"DL-app";  // fereastra ascunsă a lui app.exe; titlul e „demo” în demo
 RunOptions read_options();
 std::wstring pipe_for(const RunOptions&);

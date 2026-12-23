@@ -5,6 +5,7 @@
 #include "app/christmas.h"
 #include "app/ring_view.h"
 #include "app/hud_view.h"
+#include "core/season.h"
 #include "core/strings_ro.h"
 #include <cmath>
 #include <format>
@@ -19,7 +20,8 @@ std::vector<uint32_t> theme_thumb(int kind) {  // tema în mic: fundalul ei, HUD
   RectF r{70, H - 17, W - 140, 13}; c.fill(r, t.neon ? 1.f : 6.f, t.bright ? 0xFFF4F8E0 : 0x0A1626D8); if (t.neon) draw_frame(c, r, t, 4); else c.stroke(r, 6, 0xFFFFFF50, .7f); for (int i = 0; i < 6; ++i) { static constexpr uint32_t col[] = {0xF0A030FF, 0x3A9BE0FF, 0x34B36AFF, 0xEE6E6EFF, 0x5C86EAFF, 0x9AA9B8FF}; RectF q{82 + i * 15.f, H - 15, 9, 9}; c.fill(q, 2.6f, t.neon ? 0x0A1020FF : col[i]); if (t.neon) c.stroke(q, 2.6f, t.accent, .8f); if (t.winter) draw_hat(c, q); }
   return c.pixels();
 }
-
+std::vector<uint32_t> theme_thumb(int kind, const std::string& c) { auto was = palette_now(); use_palette(palette_from(c)); auto v = theme_thumb(kind); use_palette(was); return v; }
+void Gallery::wear(const Settings& s) { for (int i = 0; i < kThemes; ++i) tint[i] = colors_of(s, theme_card(i).id); }
 std::vector<uint32_t> windows_thumb() {  // un birou obișnuit: iconițe în stânga și bara jos
   Canvas c(kThumbW, kThumbH, 2, L"Segoe UI"); float W = c.w(), H = c.h(); const std::pair<float, uint32_t> sky[] = {{0.f, 0x0B3F8CFF}, {1.f, 0x59A9EEFF}}; c.vertical({0, 0, W, H}, sky); c.glow({W * .66f, H * .62f}, 84, 0xBFE4FFB0); static const uint32_t col[] = {0xF7C948FF, 0xFFFFFFFF, 0xF7C948FF, 0x3BB273FF, 0xE5554FFF, 0x5B8DEFFF, 0xFFFFFFFF, 0xF7C948FF};
   for (int i = 0; i < 8; ++i) { float x = 12 + float(i / 4) * 22, y = 9 + float(i % 4) * 20; c.fill({x, y, 11, 10}, 2, col[i]); c.fill({x - 2, y + 12, 15, 1.8f}, .9f, 0xFFFFFFC8); }
@@ -27,7 +29,7 @@ std::vector<uint32_t> windows_thumb() {  // un birou obișnuit: iconițe în st�
 }
 float theme_cards(Ui& u, RectF a, const std::string& now, Gallery& g, const std::function<void(const std::string&)>& pick, const std::function<void()>& windows) {
   float w = (a.w - 48) / 4, h = w * kThumbH / kThumbW; int n = windows ? kThemes + 1 : kThemes; for (int i = 0; i < n; ++i) {
-    bool win = i == kThemes; auto& c = theme_card(i); RectF r{a.x + float(i % 4) * (w + 16), a.y + float(i / 4) * (h + 60), w, h}; bool on = !win && now == c.id, hot = u.hot(); if (g.pic[i].empty()) g.pic[i] = win ? windows_thumb() : theme_thumb(i); if (hot) u.c.fill({r.x - 6, r.y - 6, r.w + 12, r.h + 56}, 18, with_alpha(u.t.ink, .10f)); u.c.picture(g.pic[i].data(), kThumbW, kThumbH, r, 1, 13); u.c.stroke(r, 13, on ? u.t.ok : with_alpha(u.t.ink, hot ? .7f : .28f), on ? 3.f : 1.3f);
+    bool win = i == kThemes; auto& c = theme_card(i); RectF r{a.x + float(i % 4) * (w + 16), a.y + float(i / 4) * (h + 60), w, h}; bool on = !win && now == c.id, hot = u.hot(); if (g.pic[i].empty() || g.drawn[i] != g.tint[i]) { g.pic[i] = win ? windows_thumb() : theme_thumb(i, g.tint[i]); g.drawn[i] = g.tint[i]; } if (hot) u.c.fill({r.x - 6, r.y - 6, r.w + 12, r.h + 56}, 18, with_alpha(u.t.ink, .10f)); u.c.picture(g.pic[i].data(), kThumbW, kThumbH, r, 1, 13); u.c.stroke(r, 13, on ? u.t.ok : with_alpha(u.t.ink, hot ? .7f : .28f), on ? 3.f : 1.3f);
     if (on) { Pt m{r.x + r.w - 17, r.y + 17}; u.c.circle(m, 11, u.t.ok); Pt p[] = {{m.x - 5, m.y}, {m.x - 1.4f, m.y + 3.8f}, {m.x + 5, m.y - 3.6f}}; u.c.path(p, u.t.on, 2.2f); }
     u.text(win ? ro::kWindowsCard : c.name, {r.x + 2, r.y + h + 5, w - 4, 22}, 15.5f, 700, on ? u.t.ok : u.t.ink); u.text(win ? ro::kWindowsCardSub : c.sub, {r.x + 2, r.y + h + 26, w - 4, 18}, 12.5f, 500, with_alpha(u.t.ink, .80f)); u.area({r.x, r.y, r.w, r.h + 46}, win ? ro::kWindowsCard : c.name, win ? windows : std::function<void()>([pick, id = std::string(c.id)] { pick(id); })); }
   return a.y + float((n + 3) / 4) * (h + 60);
