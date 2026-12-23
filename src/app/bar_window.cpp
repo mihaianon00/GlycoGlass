@@ -2,10 +2,11 @@
 #include "app/bar_window.h"
 #include "core/season.h"
 #include "app/christmas.h"
-#include "app/holo.h"
+#include "app/ring_view.h"
 #include "app/hud_view.h"
 #include "app/icon_store.h"
 #include "app/play_pieces.h"
+#include "app/top_bar.h"
 #include "ui/drop.h"
 #include <windowsx.h>
 #include <algorithm>
@@ -44,7 +45,8 @@ void BarWindow::other(bool on) { if (!w_.hwnd() || other_ == on) return; other_ 
 void BarWindow::around(bool c, bool f) { rules_.covered = c; rules_.full_screen = f; decide(); }
 void BarWindow::intro() { if (!w_.hwnd()) return; rules_.intro = true; SetTimer(w_.hwnd(), kIntro, 5000, nullptr); decide(); }
 void BarWindow::plan() {
-  if (!w_.hwnd()) return; s_ = scale_at({0, 0}); mon_ = monitor_at({0, 0}); side_ = set_.bar.side; bool up = tall(side_); auto base = tray_hidden_ ? mon_ : work_area_at({0, 0}); org_ = up ? base.y : 0; plan_ = plan_bar(set_, apps_, live_, (up ? base.h : mon_.w) / s_); auto z = look_.drag >= 0 ? 0 : plan_.in.zoom; plan_.in.zoom = z; auto rest = layout_bar(plan_.in); float grow = set_.bar.magnify ? rest.icon * 1.1f : 6;
+  if (!w_.hwnd()) return; s_ = scale_at({0, 0}); mon_ = monitor_at({0, 0}); side_ = set_.bar.side; bool up = tall(side_); auto base = tray_hidden_ ? mon_ : work_area_at({0, 0}); if (up && set_.top.on && base.y == mon_.y) { int t = int((kTopH + 6) * s_); base.y += t; base.h -= t; }  // docul din margine începe sub bara de sus
+  org_ = up ? base.y : 0; plan_ = plan_bar(set_, apps_, live_, (up ? base.h : mon_.w) / s_); auto z = look_.drag >= 0 ? 0 : plan_.in.zoom; plan_.in.zoom = z; auto rest = layout_bar(plan_.in); float grow = set_.bar.magnify ? rest.icon * 1.1f : 6;
   int from = up ? base.y : mon_.x, to = from + (up ? base.h : mon_.w), a = std::max(from, org_ + int((rest.x0 - grow) * s_)), n = std::max(8, std::min(to, org_ + int((rest.x1 + grow) * s_)) - a), deep = int((kRoom + kBarH + 2) * s_), far_ = int((kRoom + kBarH + kMargin) * s_), near_ = int((margin(set_) - 2) * s_);
   RectI w = side_ == BarSide::Bottom ? RectI{a, base.y + base.h - far_, n, deep} : side_ == BarSide::Top ? RectI{a, base.y + near_, n, deep} : side_ == BarSide::Left ? RectI{base.x + near_, a, deep, n} : RectI{base.x + base.w - far_, a, deep, n}; if (!(w == win_)) { win_ = w; glass_ = {}; sig_.clear(); }
 }

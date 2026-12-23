@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "app/notch_skin.h"
+#include "app/play_pieces.h"
+#include "core/season.h"
+#include <cmath>
+#include <format>
+using P = std::pair<float, uint32_t>;
+Theme notch_look(const Settings& s) { auto t = theme_of(s); return notch_skin(t).own ? t : night(t); }
+NotchSkin notch_skin(const Theme& t) {
+  if (t.id == "copii") return {true, 8, 0xFFFFFFC8, 0xF6E8CEFF, 0xEEDAB6FF}; if (t.id == "flori") return {true, 7, 0xFFFFFFC8, 0xFBE3EFFF, 0xF6D2E5FF}; if (t.id == "craciun") return {true, 13, 0x0A2E24FF, 0x0F382CFF, 0x144537FF}; if (t.id == "spatial") return {true, 0, 0x503E9AFF, 0x43338AFF, 0x54429EFF, false}; if (t.id == "jucatori") return {true, 3, 0x151823FF, 0x202433FF, 0x2A2F42FF}; return {};
+}
+static std::string hung(float a, float b, float h, float r) { return std::format("M{} 0H{}V{}Q{} {} {} {}H{}Q{} {} {} {}Z", a, b, h - r, b, h, b - r, h, a + r, a, h, a, h - r); }
+static void heart(Canvas& c, Pt m, float k, float deg = 0) { c.push(m, k, deg); c.shape("M0 5C-7 -.500 -5.800 -5.500 -2.600 -5.500C-1.100 -5.500 0 -4.400 0 -3.400C0 -4.400 1.100 -5.500 2.600 -5.500C5.800 -5.500 7 -.500 0 5Z", 0xFF6FA8FF); c.pop(); }
+static void leaf(Canvas& c, Pt m, float k, float deg) { c.push(m, k, deg); c.shape("M0 -7C5 -3.500 5 3.500 0 7C-5 3.500 -5 -3.500 0 -7Z", 0x3FA75CFF); c.line({0, -4.5f}, {0, 5}, 0x2B7F43FF, 1); c.pop(); }
+static void flower(Canvas& c, Pt m, float k, uint32_t col, float deg = 0) { c.push(m, k, deg); for (int i = 0; i < 5; ++i) { c.push({0, 0}, 1, float(i) * 72); c.ellipse({0, -4.4f}, 3.1f, 4.1f, col); c.pop(); } c.circle({0, 0}, 2.5f, 0xFFD25EFF); c.pop(); }
+static void bulb(Canvas& c, Pt m, int i) { static const uint32_t v[] = {0xFFC94DFF, 0x62E08FFF, 0x66BEFFFF, 0xFF7C8AFF}; uint32_t col = v[i & 3]; c.glow(m, 9, with_alpha(col, .55f)); c.fill({m.x - 1.4f, m.y - 5.4f, 2.8f, 2.6f}, .8f, 0x2A4A3CFF); c.ellipse(m, 2.7f, 3.6f, col); c.circle({m.x - .8f, m.y - 1.2f}, .8f, 0xFFFFFFC0); }
+void draw_notch_body(Canvas& c, const Theme& t, float r) {
+  float W = c.w(), B = c.h(); auto k = notch_skin(t); float H = B - k.drop; if (!k.own) { c.fill({0, -r - 2, W, B + r + 2}, r, 0x03070BFF); if (t.neon) c.stroke({.7f, -r - 2, W - 1.4f, B + r + 1.3f}, r, with_alpha(t.accent, .60f), 1.3f); return; }
+  r = std::min(r, H / 2); const uint32_t petal[] = {0xF4A3C9FF, 0xCBAEF4FF}; if (t.id == "copii") {
+    c.shape(hung(0, W, B, r + 2), 0x8F5730FF); const P v[] = {{0.f, 0xD9985AFF}, {1.f, 0xB9763FFF}}; c.shape(hung(0, W, B - 3, r + 2), v, 0, B); c.shape(hung(5, W - 5, B - 8, std::max(4.f, r - 3)), 0xFFF7E2FF, 0x8F573050, 1);
+    float z = W < 240 ? .62f : 1; draw_star(c, {12 * z, B - 8 * z}, .52f * z, StarLook::Gold); heart(c, {25 * z, B - 5 * z}, .62f * z, -14); draw_star(c, {W - 12 * z, B - 8 * z}, .52f * z, StarLook::Gold); heart(c, {W - 25 * z, B - 5 * z}, .62f * z, 14); return; }
+  if (t.id == "flori") {
+    int n = std::max(4, int((W - 1.3f * r) / 11)); for (int i = 0; i <= n; ++i) c.circle({r * .65f + (W - 1.3f * r) * float(i) / float(n), H - 1.5f}, 6.4f, petal[i & 1]); const P v[] = {{0.f, 0xFFF9FCFF}, {.55f, 0xFDEAF3FF}, {1.f, 0xF6DDF3FF}}; c.shape(hung(0, W, H, r), v, 0, H); c.shape(hung(.6f, W - .6f, H - .6f, r), 0, 0xE79AC0A0, 1);
+    float z = W < 240 ? .60f : 1; leaf(c, {21 * z, B - 6 * z}, .62f * z, 62); flower(c, {10 * z, B - 9 * z}, .92f * z, 0xF27FB2FF, 10); leaf(c, {W - 21 * z, B - 6 * z}, .62f * z, -62); flower(c, {W - 10 * z, B - 9 * z}, .92f * z, 0xB48CF0FF, -10); return; }
+  if (t.id == "craciun") {
+    const P v[] = {{0.f, 0x0D4032FF}, {1.f, 0x07241BFF}}; c.shape(hung(0, W, H, r), v, 0, H); float from = r * .55f, to = W - r * .55f; int n = std::max(4, int((to - from) / 27)); std::vector<Pt> wire; for (int i = 0; i <= n * 6; ++i) { float q = float(i) / float(n * 6), s = float(i % 6) / 6; wire.push_back({from + (to - from) * q, H + 1 + 3 * std::sin(s * 3.14159f)}); } c.path(wire, 0x2A6B52FF, 1.2f);
+    for (int i = 0; i < n; ++i) bulb(c, {from + (to - from) * (float(i) + .5f) / float(n), H + 8}, i); int m = std::max(8, int((to - from) / 6)); for (int i = 0; i <= m; ++i) { float x = from + (to - from) * float(i) / float(m), z = (W < 240 ? .72f : 1.f) * (3.1f + 1.5f * std::fabs(std::sin(float(i) * 1.7f))); c.circle({x, H + (W < 240 ? 2.2f : .8f) - (i == 0 || i == m ? 2.f : 0)}, z, 0xF7FBFFFF); } return; }
+  if (t.id == "spatial") { const P v[] = {{0.f, 0x3A2A78FF}, {1.f, 0x4A3790FF}}; c.shape(hung(0, W, B, r), v, 0, B); c.shape(hung(.7f, W - .7f, B - .7f, r), 0, 0xFFFFFF5C, 1.2f); return; }
+  const P v[] = {{0.f, 0x1A1E2CFF}, {1.f, 0x0A0B10FF}}; float q = std::min(13.f, H / 2.4f), h = B - 1.6f; auto cut = std::format("M0 0H{}V{}L{} {}H{}L0 {}Z", W, h - q, W - q, h, q, h - q); c.shape(cut, v, 0, B); Pt a[] = {{1, 0}, {1, h - q}, {q, h}, {W / 2 - 34, h}}, b[] = {{W - 1, 0}, {W - 1, h - q}, {W - q, h}, {W / 2 + 34, h}}; c.path(a, with_alpha(t.accent, .22f), 5); c.path(b, with_alpha(t.second, .22f), 5); c.path(a, t.accent, 1.7f); c.path(b, t.second, 1.7f); for (int i = 0; i < 5; ++i) c.fill({W / 2 - 27 + float(i) * 11, h - 1.2f, 8, 2.4f}, 0, i < 3 ? t.accent : t.second);
+}
+bool draw_top_skin(Canvas& c, const Theme& t, std::span<const Gap> gaps) {
+  if (!notch_skin(t).own || !notch_skin(t).top) return false; float W = c.w(), H = c.h(); auto each = [&](float step, auto f) { int i = 0; for (auto& g : gaps) { int n = int((g.second - g.first) / step); for (int k = 0; k < n; ++k) f(g.first + (g.second - g.first) * (float(k) + .5f) / float(n), i++); } };
+  if (t.id == "copii") { c.fill({0, 0, W, H}, 0, 0xFFF7E2FF); c.fill({0, H - 3.5f, W, 3.5f}, 0, 0xB9763FFF); c.fill({0, H - 1.3f, W, 1.3f}, 0, 0x8F5730FF); each(38, [&](float x, int i) { float y = 11.5f + (i % 2 ? 1.5f : -1.f); if (i % 3 == 0) draw_star(c, {x, y}, .5f, StarLook::Gold); else if (i % 3 == 1) heart(c, {x, y}, .72f, i % 2 ? 12.f : -12.f); else leaf(c, {x, y}, .72f, i % 2 ? 40.f : -40.f); }); return true; }
+  if (t.id == "flori") { const P v[] = {{0.f, 0xFFF9FCFF}, {1.f, 0xFBE3EFFF}}; c.vertical({0, 0, W, H}, v); int n = int(W / 9); for (int i = 0; i <= n; ++i) c.circle({W * float(i) / float(n), H + .8f}, 4.6f, i % 2 ? 0xCBAEF4FF : 0xF4A3C9FF); each(40, [&](float x, int i) { if (i % 3 == 2) leaf(c, {x, 12}, .66f, i % 2 ? 60.f : -60.f); else flower(c, {x, i % 2 ? 11.f : 13.f}, i % 2 ? .78f : .92f, i % 3 ? 0xB48CF0FF : 0xF27FB2FF, float(i) * 17); }); return true; }
+  if (t.id == "craciun") { const P v[] = {{0.f, 0x0D4032FF}, {1.f, 0x07241BFF}}; c.vertical({0, 0, W, H}, v); for (auto& g : gaps) { int n = int((g.second - g.first) / 34); if (n < 1) continue; std::vector<Pt> w; for (int i = 0; i <= n * 6; ++i) w.push_back({g.first + (g.second - g.first) * float(i) / float(n * 6), 1 + 5 * std::sin(float(i % 6) / 6 * 3.14159f)}); c.path(w, 0x3B8A6BFF, 1.2f); } each(34, [&](float x, int i) { bulb(c, {x, 12}, i); }); int n = int(W / 5.5f); for (int i = 0; i <= n; ++i) c.circle({W * float(i) / float(n), H + .6f}, 2.6f + 1.3f * std::fabs(std::sin(float(i) * 1.7f)), 0xF7FBFFFF); return true; }
+  const P v[] = {{0.f, 0x1A1E2CFF}, {1.f, 0x0A0B10FF}}; c.vertical({0, 0, W, H}, v); for (auto [x, col] : {P{0.f, t.accent}, P{W / 2, t.second}}) { c.fill({x, H - 5, W / 2, 5}, 0, with_alpha(col, .14f)); c.fill({x, H - 1.6f, W / 2, 1.6f}, 0, col); } each(74, [&](float x, int i) { uint32_t col = x < W / 2 ? t.accent : t.second; for (int k = 0; k < 4; ++k) { float q = x - 12 + float(k) * 8; c.line({q - 2.5f, 18}, {q + 2.5f, 9}, with_alpha(col, k <= i % 4 ? .95f : .30f), 2.2f); } }); return true;
+}

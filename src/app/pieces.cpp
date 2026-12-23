@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "app/pieces.h"
 #include "app/christmas.h"
-#include "app/holo.h"
+#include "app/ring_view.h"
 #include "app/hud_view.h"
 #include "app/play_pieces.h"
 #include "core/edit_ops.h"
@@ -18,7 +18,11 @@ static SYSTEMTIME local(int64_t ms) { uint64_t t = uint64_t(ms + 11'644'473'600'
 int64_t day_start_ms(int64_t now) { auto l = local(now); return now - (((l.wHour * 60ll + l.wMinute) * 60 + l.wSecond) * 1000 + l.wMilliseconds); }
 static std::wstring clock_text(int64_t ms) { auto l = local(ms); return std::format(L"{}:{:02}", l.wHour, l.wMinute); }
 const wchar_t* piece_name(PieceKind k) {
-  static const wchar_t* n[] = {ro::kValue, ro::kDelta, ro::kPredict, ro::kGraph, ro::kAge, ro::kRange, ro::kMean, ro::kIob, ro::kCob, ro::kDose, ro::kSensor, ro::kBasal, ro::kCannula, ro::kPen, ro::kReservoir, ro::kText, ro::kXmasTo, ro::kBoxPiece, ro::kRingPiece, ro::kStatePiece, ro::kNoticesWord, ro::kHudPiece, ro::kPieceMachine, ro::kPiecePre, ro::kPiecePlay, ro::kPieceBoard, ro::kStarsTitle, ro::kUnwell, ro::kPieceMomo}; return n[int(k)];
+  static const wchar_t* n[] = {ro::kValue, ro::kDelta, ro::kPredict, ro::kGraph, ro::kAge, ro::kRange, ro::kMean, ro::kIob, ro::kCob, ro::kDose, ro::kSensor, ro::kBasal, ro::kCannula, ro::kPen, ro::kReservoir, ro::kText, ro::kXmasTo, ro::kBoxPiece, ro::kRingPiece, ro::kStatePiece, ro::kNoticesWord, ro::kHudPiece, ro::kPieceMachine, ro::kPiecePre, ro::kPiecePlay, ro::kPieceBoard, ro::kStarsTitle, ro::kUnwell, ro::kPieceMomo, ro::kSpaceDay, ro::kControlName, ro::kSpaceKeysName}; return n[int(k)];
+}
+// Titlurile puse de noi urmează limba programului, oricând a fost făcut panoul; cele scrise de om rămân cum sunt
+static std::wstring our_title(const std::wstring& w) {
+  static const std::pair<const wchar_t*, const wchar_t*> v[] = {{L"SISTEM", L"SYSTEM"}, {L"NOTIFICĂRI", L"NOTIFICATIONS"}, {L"DIABET", L"DIABETES"}, {L"ULTIMELE 4 ORE", L"LAST 4 HOURS"}, {L"ÎNAINTE DE MECI", L"BEFORE THE MATCH"}, {L"TIMP DE JOC", L"PLAY TIME"}, {L"Glicemie", L"Glucose"}}; bool en = speak_english(); std::wstring flat; for (wchar_t q : w) if (q != 0x2009) flat += q; for (auto& p : v) if (flat == (en ? p.first : p.second)) { std::wstring to = en ? p.second : p.first; if (flat.size() == w.size()) return to; std::wstring z; for (wchar_t q : to) { if (!z.empty()) z += wchar_t(0x2009); z += q; } return z; } return w;
 }
 static const wchar_t* trend_word(const Snapshot& s) {
   auto t = s.last24h.empty() ? Trend::Unknown : s.last24h.back().trend; int d = s.delta.value_or(0);
@@ -108,7 +112,7 @@ void draw_piece(Canvas& c, RectF r, const Piece& p, const Snapshot& s, const Set
   if (play_piece(p.kind)) { draw_play_piece(c, r, p, s, set, t, l, now); return; }
   switch (p.kind) {
     case Christmas: draw_days(c, r, k, t, now); return; case MusicBox: draw_box(c, r, k, t, l); return; case Ring: draw_ring(c, r, s, set, t, l, now); return; case Hud: draw_hud(c, r, hud_items(set, s, l, now), s, set, t, l, now, l.ornament); return; case System: draw_state(c, r, l.sys ? *l.sys : SysInfo{}, t); return; case Notes: draw_notes(c, r, l.notes, t, l.hidden, now); return;
-    case Text: { auto i = p.opt.find("text"); std::wstring w; if (i != p.opt.end()) { w.resize(i->second.size()); w.resize(MultiByteToWideChar(CP_UTF8, 0, i->second.data(), int(i->second.size()), w.data(), int(w.size()))); } if (t.neon) { std::wstring z; for (wchar_t q : w) { if (!z.empty()) z += L'\u2009'; z += q; } w = z; } c.text(w.empty() ? ro::kText : w, r, {15 * k, t.neon ? t.accent : t.ink, t.neon ? 700 : 600, Align::Left, Align::Center, false, true}); return; }
+    case Text: { auto i = p.opt.find("text"); std::wstring w; if (i != p.opt.end()) { w.resize(i->second.size()); w.resize(MultiByteToWideChar(CP_UTF8, 0, i->second.data(), int(i->second.size()), w.data(), int(w.size()))); } if (t.neon) { std::wstring z; for (wchar_t q : w) { if (!z.empty()) z += L'\u2009'; z += q; } w = z; } c.text(w.empty() ? ro::kText : our_title(w), r, {15 * k, t.neon ? t.accent : t.ink, t.neon ? 700 : 600, Align::Left, Align::Center, false, true}); return; }
     case Age: { float sz = std::clamp(r.h * .5f, 10.f, 16.f) * k; TextStyle a{sz, t.ink, 700}, b{sz * .95f, x.main.find(ro::kOldData) != x.main.npos ? t.high : soft, 600, Align::Right}; float w = c.measure(x.label, a) + 12; if (r.w - w > 60) { c.text(x.label, r, a); fit(c, x.main, {r.x + w, r.y, r.w - w, r.h}, b); } else fit(c, x.main, r, b); return; }
     case Graph: if (l.hidden) c.text(ro::kHidden, r, {24, soft, 700, Align::Center}); else draw_graph(c, r, p, s, set, t, now); return;
     case Value: {

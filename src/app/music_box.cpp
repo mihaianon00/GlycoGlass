@@ -32,20 +32,20 @@ void MusicBoxVoice::render(float* out, int n, float vol) {
     float gone = std::min(1.f, float(end_ - at_) / (rate_ * 1.2f)); out[i] = at_ >= end_ ? 0 : x * .22f * vol * std::max(0.f, gone); }
 }
 struct MusicBoxPlayer::Work {
-  std::mutex m; std::thread t; HANDLE halt = CreateEventW(nullptr, TRUE, FALSE, nullptr); std::atomic<bool> on = false; std::atomic<float> vol = .35f; std::atomic<int> part = 0; MusicBoxVoice v{kRate};
+  std::mutex m; std::thread t; HANDLE halt = CreateEventW(nullptr, TRUE, FALSE, nullptr); std::atomic<bool> on = false; std::atomic<float> vol = .35f; std::atomic<int> part = 0; int left = 1; MusicBoxVoice v{kRate}; bool again() { if (left == 1) return false; if (left > 1) --left; v.restart(); return true; }  // left: 0 = mereu
   ~Work() { end(); CloseHandle(halt); } void end() { if (t.joinable()) { SetEvent(halt); t.join(); } ResetEvent(halt); on = false; }
   void play() {
     using winrt::com_ptr; com_ptr<IMMDeviceEnumerator> e; com_ptr<IMMDevice> d; com_ptr<IAudioClient2> c; if (FAILED(CoCreateInstance(__uuidof(MMDeviceEnumerator), nullptr, CLSCTX_ALL, IID_PPV_ARGS(e.put()))) || FAILED(e->GetDefaultAudioEndpoint(eRender, eMultimedia, d.put())) || FAILED(d->Activate(__uuidof(IAudioClient2), CLSCTX_ALL, nullptr, c.put_void()))) return;
     AudioClientProperties p{sizeof p, FALSE, AudioCategory_Media, AUDCLNT_STREAMOPTIONS_NONE}; c->SetClientProperties(&p); WAVEFORMATEX f{WAVE_FORMAT_IEEE_FLOAT, 1, kRate, kRate * 4, 4, 32, 0}; if (FAILED(c->Initialize(AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY, 3'000'000, 0, &f, nullptr))) return;
     com_ptr<IAudioRenderClient> r; UINT32 size = 0; if (FAILED(c->GetService(IID_PPV_ARGS(r.put()))) || FAILED(c->GetBufferSize(&size)) || FAILED(c->Start())) return;
-    while (WaitForSingleObject(halt, 100) != WAIT_OBJECT_0 && !v.done()) { UINT32 pad = 0; BYTE* b; if (FAILED(c->GetCurrentPadding(&pad))) break; UINT32 n = size - pad; if (!n) continue; if (FAILED(r->GetBuffer(n, &b))) break; v.render(reinterpret_cast<float*>(b), int(n), vol); r->ReleaseBuffer(n, 0); part = std::clamp(int(v.part() * 1000), 0, 1000); }
+    while (WaitForSingleObject(halt, 100) != WAIT_OBJECT_0 && (!v.done() || again())) { UINT32 pad = 0; BYTE* b; if (FAILED(c->GetCurrentPadding(&pad))) break; UINT32 n = size - pad; if (!n) continue; if (FAILED(r->GetBuffer(n, &b))) break; v.render(reinterpret_cast<float*>(b), int(n), vol); r->ReleaseBuffer(n, 0); part = std::clamp(int(v.part() * 1000), 0, 1000); }
     c->Stop();
   }
 };
 MusicBoxPlayer::MusicBoxPlayer() = default; MusicBoxPlayer::~MusicBoxPlayer() = default;
 bool MusicBoxPlayer::playing() const { return w_ && w_->on; } int MusicBoxPlayer::part() const { return w_ ? w_->part.load() : 0; } void MusicBoxPlayer::volume(float v) { if (w_) w_->vol = std::clamp(v, 0.f, 1.f); }
 void MusicBoxPlayer::stop() { w_.reset(); }
-void MusicBoxPlayer::toggle(float v) {
-  if (playing()) { w_->end(); return; } if (!w_) w_ = std::make_unique<Work>(); w_->end(); if (w_->v.done()) { w_->v.restart(); w_->part = 0; } w_->vol = std::clamp(v, 0.f, 1.f); w_->on = true;
+void MusicBoxPlayer::toggle(float v, int times) {
+  if (playing()) { w_->end(); return; } if (!w_) w_ = std::make_unique<Work>(); w_->end(); if (w_->v.done()) { w_->v.restart(); w_->part = 0; } w_->vol = std::clamp(v, 0.f, 1.f); w_->left = times; w_->on = true;
   w_->t = std::thread([w = w_.get()] { bool com = SUCCEEDED(CoInitializeEx(nullptr, COINIT_MULTITHREADED)); w->play(); if (w->v.done()) w->part = 0; if (com) CoUninitialize(); w->on = false; });
 }

@@ -4,8 +4,9 @@
 #include "core/season.h"
 #include "app/christmas.h"
 #include "app/glass.h"
-#include "app/holo.h"
+#include "app/ring_view.h"
 #include "app/play_pieces.h"
+#include "app/space_pieces.h"
 #include "core/strings_ro.h"
 #include <windowsx.h>
 #include <algorithm>
@@ -14,6 +15,7 @@
 #include <utility>
 static constexpr UINT_PTR kSpin = 21; static constexpr uint32_t kMint = 0x5CF0D8FF;
 RectI WidgetWindow::px() const { int p = pad(); return {int((wd_.rc.x - p) * s_), int((wd_.rc.y - top()) * s_), int((wd_.rc.w + 2 * p) * s_), int((wd_.rc.h + p + top()) * s_)}; }
+float WidgetWindow::tilt() const { return editing_ || cap_ ? 0 : space_tilt(wd_, theme_of(set_)); }
 void WidgetWindow::song(bool on, int part) { if (on == playing_ && part == song_) return; playing_ = on; song_ = part; if (alive() && find_piece(wd_, PieceKind::MusicBox) >= 0) draw(); }
 void WidgetWindow::state(const Live& l) { live_ = &l; if (alive() && (wants(PieceKind::System) || wants(PieceKind::Notes) || wants(PieceKind::Hud) || std::any_of(wd_.pieces.begin(), wd_.pieces.end(), [](auto& p) { return play_piece(p.kind); })) && signature() != sig_) draw(); }
 Look WidgetWindow::look() const { static const SysInfo none; Look l{wd_.discreet && !hover_ && !editing_, lost_, playing_, song_}; l.sys = live_ ? &live_->sys : &none; l.notes = live_ ? live_->notices.get() : nullptr; l.live = live_; l.raised = lift_; l.ornament = !parts_ || !parts_->ok(); return l; }
@@ -54,7 +56,7 @@ void WidgetWindow::draw() {
   else if ((glass_.empty() && !bare) || !(glass_rc_ == g) || glass_kind_ != wd_.glass || glass_corner_ != wd_.corner || glass_theme_ != th.id) { glass_ = {}; if (wd_.glass == "lemn") glass_ = wood_board(gw, gh, s_, th, rad); else if (!bare) { auto bg = wallpaper_crop(g); glass_ = make_glass(bg, gw, gh, readable(themed(glass_style(wd_.glass, rad, s_), th), bg, th.light)); if (th.neon) cut_corners(glass_, gw, {0, 0, gw, gh}, int(kCut * s_)); } glass_rc_ = g; glass_theme_ = th.id; glass_kind_ = wd_.glass; glass_corner_ = wd_.corner; }
   if (hud && bare && !dragging_) { c.push({o, v}); if (editing_) c.fill({0, 0, float(wd_.rc.w), float(wd_.rc.h)}, 0, 0x00000002); inner(c); c.pop(); } else {
   Canvas in(gw, gh, s_, th.font, dragging_ || bare ? nullptr : glass_.data()); if (bare) in.fill({0, 0, in.w(), in.h()}, 0, 0x00000002);  // aproape nevăzut, ca să se poată apăsa oriunde
-  if (th.neon && !bare && !dragging_ && wd_.glass != "lemn") draw_frame(in, {0, 0, in.w(), in.h()}, th); inner(in); c.image(in, {o, v}); }
+  if (th.id == "spatial" && !bare && !dragging_ && wd_.glass != "lemn") draw_sheen(in, {0, 0, in.w(), in.h()}, rad); if (th.neon && !bare && !dragging_ && wd_.glass != "lemn") draw_frame(in, {0, 0, in.w(), in.h()}, th); inner(in); c.image(in, {o, v}); }
   if (cap_ && !hud) { float down = 12; auto a = content_area(wd_, false); for (auto& q : wd_.pieces) down = std::min(down, q.rc.y * a.h - 1); draw_cap(c, {o, v, float(wd_.rc.w), float(wd_.rc.h)}, std::max(3.f, down), int(i_) * 3 + 3); }  // coboară numai până deasupra textului
   if (editing_) {
     float W = float(wd_.rc.w), H = float(wd_.rc.h); c.stroke({o, o, W, H}, rad, selected_ ? kMint : 0xFFFFFF66, selected_ ? 2.f : 1.2f);
@@ -63,7 +65,7 @@ void WidgetWindow::draw() {
     if (dragging_) { auto t = std::to_wstring(wd_.rc.w) + L" × " + std::to_wstring(wd_.rc.h); RectF b{o + W / 2 - 54, o + H - 40, 108, 28}; c.fill(b, 12, kMint); c.text(t, b, {14, 0x06201CFF, 700, Align::Center}); }
   }
   if (parts_) hud_place(); if (int s0 = std::exchange(over_, -1); parts_ && s0 >= 0) hud_over(s0);
-  w_.present(c, {w.x, w.y}, BYTE(std::clamp(editing_ ? std::max(.6f, wd_.opacity) : wd_.opacity, .2f, 1.f) * 255));
+  auto seen = BYTE(std::clamp(editing_ ? std::max(.6f, wd_.opacity) : wd_.opacity, .2f, 1.f) * 255); if (float q = tilt()) { auto v2 = c.pixels(); tilt_pixels(v2, w.w, w.h, q); Canvas z(w.w, w.h, s_, th.font, v2.data()); w_.present(z, {w.x, w.y}, seen); return; } w_.present(c, {w.x, w.y}, seen);
 }
 WidgetWindow::Hit WidgetWindow::hit(float x, float y) const {
   float W = float(wd_.rc.w), H = float(wd_.rc.h); auto close = [&](float a, float b, float r) { return (x - a) * (x - a) + (y - b) * (y - b) <= r * r; };
@@ -76,7 +78,7 @@ void WidgetWindow::drop() {
   wd_.rc = move_by(wd_.rc, 0, 0, GetKeyState(VK_MENU) < 0 ? 0 : 16); if (ev_->moved) ev_->moved(i_, wd_.rc);
 }
 std::optional<LRESULT> WidgetWindow::msg(HWND h, UINT m, WPARAM w, LPARAM l) {
-  float x = GET_X_LPARAM(l) / s_ - pad(), y = GET_Y_LPARAM(l) / s_ - top();
+  float x = GET_X_LPARAM(l) / s_ - pad(), y = GET_Y_LPARAM(l) / s_ - top(); if (float q = tilt()) { float h2 = float(wd_.rc.h) / 2; y = h2 + (y - h2) / tilt_scale(std::clamp(x / float(wd_.rc.w), 0.f, 1.f), q); }  // panoul înclinat: apăsarea cade pe ce se vede
   auto at = [&] { POINT p{GET_X_LPARAM(l), GET_Y_LPARAM(l)}; ClientToScreen(h, &p); return p; };
   switch (m) {
     case WM_MOUSEACTIVATE: return MA_NOACTIVATE;

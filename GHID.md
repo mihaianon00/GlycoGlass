@@ -12,13 +12,14 @@ Tot ce poate face programul, pe înțelesul oricui. Pozele au date inventate.
 - [8. Asistentul și browserul](#8-asistentul-și-browserul)
 - [9. Grupurile](#9-grupurile)
 - [10. Pentru copii](#10-pentru-copii)
-- [11. Pentru jucători](#11-pentru-jucători)
-- [12. Bara, notch-ul, programele și fișierele](#12-bara-notch-ul-programele-și-fișierele)
-- [13. Înapoi la Windows și din nou la GlycoGlass](#13-înapoi-la-windows-și-din-nou-la-glycoglass)
-- [14. Datele tale](#14-datele-tale)
-- [15. Dezinstalarea](#15-dezinstalarea)
-- [16. Tastele](#16-tastele)
-- [17. Dacă ceva nu merge](#17-dacă-ceva-nu-merge)
+- [11. Iris și mementourile](#11-iris-și-mementourile)
+- [12. Pentru jucători](#12-pentru-jucători)
+- [13. Bara, notch-ul, programele și fișierele](#13-bara-notch-ul-programele-și-fișierele)
+- [14. Înapoi la Windows și din nou la GlycoGlass](#14-înapoi-la-windows-și-din-nou-la-glycoglass)
+- [15. Datele tale](#15-datele-tale)
+- [16. Dezinstalarea](#16-dezinstalarea)
+- [17. Tastele](#17-tastele)
+- [18. Dacă ceva nu merge](#18-dacă-ceva-nu-merge)
 
 ---
 
@@ -104,8 +105,8 @@ Din **Teme** (bara de sus, un buton de pe HUD sau click dreapta). Aranjarea ta r
 
 | | |
 |---|---|
-| ![Sticlă](img/tema-sticla.jpg) **Sticlă** | ![Holo](img/tema-holo.jpg) **Holo** |
-| ![Crăciun](img/tema-craciun.jpg) **Crăciun**, cu ninsoare, luminițe și cutie muzicală | ![Flori](img/tema-flori.jpg) **Flori**, cu petale |
+| ![Sticlă](img/tema-sticla.jpg) **Sticlă** | ![Spațial](img/tema-spatial.jpg) **Spațial**, cu trei panouri de sticlă |
+| ![Crăciun](img/tema-craciun.jpg) **Crăciun**, cu ninsoare, luminițe și colind | ![Flori](img/tema-flori.jpg) **Flori**, cu petale și Iris |
 | ![Junglă](img/tema-jungla.jpg) **Junglă**, cu licurici | ![Copii](img/tema-copii.jpg) **Copii**, cu Momo, stele și zona verde |
 | ![Jucători](img/tema-jucatori.jpg) **Jucători**, cu starea calculatorului și timpul de joc | |
 
@@ -113,7 +114,25 @@ Fiecare temă poate purta alte culori: **ale temei, calde, reci, moderne** (cu s
 
 ![Culorile](img/culori.jpg)
 
-Tot din Teme alegi fundalul, efectele (fiecare se oprește separat) și dacă numele apare pe ecran. Efectele se opresc singure la alarmă, pe ecran complet și pe baterie. Din **Iconițe** alegi unul din cele 12 seturi de iconițe sau le lași pe cele originale.
+Tot din Teme alegi fundalul, efectele (fiecare se oprește separat) și dacă numele apare pe ecran. Efectele se opresc singure la alarmă și pe ecran complet; pe baterie merg mai încet și le poți opri de tot. Din **Iconițe** alegi unul din cele 12 seturi de iconițe sau le lași pe cele originale.
+
+### Spațial
+
+Aici nu e HUD. La mijloc stă panoul cu glicemia și graficul, în stânga **Azi** (insulina activă, ultima doză, senzorul, muzica, media zilei), iar în dreapta **Centrul de comandă**. Butoanele care stau de obicei în jurul glicemiei sunt într-o bară mică dedesubt, cu numele scris sub fiecare și cu **Ajutor** roșu la capăt. Docul trece în stânga; când schimbi tema, revine unde era.
+
+### Crăciun: ninsoarea și colindul
+
+Când alegi tema sau deschizi laptopul cu ea pusă, începe să ningă și pornește „O, brad frumos”. Sus, în dreapta, apare un cartonaș cu **Oprește muzica** și **Nu mai porni singur**. Din **Setări → Teme** alegi cât de tare și de câte ori cântă: o dată, de trei ori sau mereu.
+
+![Colindul](img/colind.jpg)
+
+Muzica tace imediat la o alarmă și nu pornește peste altă muzică sau peste un film pe tot ecranul.
+
+### Barele de sus
+
+La Copii, Flori, Crăciun și Jucători, bara de sus și notch-ul poartă haina temei. Cifrele rămân la fel de citețe.
+
+![Barele de sus](img/bare-sus.jpg)
 
 ## 6. Alarmele
 
@@ -185,16 +204,48 @@ Un buton pentru grupurile tale de diabet, cel mult zece. Apeși și intri. Vin p
 
 ![Momo răspunde](img/momo.jpg)
 
-- **Momo răspunde copilului.** Apeși pe el sau pe butonul MOMO și alegi o întrebare: ce e glicemia, de ce am diabet, pot să mănânc dulciuri, mi-e teamă, spune-mi o glumă. Copilul poate și să scrie. Dacă nu știe încă să citească, Momo îi **citește cu voce** (are nevoie de vocea română din Windows).
+- **Momo răspunde copilului.** Apeși pe maimuță, pe **Întreabă-mă ceva** sau pe butonul MOMO și alegi o întrebare: ce e glicemia, de ce am diabet, pot să mănânc dulciuri, mi-e teamă, spune-mi o glumă. Copilul poate și să scrie. Dacă nu știe încă să citească, Momo îi **citește cu voce** (are nevoie de vocea română din Windows).
 - Răspunsurile lui Momo sunt scrise de noi și stau pe laptop: **merg fără internet și nimic nu pleacă**. Nu spune doze și nu spune copilului ce să ia. La „mă simt rău”, „amețesc”, „tremur” și altele la fel, trimite imediat la un adult.
 - Ce nu știe Momo se întreabă **cu un adult alături**, din „Întreabă cu un adult”.
-- **Cinci stele** pe zi, pentru lucrurile alese de voi (glicemia, gustarea, mâini curate, apă, mișcare). Nu depind de glicemie: copilul nu e certat pentru o cifră.
+- **Cinci stele** pe zi, pentru lucrurile alese de voi (glicemia, gustarea, mâini curate, apă, mișcare). Nu depind de glicemie: copilul nu e certat pentru o cifră. **Copilul nu și le poate da singur:** apasă pe stea ca s-o ceară, iar un adult o dă, din „Cheamă un adult”.
 - **Zona verde** arată simplu unde e glicemia.
 - **Butonul mare roșu** spune întâi „Spune-i acum unui adult”.
 
 Din **Setări → Teme → Copii** alegi ora gustării, pe cine cheamă și telefonul.
 
-## 11. Pentru jucători
+### Stelele și codul adultului
+
+![Stelele, pentru adult](img/stele.jpg)
+
+1. Prima dată, adultul alege un cod de patru cifre. Alege-l tu, înainte să ajungă la el copilul.
+2. Copilul apasă pe o stea după ce a făcut lucrul. Steaua așteaptă.
+3. Adultul deschide panoul cu codul și apasă **Dă steaua**.
+
+Stelele se strâng de la o zi la alta, cu medalii la 10, 25, 50, 100. După cinci coduri greșite panoul se închide un minut. Dacă uiți codul, apeși **Am uitat codul** și poți alege altul după 24 de ore. Codul stă în seiful Windows.
+
+E o încuietoare pentru copii, nu un seif: cine umblă în fișierele laptopului o poate ocoli.
+
+## 11. Iris și mementourile
+
+### Iris, la tema Flori
+
+![Iris](img/iris.jpg)
+
+Apeși pe butonul **IRIS** de pe HUD. Are 16 cartonașe, în cinci grupe: ciclul, sarcina, menopauza, intim, inimă și suflet. Poți căuta cu un cuvânt, iar difuzorul citește răspunsul cu voce.
+
+- Cartonașele sunt scrise de noi după surse oficiale, trecute pe fiecare: NHS, CDC și Diabetes UK.
+- Stau pe laptop: **ce cauți nu pleacă nicăieri**.
+- Nu spun doze. Caseta colorată spune când mergi la medic; cea roșie, când e urgent.
+
+### Mementourile, în toate temele
+
+![Mementourile](img/mementouri.jpg)
+
+Le găsești în meniul GlycoGlass de sus → **Mementouri**. **Sunt oprite până le pornești tu**, iar fiecare are butonul lui: apă, mișcare, picioare, locul injecției, ceva dulce la tine, somn, controale, cum te simți. „Cele potrivite temei mele” alege pentru tine.
+
+Tac la alarmă, când glicemia e mică, în joc și pe tot ecranul. Între două mementouri trec cel puțin 30 de minute.
+
+## 12. Pentru jucători
 
 ![Alege jocurile](img/jocuri.jpg)
 
@@ -204,7 +255,7 @@ Din **Setări → Teme → Copii** alegi ora gustării, pe cine cheamă și tele
 - **Timp de joc** și pauze la intervalul ales.
 - **Banda mică**: în joc, pe tot ecranul, glicemia rămâne într-un colț. Unele jocuri în modul „exclusiv” o pot ascunde; alege „fereastră fără margini”.
 
-## 12. Bara, notch-ul, programele și fișierele
+## 13. Bara, notch-ul, programele și fișierele
 
 - **Barele** de sus și de jos apar și dispar împreună. Dacă o fereastră le acoperă, du mouse-ul la margine. Bara poate sta pe orice latură.
 - **Notch-ul** de sus arată ora, bateria și muzica. Vii cu mouse-ul și se deschide: Acum, Raft (ții fișiere la îndemână), Copiate, Azi, Control.
@@ -219,7 +270,7 @@ Din **Setări → Teme → Copii** alegi ora gustării, pe cine cheamă și tele
 - **Celelalte programe** primesc butoane rotunde colorate, în dreapta. Se opresc din Setări → Aspect.
 - **Mod discret**: ascunde cifrele când e cineva lângă tine.
 
-## 13. Înapoi la Windows și din nou la GlycoGlass
+## 14. Înapoi la Windows și din nou la GlycoGlass
 
 **Spre Windows:** `Ctrl + Alt + B` sau „Treci la Windows”. Bara, iconițele și fundalul revin exact cum erau. Alarmele merg mai departe. Alegerea ține și după repornire.
 
@@ -231,7 +282,7 @@ Din **Setări → Teme → Copii** alegi ora gustării, pe cine cheamă și tele
 
 Dacă ai închis programul de tot, îl pornești din meniul Start.
 
-## 14. Datele tale
+## 15. Datele tale
 
 **Setări → Date → Datele mele** îți arată ce se ține pe laptop, ce pleacă și spre cine. De acolo salvezi o copie, ștergi glicemiile sau ștergi tot.
 
@@ -239,26 +290,26 @@ Dacă ai închis programul de tot, îl pornești din meniul Start.
 
 Pe scurt: fără cont, fără statistici, fără reclame, nimic trimis autorilor. Lista completă e în [CONFIDENTIALITATE.md](CONFIDENTIALITATE.md).
 
-## 15. Dezinstalarea
+## 16. Dezinstalarea
 
 **Setări Windows → Aplicații → Aplicații instalate → GlycoGlass → Dezinstalare.** Programul se închide, Windows revine cum era, iar tu alegi dacă datele rămân sau se șterg.
 
 ![Dezinstalarea](img/dezinstalare.jpg)
 
-## 16. Tastele
+## 17. Tastele
 
 | Taste | Ce fac |
 |---|---|
 | `Ctrl + Alt + H` | Ajutor |
 | `Ctrl + Alt + B` | Windows ↔ GlycoGlass |
-| `Ctrl + Alt + G` | aduce HUD-ul peste ferestre |
+| `Ctrl + Alt + G` | aduce HUD-ul peste ferestre (la Spațial, graficul) |
 | `Alt + Spațiu` | Programe |
 | `Alt + `` ` `` ` | comută ferestrele |
 | `Esc` | închide panoul deschis |
 
 Tasta Windows și `Alt + Tab` rămân ale Windows-ului.
 
-## 17. Dacă ceva nu merge
+## 18. Dacă ceva nu merge
 
 - **Nu apare glicemia.** Apasă pe mijlocul inelului sau intră în Setări → Date → Încearcă. Mesajul spune ce nu e bine: internetul, adresa sau cheia.
 - **„Fără date”.** Verifică senzorul, telefonul și pagina Nightscout.
@@ -266,5 +317,5 @@ Tasta Windows și `Alt + Tab` rămân ale Windows-ului.
 - **Barele au rămas pe ecran.** Mută mouse-ul în mijlocul ecranului; se retrag singure în câteva secunde.
 - **Vreau de la capăt.** Setări → Date → Configurare pas cu pas.
 - **Vreau altă limbă.** Setări → Date → Limba. Programul se repornește singur, în câteva secunde.
-- **Laptopul merge greu.** GlycoGlass folosește circa 20 MB de memorie. Dacă ai un laptop slab, oprește efectele din Teme. Cifrele măsurate sunt în [pagina principală](README.md#cât-consumă).
+- **Laptopul merge greu.** GlycoGlass folosește sub 30 MB de memorie; cel mai puțin, temele Sticlă, Flori, Crăciun, Junglă și Copii. Dacă ai un laptop slab, oprește efectele din Teme. Cifrele măsurate sunt în [pagina principală](README.md#cât-consumă).
 - **S-a blocat ceva.** Un al doilea program îl păzește pe primul, îl repornește și pune bara Windows la loc.

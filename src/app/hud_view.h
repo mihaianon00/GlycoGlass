@@ -18,4 +18,5 @@ void draw_hud(Canvas&, RectF, const std::vector<HudItem>&, const Snapshot&, cons
 void draw_hud_button(Canvas&, Pt, const HudItem&, size_t slot, const Theme&, bool hot, float turn);  // turn: cât s-au rotit inelele, în grade
 void draw_petals(Canvas&, Pt, float r, int tone); void draw_leaves(Canvas&, Pt, float r); void draw_cap_ring(Canvas&, Pt top, float k); void draw_wood_rim(Canvas&, Pt, float r, float w);  // podoabele butoanelor, folosite și la iconițe
 void draw_fallen_petal(Canvas&, Pt, float r, float deg, int tone); void draw_sprig(Canvas&, RectF bar, const Theme&);  // flori sau frunze pe colțurile barei
+const char* key_path(HudKey);  // semnul unui buton, pe o plasă de 24
 std::wstring spaced(const std::wstring&);            // litere rărite

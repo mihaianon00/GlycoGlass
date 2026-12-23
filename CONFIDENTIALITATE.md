@@ -14,9 +14,10 @@ Totul stă în `%LOCALAPPDATA%\DiabetLaptop`, în profilul tău Windows.
 | Setările | tema, aranjarea, pragurile, persoana de ajutor (nume, telefon, adresă, dacă le scrii) | până le ștergi; ultimele 10 copii, ca să nu le pierzi |
 | Programe, foldere și fișiere folosite recent | lansatorul și raftul | se înnoiesc singure; le poți opri |
 | Iconițe și fundaluri | copii făcute de program, ca să meargă repede | se refac singure |
+| Când a apărut ultima dată fiecare memento și stelele copilului | ca să nu se repete și ca stelele să se strângă | se rescriu mereu |
 | Când a plecat ultimul mesaj de ajutor | ca să știi dacă a ajuns | doar ultimul |
 
-Cheile (Nightscout, Telegram, asistent) stau separat, în **Credential Manager**, seiful Windows. Nu se scriu în fișiere, nu apar pe ecran și nu intră în copia pe care o salvezi.
+Cheile (Nightscout, Telegram, asistent) și codul adultului de la stele stau separat, în **Credential Manager**, seiful Windows. Nu se scriu în fișiere, nu apar pe ecran și nu intră în copia pe care o salvezi.
 
 Textele copiate (Ctrl+C) apar în bara de sus ca să le refolosești. Se țin **numai în memorie**, cel mult 30, și dispar când închizi programul. Cele marcate ca parole de managerele de parole sunt sărite. Se opresc din Setări → Notch.
 
@@ -31,7 +32,7 @@ Textele copiate (Ctrl+C) apar în bara de sus ca să le refolosești. Se țin **
 | **Asistentul cu cheia ta** | numai când apeși | întrebările și răspunsurile din fereastra deschisă. Glicemia nu se adaugă | serviciul a cărui adresă ai scris-o (poate fi un model de pe laptop) |
 | **Grupurile** | numai când apeși | se deschide pagina în browser | Facebook sau site-ul grupului |
 
-**Momo**, din tema Copii, răspunde din texte aflate pe laptop, iar vocea lui e cea din Windows: nu trimite nimic.
+**Momo**, din tema Copii, și **Iris**, din tema Flori, răspund din texte aflate pe laptop, iar vocea lor e cea din Windows: nu trimit nimic. Nici mementourile nu folosesc internetul.
 
 Altceva nu există. Programul nu caută actualizări, nu raportează erori și nu citește ecranul, tastatura sau fișierele tale ca să le trimită undeva. În cod, proba `my_data_nothing_hidden_leaves` cade dacă cineva adaugă o legătură nouă fără să o declare.
 

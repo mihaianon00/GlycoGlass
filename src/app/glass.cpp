@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "ui/palette.h"
 #include "app/glass.h"
-#include "app/holo.h"
+#include "app/ring_view.h"
 #include <windows.h>
 #include <shobjidl.h>
 #include <wincodec.h>

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-#include "app/holo.h"
+#include "app/ring_view.h"
 #include "ui/palette.h"
 #include "core/format_ro.h"
 #include "core/strings_ro.h"
@@ -45,11 +45,4 @@ void draw_state(Canvas& c, RectF r, const SysInfo& s, const Theme& t) {
 void draw_notes(Canvas& c, RectF r, const Notices* v, const Theme& t, bool hidden, int64_t now) {
   if (!v || v->empty()) { c.text(v ? ro::kNoticesNone : ro::kNoticesOff, {r.x, r.y, r.w, std::min(r.h, 30.f)}, {13.5f, with_alpha(t.ink, .78f), 500}); return; } int n = std::max(1, std::min(int(v->size()), int(r.h / 46))); float h = std::min(54.f, r.h / float(n)); static const uint32_t mark[] = {t.accent, t.second};
   for (int i = 0; i < n; ++i) { auto& q = (*v)[size_t(i)]; float y = r.y + float(i) * h; c.fill({r.x, y + 3, 2.4f, h - 10}, 1, t.neon ? mark[i % 2] : t.ok); c.text(hidden ? ro::kHidden : q.title, {r.x + 12, y, r.w - 70, h * .46f}, {13.5f, t.ink, 700}); c.text(notice_time(q.ms, now), {r.x + r.w - 60, y, 60, h * .46f}, {11.5f, with_alpha(t.ink, .74f), 500, Align::Right}); c.text(hidden ? ro::kHidden : q.text, {r.x + 12, y + h * .42f, r.w - 14, h * .42f}, {12.5f, with_alpha(t.ink, .84f), 500}); }
-}
-std::vector<uint32_t> draw_space(int W, int H) {
-  std::vector<uint32_t> out(size_t(W) * H); auto part = [&](int y0, int y1) { for (int y = y0; y < y1; ++y) { uint32_t q = uint32_t(y) * 7919 + 17; for (int x = 0; x < W; ++x) {
-    float u = (float(x) / W - .5f) * 1.6f, v = float(y) / H - .45f, d = std::sqrt(u * u + v * v), a = std::exp(-d * d * 5.5f), b = std::exp(-((u + .75f) * (u + .75f) + (v - .55f) * (v - .55f)) * 3.2f), e = std::exp(-((u - .8f) * (u - .8f) + (v + .45f) * (v + .45f)) * 4.f); float col[3] = {8 + 34 * a + 26 * b + 22 * e, 4 + 24 * a + 4 * b + 12 * e, 2 + 6 * a + 14 * b + 5 * e}; uint32_t p = 0xFF000000; for (int k = 0; k < 3; ++k) { q = q * 1664525 + 1013904223; p |= uint32_t(std::clamp(col[k] + float(q >> 16) / 65536 - .5f + .5f, 0.f, 255.f)) << k * 8; } out[size_t(y) * W + x] = p; } } };
-  int n = W < 400 ? 1 : std::clamp(int(std::thread::hardware_concurrency()) / 2, 1, 8); std::vector<std::thread> th; for (int i = 0; i < n; ++i) th.emplace_back(part, H * i / n, H * (i + 1) / n); for (auto& x : th) x.join(); tone_pixels(out, W, H);
-  Canvas c(W, H, H / 960.f, L"Segoe UI", out.data()); uint32_t q = 4242; auto next = [&] { q = q * 1664525 + 1013904223; return float(q >> 12) / 1048576.f; }; for (int i = 0; i < 260; ++i) { Pt at{next() * c.w(), next() * c.h()}; float k = next(), s = .5f + k * k * 1.1f; c.circle(at, s, with_alpha(next() < .25f ? 0xBFE9FFFF : 0xFFFFFFFF, .22f + .62f * next())); if (k > .975f) c.glow(at, 6, 0x9FE8FF3C); }
-  auto v = c.pixels(); for (auto& p : v) p |= 0xFF000000; return v;
 }

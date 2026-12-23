@@ -11,7 +11,7 @@ int days_to_christmas(Day);                      // 0 în 25 și 26 decembrie
 std::wstring days_word(int n);                   // zi, zile, de zile
 std::wstring christmas_line(Day);
 void pick_theme(Settings&, const std::string& id, Day); void set_holidays(Settings&, bool on, Day);  // aranjarea omului nu se schimbă
-bool fit_layout(Settings&, Day, RectI area);  // adevărat dacă a schimbat aranjarea: Holo o are pe a ei, restul temelor pe a omului
+bool fit_layout(Settings&, Day, RectI area);  // adevărat dacă a schimbat aranjarea: Spațial, Copii și Jucătorii o au pe a lor, restul temelor pe a omului
 bool has_christmas(const Settings&); void add_christmas(Settings&, RectI area); void remove_christmas(Settings&);  // widgeturile propuse de temă, numai la cerere; area: ecranul, unități logice
 struct FxState { bool alarm = false, full_screen = false, battery = false, still = false; };  // still: animațiile sunt oprite în Windows
 struct FxShow { bool snow = false, lights = false, santa = false; bool any() const { return snow || lights || santa; } };

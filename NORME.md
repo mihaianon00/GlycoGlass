@@ -37,6 +37,20 @@ Am citit textul regulamentului (UE) 2017/745 (MDR), așa cum e citat în ghidul 
 | Alarmă oprită din greșeală | oprirea alarmei „Foarte scăzută” cere confirmare |
 | Culoarea nu se distinge | starea are mereu și text sau săgeată; paletele de culori nu ating culorile glicemiei și ale alarmelor |
 | Date stricate de la server | zeci de mii de răspunsuri stricate la întâmplare, date fiecărui cititor, fără căderi |
+| Informație greșită în cartonașe | textele lui Iris și mementourile urmează pagini oficiale (NHS, CDC, NIDDK, Diabetes UK), cu sursa și anul pe fiecare cartonaș; nu conțin doze, iar semnele grave trimit la medic sau la 112. **Nu au fost verificate de un medic** |
 | Sfat greșit de la asistent | avertizare permanentă; nu primește glicemia; nu are voie să dea doze |
+
+## Sursele textelor despre sănătate
+
+Citite pe 23 decembrie 2026:
+
+- Ciclul și glicemia: [Diabetes UK](https://www.diabetes.org.uk/living-with-diabetes/life-with-diabetes/periods)
+- Menopauza: [Diabetes UK](https://www.diabetes.org.uk/living-with-diabetes/life-with-diabetes/menopause)
+- Sarcina: [NHS](https://www.nhs.uk/pregnancy/related-conditions/existing-health-conditions/diabetes/); după diabet gestațional: [NHS](https://www.nhs.uk/conditions/gestational-diabetes/treatment/)
+- Candidoza și infecțiile urinare: [NHS](https://www.nhs.uk/conditions/thrush-in-men-and-women/), [NHS](https://www.nhs.uk/conditions/urinary-tract-infections-utis/)
+- Femeile și diabetul: [CDC](https://www.cdc.gov/diabetes/risk-factors/diabetes-and-women-1.html); oboseala de diabet: [CDC](https://www.cdc.gov/diabetes/living-with/mental-health.html)
+- Controalele și picioarele: [CDC](https://www.cdc.gov/diabetes/treatment/your-diabetes-care-schedule.html), [CDC](https://www.cdc.gov/diabetes/diabetes-complications/diabetes-and-your-feet.html), [Diabetes UK](https://www.diabetes.org.uk/guide-to-diabetes/managing-your-diabetes/15-healthcare-essentials/what-are-the-15-healthcare-essentials)
+- Mișcarea și pauzele de la stat jos: [Diabetes UK](https://www.diabetes.org.uk/living-with-diabetes/exercise); apa: [CDC](https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html); somnul: [NIDDK](https://www.niddk.nih.gov/health-information/diabetes/overview/managing-diabetes)
+- Ceva dulce la tine: [NHS](https://www.nhs.uk/conditions/low-blood-sugar-hypoglycaemia/); locul injecției: [Diabetes UK](https://www.diabetes.org.uk/guide-to-diabetes/managing-your-diabetes/treating-your-diabetes/insulin/injecting)
 
 Documentul acesta nu este consultanță juridică sau medicală.

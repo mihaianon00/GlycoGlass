@@ -20,7 +20,7 @@ class WidgetWindow {
   bool raised() const { return raised_; } void place();  // la nivelul desktopului sau deasupra
   bool alive() const { return IsWindow(w_.hwnd()); } HWND hwnd() const { return w_.hwnd(); }
  private:
-  void draw(); void drop(); std::wstring signature() const; std::optional<LRESULT> msg(HWND, UINT, WPARAM, LPARAM); RectI px() const; int pad() const { return editing_ ? cap_ ? 28 : 18 : 0; } int top() const { return pad() + (editing_ || !cap_ ? 0 : 28); }
+  void draw(); void drop(); std::wstring signature() const; std::optional<LRESULT> msg(HWND, UINT, WPARAM, LPARAM); RectI px() const; float tilt() const; int pad() const { return editing_ ? cap_ ? 28 : 18 : 0; } int top() const { return pad() + (editing_ || !cap_ ? 0 : 28); }
   struct Hit { enum K { None, Handle, Remove, Corner, PieceBody, Body } k = None; int i = -1; }; Hit hit(float x, float y) const; RectF piece_rect(int) const;
   size_t i_; WidgetEvents* ev_; Layered w_; Widget wd_; Settings set_; Snapshot snap_; bool lost_ = false, editing_ = false, selected_ = false, hover_ = false, dragging_ = false, moving_ = false, raised_ = false; const Live* live_ = nullptr; std::unique_ptr<HudParts> parts_; int over_ = -1; bool lift_ = false; ULONGLONG spun_ = 0; void hud_place(); void hud_over(int slot); Look look() const; RectF hud_rect() const; int piece_ = -1, song_ = 0; bool playing_ = false, cap_ = false, down_ = false; int64_t now_ = 0; float s_ = 1;
   std::vector<uint32_t> glass_; RectI glass_rc_; std::string glass_kind_, glass_theme_; int glass_corner_ = -2; std::wstring sig_; Hit drag_; POINT from_{}; RectI rc0_; RectF pc0_;

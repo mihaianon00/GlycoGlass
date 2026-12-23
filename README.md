@@ -14,18 +14,21 @@
 - **Glicemia mereu la vedere**, din Nightscout: valoare, săgeată, grafic, timp în țintă, insulină activă, ultima doză, vârsta senzorului.
 - **Șase alarme** care arată și sună la fel în toate temele, peste orice fereastră.
 - **Buton de ajutor** în fiecare temă: mesaj către omul tău cu glicemia, ora, insulina activă, carbohidrații și locul; WhatsApp, telefon și drumul scurt spre 112.
-- **Șapte teme** cu iconițele, fundalul și panourile lor, plus culori calde, reci, moderne, blânde sau alese de tine.
-- **Copii**: Momo răspunde la întrebările copilului, și cu voce, fără internet; cinci stele pe zi, zona verde și un buton mare „Nu mă simt bine”.
+- **Șapte teme** cu iconițele, fundalul, barele și panourile lor, plus culori calde, reci, moderne, blânde sau alese de tine. La **Crăciun** ninge și pornește un colind, pe care îl oprești dintr-o apăsare.
+- **Spațial**: trei panouri de sticlă, cu glicemia la mijloc, ziua de azi în stânga și centrul de comandă în dreapta.
+- **Copii**: Momo răspunde la întrebările copilului, și cu voce, fără internet; stele pe care le cere copilul și le dă un adult, cu un cod; zona verde și un buton mare „Nu mă simt bine”.
+- **Flori**: Iris, cu 16 cartonașe despre sănătatea femeii cu diabet (ciclu, sarcină, menopauză, infecții, inimă), din surse oficiale trecute pe fiecare.
+- **Mementouri** scurte, după ghidurile de diabet: apă, mișcare, picioare, controale. **Oprite din start**; pornești numai ce vrei.
 - **Jucători**: starea calculatorului, lista de dinainte de meci, pauze și glicemia într-un colț al jocului.
 - **Asistent** gratuit (Modul AI de la Google sau Duck.ai) ori cu cheia ta, locală sau din cloud.
 - **Grupurile tale** de diabet, la o apăsare.
 - **Înapoi la Windows** cu `Ctrl + Alt + B`, exact cum era. Și înapoi la GlycoGlass, la fel.
 - **Română și engleză**, din Setări sau de la prima pornire.
 - **Scris în C++** (C++20), nativ pentru Windows, fără biblioteci externe.
-- **Ușor**: circa 20 MB de memorie. [Cifrele, mai jos](#cât-consumă).
+- **Ușor**: sub 30 MB de memorie, în orice temă. [Cifrele, mai jos](#cât-consumă).
 
 <table>
-<tr><td><img src="img/tema-holo.jpg" alt="Holo"></td><td><img src="img/tema-copii.jpg" alt="Copii"></td></tr>
+<tr><td><img src="img/tema-spatial.jpg" alt="Spațial"></td><td><img src="img/tema-copii.jpg" alt="Copii"></td></tr>
 <tr><td><img src="img/tema-jucatori.jpg" alt="Jucători"></td><td><img src="img/tema-flori.jpg" alt="Flori"></td></tr>
 <tr><td><img src="img/tema-jungla.jpg" alt="Junglă"></td><td><img src="img/tema-craciun.jpg" alt="Crăciun"></td></tr>
 </table>
@@ -50,12 +53,14 @@ Măsurat pe 23 decembrie 2026, pe un laptop cu Windows 11, ecran 3072×1920, cu 
 
 | Ce | Memorie | Procesor, în repaus |
 |---|---|---|
-| Partea vizibilă (`app.exe`): HUD, bare, notch, panouri | 14–21 MB, după temă | sub 0,01% din tot laptopul |
+| Partea vizibilă (`app.exe`) în Sticlă, Crăciun, Flori, Junglă, Copii | 13–14 MB | cel mult 0,01% din tot laptopul |
+| Partea vizibilă în Jucători | 22 MB | circa 0,03% |
+| Partea vizibilă în Spațial, cu panouri mari de sticlă | 26 MB | circa 0,03% |
 | Paznicul alarmelor (`guard.exe`) | circa 3 MB | circa 0,01% |
 
 - Când deschizi multe panouri la rând, partea vizibilă urcă pentru scurt timp la 30–42 MB, apoi coboară la loc.
 - Programele și Fișierele sunt ferestre separate: consumă doar cât sunt deschise.
-- Efectele care se mișcă (ninsoare, petale, scântei) folosesc mai mult procesor. Se opresc pe baterie, pe ecran complet și la alarmă.
+- Efectele care se mișcă (ninsoare, petale, scântei) folosesc mai mult procesor. Se opresc pe ecran complet și la alarmă; pe baterie merg mai încet și le poți opri.
 - Verifici singur în **Task Manager → Detalii**, la `app.exe` și `guard.exe`. Coloana obișnuită „Memorie” poate arăta mai mult, fiindcă numără și fișiere Windows împărțite cu alte programe.
 
 E mic pentru că e scris nativ, în C++, fără browser și fără biblioteci adăugate.

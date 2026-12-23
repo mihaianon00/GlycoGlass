@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #include "core/language.h"
+#include "core/tips.h"
 #include "core/alarm.h"
 #include "core/geometry.h"
 #include "core/theme.h"
@@ -10,8 +11,8 @@
 #include <vector>
 
 enum class Therapy { Pens, Pump, None };
-enum class PieceKind { Value, Delta, Predict15, Graph, Age, InRange, MeanToday, Iob, Cob, LastDose, SensorAge, Basal, CannulaAge, InsulinAge, Reservoir, Text, Christmas, MusicBox, Ring, System, Notes, Hud, Machine, PreGame, PlayTime, Board, Stars, Unwell, Momo };
-inline constexpr int kPieceKinds = 29;  // ultimele șapte: panourile pentru jucători și cele pentru copii
+enum class PieceKind { Value, Delta, Predict15, Graph, Age, InRange, MeanToday, Iob, Cob, LastDose, SensorAge, Basal, CannulaAge, InsulinAge, Reservoir, Text, Christmas, MusicBox, Ring, System, Notes, Hud, Machine, PreGame, PlayTime, Board, Stars, Unwell, Momo, SpaceDay, SpaceControl, SpaceKeys };
+inline constexpr int kPieceKinds = 32;  // ultimele zece: panourile pentru jucători, cele pentru copii și cele din Spațial
 struct Piece { PieceKind kind; RectF rc; std::map<std::string, std::string> opt; bool operator==(const Piece&) const = default; };  // rc: fracțiuni 0..1
 struct Widget {
   std::string id; RectI rc; bool on_top = false, discreet = false, locked = false; std::string glass = "clar"; float opacity = 1.0f; int corner = -1; std::vector<Piece> pieces;  // corner -1: cât spune tema
@@ -31,8 +32,8 @@ enum class NotchOver { Small, Full, Hidden };  // cum arată când o fereastră 
 enum class NotchTab { Now, Shelf, Copied, Today, Control };
 inline constexpr int kNotchTabs = 5;
 struct NotchSettings { bool on = true, hover = true, clipboard = true, wifi = true, volume = true, battery = true, music = true, clock = true; NotchOver over = NotchOver::Small; int timer_min = 25; std::vector<NotchTab> tabs{NotchTab::Now, NotchTab::Shelf, NotchTab::Copied, NotchTab::Today, NotchTab::Control}; bool operator==(const NotchSettings&) const = default; };
-enum class HudKey { None, Settings, Music, Files, Launcher, Control, Messages, Assistant, Alarms, Today, Sound, Lock, Themes, Windows, Program, Groups, Help, Browser };
-inline constexpr int kHudKeys = 18; inline constexpr size_t kHudSlots = 8;
+enum class HudKey { None, Settings, Music, Files, Launcher, Control, Messages, Assistant, Alarms, Today, Sound, Lock, Themes, Windows, Program, Groups, Help, Browser, Tips };
+inline constexpr int kHudKeys = 19; inline constexpr size_t kHudSlots = 8;
 struct HudSlot { HudKey key = HudKey::None; std::wstring name, target; bool operator==(const HudSlot&) const = default; };  // name, target: numai la Program
 struct HudSettings { bool spin = true, button = true; std::vector<HudSlot> slots{{HudKey::Settings}, {HudKey::Music}, {HudKey::Files}, {HudKey::Launcher}, {HudKey::Control}, {HudKey::Messages}, {HudKey::Assistant}, {HudKey::Alarms}}; bool operator==(const HudSettings&) const = default; };  // patru în stânga, patru în dreapta, de sus în jos; spin: se mișcă sub mouse; button: și în bară
 struct TopSettings { bool on = true, glucose = false, menus = true, status = true, clock = true, along = true; bool operator==(const TopSettings&) const = default; };  // bara de sus; along: apare și dispare odată cu bara de jos
@@ -44,9 +45,9 @@ std::string default_assistant(bool english); std::vector<std::string> default_st
 inline constexpr int kStars = 5; struct KidSettings { int snack = -1; std::string adult, phone; std::vector<std::string> stars = default_stars(speak_english()); bool operator==(const KidSettings&) const = default; };  // snack: ora gustării, în minute de la miezul nopții; adult, phone: pe cine cheamă copilul
 enum class AskBy { Unset, Google, Duck, Search, Key, Page };  // Unset: întrebăm la prima folosire; Google: Modul AI; Search: numai căutare; Key: cheia omului; Page: pagina lui de pe laptop
 enum class ApiKind { OpenAi, Anthropic };  // OpenAi: și Ollama, LM Studio, OpenRouter, Mistral
-struct AssistantSettings { bool on = true, narrow_window = true; std::string name = default_assistant(speak_english()), url, api = "http://localhost:11434/v1", model; AskBy by = AskBy::Unset; ApiKind kind = ApiKind::OpenAi; bool operator==(const AssistantSettings&) const = default; };
+struct AssistantSettings { bool on = true, narrow_window = true; std::string name = default_assistant(speak_english()), url, api = "http://localhost:11434/v1", model; AskBy by = AskBy::Unset; ApiKind kind = ApiKind::OpenAi; bool iris = true, momo = true; bool operator==(const AssistantSettings&) const = default; };
 struct FxSettings {  // temele de sărbătoare; holidays numai cu acordul omului
-  bool on = true, snow = true, lights = true, santa = true, hats = true, caps = true, battery = false, holidays = false, santa_left = false; int amount = 1; float volume = .35f; bool operator==(const FxSettings&) const = default;
+  bool on = true, snow = true, lights = true, santa = true, hats = true, caps = true, battery = true, holidays = false, santa_left = false; int amount = 1; float volume = .35f; bool song = true; int times = 3; bool operator==(const FxSettings&) const = default;
 };
 struct LookSettings { bool backdrop = true, tiles = true, joined = true, space = true; std::string picture, icons, colors; bool recent = true, name = true; bool operator==(const LookSettings&) const = default; };  // backdrop: fundalul temei în locul celui din Windows; tiles: iconițe pe același pătrat; joined: bara dintr-o bucată; space: Alt+Spațiu deschide lansatorul; recent: lansatorul arată programele folosite ultima dată; name: numele programului pe fundal; picture: fundal ales, gol = al temei; icons: sticla, neon, simplu, gol = ale temei
 enum class HelpBy { None, Ntfy, Telegram, Address };  // cum pleacă mesajul singur: notificare pe telefon, Telegram, sau serviciul ales de om
@@ -54,10 +55,10 @@ struct HelpSettings { bool agreed = false, automatic = false, values = true, cle
 struct GroupLink { std::string name, link; bool operator==(const GroupLink&) const = default; }; inline constexpr size_t kMaxGroups = 10; bool group_address(const std::string&);  // numai https
 struct Settings {
   int version = 4; Therapy therapy = Therapy::Pens; bool mmol = false; int target_lo = 70, target_hi = 180;
-  AlarmConfig alarms; bool hide_stale_warning = false; std::string ns_url; std::string theme = "sticla"; bool setup_done = false; int setup_step = 0; std::vector<Widget> widgets; BarSettings bar; NotchSettings notch; AssistantSettings assistant; FxSettings fx; LookSettings look; std::string layout; std::map<std::string, std::vector<Widget>> kept; bool hud_ready = false, panels_ready = false; GameSettings game; KidSettings kids; HelpSettings help; std::vector<GroupLink> groups{{"CGM pentru Diabet", "https://www.facebook.com/groups/718883216125223/"}, {"Noi și diabetul (tip 1)", "https://www.facebook.com/groups/noisidiabetul/"}}; bool groups_button = true; HudSettings hud; TopSettings top; OtherSettings others; DeskSettings desk; bool windows = false;  // hud_ready: widgetul mare a fost înlocuit; layout: a cui e aranjarea de acum — gol e a omului; Holo, Copii și Jucători o au pe a lor; celelalte stau în „kept” și revin neschimbate
+  AlarmConfig alarms; bool hide_stale_warning = false; std::string ns_url; std::string theme = "sticla"; bool setup_done = false; int setup_step = 0; std::vector<Widget> widgets; BarSettings bar; NotchSettings notch; AssistantSettings assistant; FxSettings fx; LookSettings look; std::string layout; std::map<std::string, std::vector<Widget>> kept; bool hud_ready = false, panels_ready = false; GameSettings game; KidSettings kids; HelpSettings help; TipSettings tips; std::vector<GroupLink> groups{{"CGM pentru Diabet", "https://www.facebook.com/groups/718883216125223/"}, {"Noi și diabetul (tip 1)", "https://www.facebook.com/groups/noisidiabetul/"}}; bool groups_button = true; HudSettings hud; TopSettings top; OtherSettings others; DeskSettings desk; bool windows = false; int side_was = -1;  // hud_ready: widgetul mare a fost înlocuit; layout: a cui e aranjarea de acum — gol e a omului; Spațial, Copii și Jucători o au pe a lor; celelalte stau în „kept” și revin neschimbate
   bool operator==(const Settings&) const = default;
 };
-std::vector<Widget> default_layout(Therapy); std::vector<Widget> holo_layout(Therapy, RectI area); std::vector<Widget> hud_layout(Therapy, RectI area); std::vector<Widget> game_layout(Therapy, RectI area); std::vector<Widget> kids_layout(Therapy, RectI area); std::string layout_key(const Theme&); std::vector<Widget> make_layout(const std::string& key, Therapy, RectI area);  // HUD-ul la mijloc și un mic panou cu detalii
+std::vector<Widget> default_layout(Therapy); std::vector<Widget> ring_layout(Therapy, RectI area); std::vector<Widget> spatial_layout(Therapy, RectI area); std::vector<Widget> hud_layout(Therapy, RectI area); std::vector<Widget> game_layout(Therapy, RectI area); std::vector<Widget> kids_layout(Therapy, RectI area); std::string layout_key(const Theme&); std::vector<Widget> make_layout(const std::string& key, Therapy, RectI area);  // HUD-ul la mijloc și un mic panou cu detalii
 Settings as_windows(const Settings&);  // ce se vede în modul Windows: nimic de-al nostru; alegerile omului rămân în original
 bool has_hud(const Settings&); void adopt_hud(Settings&, RectI area); void adopt_panels(Settings&, RectI area);  // o singură dată: HUD-ul ia locul widgetului mare, apoi panourile de diabet iau locul celui mic; ce și-a făcut omul rămâne
 Settings load_settings(const std::filesystem::path& dir);  // fișier stricat -> ultima copie bună -> valori implicite

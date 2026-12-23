@@ -10,11 +10,11 @@
 #include <windows.h>
 namespace {
 enum class Ink { Glass, Gold, Neon, Soft, Leaf, Candy, Game };
-struct NameLook { const char* id; Ink kind; const wchar_t* font; int bold, thin; float size; bool caps; uint32_t a, b, c; };  // bold: „Glyco”, thin: „Glass”; culori 0xRRGGBB
+struct NameLook { const char* id; Ink kind; const wchar_t* font; int bold, thin; float size; bool caps; uint32_t a, b, c; int x = 36; };  // bold: „Glyco”, thin: „Glass”; culori 0xRRGGBB
 const NameLook kLooks[] = {
   {"curent", Ink::Glass, L"Segoe UI Variable Display", 750, 430, 56, false, 0xFFFFFF, 0xBFF7EE, 0x04121F}, {"amurg", Ink::Glass, L"Segoe UI Variable Display", 750, 430, 56, false, 0xFFFFFF, 0xFFF0E2, 0x1A0A1E},
   {"iarna", Ink::Gold, L"Segoe Script", 700, 700, 50, false, 0xFFF3C4, 0xF0BF4A, 0xA96F12}, {"matase", Ink::Gold, L"Constantia", 700, 400, 56, false, 0xFFF0CE, 0xE8B45A, 0x8E5A16},
-  {"holo", Ink::Neon, L"Bahnschrift", 600, 600, 44, true, 0x22E3FF, 0x8B5CFF, 0x02050C}, {"cockpit", Ink::Neon, L"Bahnschrift", 600, 600, 44, true, 0xFF2BD6, 0x00F0FF, 0x010208},
+  {"spatial", Ink::Glass, L"Segoe UI Variable Display", 750, 430, 52, false, 0xFFFFFF, 0xE6DCFF, 0x140A2C, 104}, {"cockpit", Ink::Neon, L"Bahnschrift", 600, 600, 44, true, 0xFF2BD6, 0x00F0FF, 0x010208},
   {"flori", Ink::Soft, L"Gabriola", 700, 700, 84, false, 0xE0457F, 0x8A5BE0, 0xFFFFFF}, {"jungla", Ink::Leaf, L"Georgia", 700, 700, 52, false, 0xD8FF8A, 0x2FA04A, 0x03170F},
   {"copii", Ink::Candy, L"Comic Sans MS", 700, 700, 52, false, 0xFF5C8A, 0x6A3FE0, 0x2B3A7A}, {"jucatori", Ink::Game, L"Bahnschrift", 700, 700, 46, true, 0xB6FF3B, 0xFF3CC8, 0x030408}};
 using Mask = std::vector<float>;
@@ -26,7 +26,7 @@ void smooth(Mask& v, int w, int h, float radius) {  // trei medii la rând, ca u
 struct C3 { float v[3]; }; C3 of(uint32_t c) { return {{float(c & 255), float(c >> 8 & 255), float(c >> 16 & 255)}}; } C3 ink(uint32_t c) { return of(toned_rgb(c)); } C3 mix(C3 a, C3 b, float k) { for (int i = 0; i < 3; ++i) a.v[i] += (b.v[i] - a.v[i]) * k; return a; }
 }
 void write_name(std::vector<uint32_t>& px, int W, int H, const std::string& id) {
-  const float s = H / 960.f; if (s < .3f || W < 640 * s) return; const NameLook* L = &kLooks[0]; for (auto& x : kLooks) if (id == x.id) L = &x; const int X = int(36 * s), Y = int(34 * s), w = int(560 * s), h = int(150 * s); constexpr float tx = 26, ty = 22;
+  const float s = H / 960.f; if (s < .3f || W < 640 * s) return; const NameLook* L = &kLooks[0]; for (auto& x : kLooks) if (id == x.id) L = &x; const int X = int(L->x * s), Y = int(34 * s), w = int(560 * s), h = int(150 * s); constexpr float tx = 26, ty = 22;
   std::wstring all = kAppName, one = all.substr(0, 5), two = all.substr(5); if (L->caps) { CharUpperW(one.data()); CharUpperW(two.data()); auto wide = [](std::wstring q) { std::wstring r; for (wchar_t c : q) { r += c; r += L'\u2009'; } return r; }; one = wide(one); two = wide(two); }
   Mask M(size_t(w) * h); float end = 0, base = 0; std::vector<float> stops; { Canvas c(w, h, s, L->font); TextStyle a{L->size, 0xFFFFFFFF, L->bold}, b{L->size, 0xFFFFFFFF, L->thin}; float t = c.measure(one, a), room = 104; end = tx + t + c.measure(two, b); c.text(one, {tx, ty - 8, t + 20, room}, a); c.text(two, {tx + t, ty - 8, 520 - t, room}, b); base = ty - 8 + room / 2; if (L->kind == Ink::Candy) for (size_t i = 1; i <= all.size(); ++i) stops.push_back((tx + c.measure(all.substr(0, i), a)) * s); auto v = c.pixels(); for (size_t i = 0; i < v.size(); ++i) M[i] = (v[i] >> 24) / 255.f; }
   std::vector<uint32_t> back(size_t(w) * h), soft; for (int y = 0; y < h; ++y) std::copy_n(px.begin() + ptrdiff_t(Y + y) * W + X, w, back.begin() + ptrdiff_t(y) * w); soft = back; soften(soft, w, h, std::max(2, int(7 * s)));

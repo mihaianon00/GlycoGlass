@@ -8,8 +8,9 @@
 // Bara subțire de sus: sigla, programul din față cu ferestrele lui, locuri, apoi starea laptopului și ceasul. Notch-ul stă la mijlocul ei.
 struct TopItem { enum Kind { Logo, App, Windows, Go, Themes, Glucose, Wifi, Sound, Battery, Search, Control, Clock } kind; std::wstring text; wchar_t glyph = 0; uint32_t color = 0; bool bold = false; RectF r{}; };
 inline constexpr float kTopH = 28, kNotchRoom = 400;  // kNotchRoom: loc lăsat liber la mijloc
+std::vector<std::pair<float, float>> top_gaps(const std::vector<TopItem>&, float W, float notch);  // locurile fără scris
 std::vector<TopItem> top_items(const Live&, const Settings&, const Theme&, const std::wstring& app, float width, float notch);  // ce nu încape lângă notch lipsește; ceasul rămâne
-struct TopEvents { std::function<void()> settings, help, groups, hud, launcher, notch_today, quit, gallery, windows, raised; std::function<void(bool)> over; std::function<void(const std::string&)> theme; std::function<void(POINT, RectI)> control; std::function<void(const std::wstring&)> files; std::function<void(POINT, RectI)> glucose; std::function<std::vector<BarApp>()> apps; };
+struct TopEvents { std::function<void()> settings, help, groups, tips, hud, launcher, notch_today, quit, gallery, windows, raised; std::function<void(bool)> over; std::function<void(const std::string&)> theme; std::function<void(POINT, RectI)> control; std::function<void(const std::wstring&)> files; std::function<void(POINT, RectI)> glucose; std::function<std::vector<BarApp>()> apps; };
 class TopBar {
  public:
   explicit TopBar(TopEvents e) : ev_(std::move(e)) {} ~TopBar() { close(); }

@@ -14,8 +14,11 @@
 - **Glucose always in sight**, read from Nightscout: value, arrow, chart, time in range, active insulin, last dose, sensor age.
 - **Six alarms** that look and sound the same in every theme, on top of any window. Every threshold can be changed.
 - **A help button** in every theme: a message to your person with glucose, time, active insulin, carbs and place; WhatsApp, phone, and a short way to 112. The program cannot call 112 by itself; the call is made from a phone.
-- **Seven themes** with their own icons, wallpaper and panels, plus warm, cool, modern, soft or your own colours.
-- **Kids**: Momo the monkey answers the child's questions, aloud too and without internet; five stars a day for care rather than for a number, a green zone and a big “I don't feel well” button.
+- **Seven themes** with their own icons, wallpaper, bars and panels, plus warm, cool, modern, soft or your own colours. In the **Christmas** theme it snows and a carol starts, which one press stops.
+- **Spatial**: three glass panels, with your glucose in the middle, your day on the left and the control centre on the right.
+- **Kids**: Momo the monkey answers the child's questions, aloud too and without internet; stars the child asks for and an adult gives with a code, for care rather than for a number; a green zone and a big “I don't feel well” button.
+- **Flowers**: Iris, with 16 cards about women's health and diabetes (periods, pregnancy, menopause, infections, heart), each with its official source.
+- **Short reminders** based on diabetes guides: water, movement, feet, check-ups. **Off by default**; you turn on only what you want.
 - **Gamers**: system status, a pre-match checklist, breaks, and glucose in a corner of the game.
 - **A free assistant** (Google AI Mode or Duck.ai), or your own key, local or in the cloud. Your glucose is never sent to it.
 - **Your diabetes groups**, one press away.
@@ -24,7 +27,7 @@
 - **Written in C++** (C++20), native for Windows, with no external libraries. That is why it is small.
 
 <table>
-<tr><td><img src="img/en-holo.jpg" alt="Holo theme"></td><td><img src="img/en-copii.jpg" alt="Kids theme"></td></tr>
+<tr><td><img src="img/en-spatial.jpg" alt="Spatial theme"></td><td><img src="img/en-copii.jpg" alt="Kids theme"></td></tr>
 <tr><td><img src="img/en-jucatori.jpg" alt="Gamers theme"></td><td><img src="img/tema-flori.jpg" alt="Flowers theme"></td></tr>
 </table>
 
@@ -50,10 +53,12 @@ Measured on 23 December 2026 on a Windows 11 laptop with a 3072×1920 screen, wi
 
 | What | Memory | Processor, idle |
 |---|---|---|
-| Everything you see (`app.exe`) | 14–21 MB, depending on the theme | under 0.01% of the whole laptop |
+| Everything you see (`app.exe`) in Glass, Christmas, Flowers, Jungle, Kids | 13–14 MB | at most 0.01% of the whole laptop |
+| Gamers theme | 22 MB | about 0.03% |
+| Spatial theme, with large glass panels | 26 MB | about 0.03% |
 | The alarm guard (`guard.exe`) | about 3 MB | about 0.01% |
 
-Opening many panels in a row briefly raises it to 30–42 MB. Moving effects use more processor and stop on battery. It is small because it is native C++, with no browser inside and no added libraries.
+Opening many panels in a row briefly raises it to 30–42 MB. Moving effects use more processor; on battery they run slower, and you can turn them off. It is small because it is native C++, with no browser inside and no added libraries.
 
 ## Your data stays yours
 

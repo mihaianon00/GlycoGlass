@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "core/momo.h"
-#include "core/format_ro.h"
+#include "core/plain_words.h"
 #include "core/language.h"
-#include <cwctype>
 const std::vector<MomoTopic>& momo_topics() {
   static const std::vector<MomoTopic> v{
     {T(L"Nu mă simt bine", L"I don't feel well"), T(L"Îmi pare rău că nu te simți bine. Spune-i acum unui adult! Apasă butonul roșu sau strigă tare. Nu rămâne singur.", L"I'm sorry you don't feel well. Tell an adult now! Press the red button or shout loudly. Don't stay alone."), true, {"rau", "ametesc", "ametit", "amete", "tremur", "lesin", "vomit", "vars", "burt", "cap", "febra", "slabit", "nu vad", "obosit", "sick", "dizzy", "shak", "faint", "throw up", "hurt", "pain", "tired", "blurry", "fever", "weak", "unwell"}},
@@ -19,12 +18,10 @@ const std::vector<MomoTopic>& momo_topics() {
     {T(L"Mă doare când mă înțep", L"It hurts when I prick"), T(L"Te înțeleg, nu e plăcut. Respiră adânc, uită-te la altceva și spune-i adultului unde te doare mai puțin. Ai mult curaj!", L"I understand, it's not nice. Take a deep breath, look at something else and tell the adult where it hurts less. You have a lot of courage!"), false, {"intep", "intap", "acul", "prick", "needle"}},
     {T(L"Ce le spun colegilor?", L"What do I tell my classmates?"), T(L"Poți să le spui: „Am diabet. Corpul meu are nevoie de insulină. Nu se ia.” Și roagă-i să cheme un adult dacă nu te simți bine.", L"You can say: “I have diabetes. My body needs insulin. You can't catch it.” And ask them to call an adult if you feel unwell."), false, {"coleg", "prieten", "scoal", "friend", "school", "classmate"}},
     {T(L"Mi-e teamă", L"I'm scared"), T(L"E în regulă să-ți fie teamă sau să fii trist. Spune-i cuiva drag ce simți. Nu ești singur: mulți copii au diabet și se joacă și visează la fel ca tine.", L"It's all right to be scared or sad. Tell someone you love how you feel. You are not alone: many children have diabetes, and they play and dream just like you."), false, {"teama", "frica", "trist", "plang", "singur", "scared", "afraid", "sad", "cry", "alone"}},
-    {T(L"Spune-mi o glumă!", L"Tell me a joke!"), T(L"De ce nu mă cert niciodată cu bananele? Pentru că mereu alunecă din discuție!", L"Why did the banana go to the doctor? Because it wasn't peeling well!"), false, {"gluma", "ras", "joke", "funny"}}};
+    {T(L"Spune-mi o glumă!", L"Tell me a joke!"), T(L"De ce nu mă cert niciodată cu bananele? Pentru că mereu alunecă din discuție!", L"Why did the banana go to the doctor? Because it wasn't peeling well!"), false, {"gluma", "ras", "joke", "funny"}},
+    {T(L"Cum primesc o stea?", L"How do I get a star?"), T(L"Fă lucrul bun, apasă pe stea și cheamă un adult. El ți-o dă! Steaua e pentru grija ta, nu pentru cât arată glicemia.", L"Do the good thing, press the star and call an adult. They give it to you! The star is for your care, not for what your glucose shows."), true, {"stea", "stele", "star", "stars", "medali", "medal"}}};
   return v;
 }
-static std::string plain(const std::string& q) {  // litere mici, fără diacritice, un singur spațiu între cuvinte
-  std::wstring w = wide(q); std::string r = " "; for (wchar_t c : w) { c = wchar_t(std::towlower(c)); switch (c) { case L'ă': case L'â': c = L'a'; break; case L'î': c = L'i'; break; case L'ș': case L'ş': c = L's'; break; case L'ț': case L'ţ': c = L't'; break; default: break; } bool letter = (c >= L'a' && c <= L'z') || (c >= L'0' && c <= L'9'); if (letter) r += char(c); else if (r.back() != ' ') r += ' '; } if (r.back() != ' ') r += ' '; return r;
-}
 int momo_find(const std::string& q) {  // bucata trebuie să înceapă un cuvânt: „rau” nu se găsește în „restaurant”
-  auto t = plain(q); if (t.size() < 3) return -1; auto& v = momo_topics(); auto hits = [&](const MomoTopic& m) { size_t best = 0; for (auto w : m.words) if (t.find(" " + std::string(w)) != t.npos) best = std::max(best, std::string(w).size()); return best; }; bool prick = t.find(" intep") != t.npos || t.find(" prick") != t.npos || t.find(" needle") != t.npos || t.find(" acul") != t.npos; if (!prick && hits(v[kMomoUnwell])) return kMomoUnwell; int at = -1; size_t best = 0; for (size_t i = 1; i < v.size(); ++i) if (auto h = hits(v[i]); h > best) { best = h; at = int(i); } return at;
+  auto t = plain_words(q); if (t.size() < 3) return -1; auto& v = momo_topics(); auto hits = [&](const MomoTopic& m) { return best_word(t, m.words); }; bool prick = t.find(" intep") != t.npos || t.find(" prick") != t.npos || t.find(" needle") != t.npos || t.find(" acul") != t.npos; if (!prick && hits(v[kMomoUnwell])) return kMomoUnwell; int at = -1; size_t best = 0; for (size_t i = 1; i < v.size(); ++i) if (auto h = hits(v[i]); h > best) { best = h; at = int(i); } return at;
 }

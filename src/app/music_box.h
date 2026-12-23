@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
-// „O, brad frumos”: melodie veche, din domeniul public, cântată de noi. Pornește numai la click și nu are legătură cu sunetul alarmei.
+// „O, brad frumos”: melodie veche, din domeniul public, cântată de noi. Pornește la click sau odată cu tema de Crăciun și tace la orice alarmă; nu are legătură cu sunetul ei.
 struct SongNote { float beat; int midi; float loud; };
 const std::vector<SongNote>& song_notes();  // în ordinea timpului
 class MusicBoxVoice {  // sunetul, fără placă audio, ca să poată fi probat
@@ -14,7 +14,7 @@ class MusicBoxVoice {  // sunetul, fără placă audio, ca să poată fi probat
 };
 class MusicBoxPlayer {
  public:
-  MusicBoxPlayer(); ~MusicBoxPlayer(); void toggle(float volume); void stop(); void volume(float);  // toggle: pornește sau face pauză; stop: și de la capăt
+  MusicBoxPlayer(); ~MusicBoxPlayer(); void toggle(float volume, int times = 1); void stop(); void volume(float);  // toggle: pornește sau face pauză; times: de câte ori, 0 = până e oprită; stop: și de la capăt
   bool playing() const; int part() const;  // la mie
  private:
   struct Work; std::unique_ptr<Work> w_;
