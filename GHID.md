@@ -262,6 +262,7 @@ Tac la alarmă, când glicemia e mică, în joc și pe tot ecranul. Între două
 ## 13. Bara, notch-ul, programele și fișierele
 
 - **Barele** de sus și de jos apar împreună când duci mouse-ul la marginea de sus sau de jos și se ascund imediat ce îl iei. La pornire se arată singure 5 secunde. Dacă le vrei altfel, alege din **Setări → Bară → Când stă bara la vedere**: „Mereu”, „Când nu e acoperită” sau „Numai la mouse”. Bara poate sta pe orice latură.
+- **Oprirea calculatorului**: butonul ⏻ din colțul din dreapta sus, lângă ceas. De acolo îl pui în repaus, îl repornești, îl oprești, îl blochezi sau ieși din cont, fără să treci prin Windows. Înainte de repornire și oprire te întreabă o dată. Cât calculatorul doarme sau e oprit, alarmele de pe el nu merg: lasă-le pornite pe cele ale telefonului.
 - **Notch-ul** de sus arată ora, bateria și muzica. Vii cu mouse-ul și se deschide: Acum, Raft (ții fișiere la îndemână), Copiate, Azi, Control.
 
 ![Notch-ul](img/notch.jpg)

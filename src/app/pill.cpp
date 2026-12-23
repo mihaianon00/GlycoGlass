@@ -23,6 +23,6 @@ std::optional<LRESULT> Pill::msg(HWND h, UINT m, WPARAM w, LPARAM) {
     case WM_LBUTTONDOWN: down_ = true; moved_ = false; GetCursorPos(&from_); at0_ = {rc_.x, rc_.y}; SetCapture(h); return 0; case WM_CAPTURECHANGED: down_ = false; return 0;
     case WM_MOUSEMOVE: { if (!hot_) { hot_ = true; TRACKMOUSEEVENT t{sizeof t, TME_LEAVE, h, 0}; TrackMouseEvent(&t); draw(); } if (!down_ || !(w & MK_LBUTTON)) return 0; POINT p; GetCursorPos(&p); if (!moved_ && std::abs(p.x - from_.x) + std::abs(p.y - from_.y) < int(5 * s_)) return 0; moved_ = true; auto a = monitor_at(p); rc_.x = std::clamp(int(at0_.x + p.x - from_.x), a.x, a.x + a.w - rc_.w); rc_.y = std::clamp(int(at0_.y + p.y - from_.y), a.y, a.y + a.h - rc_.h); SetWindowPos(h, nullptr, rc_.x, rc_.y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE); return 0; }
     case WM_LBUTTONUP: { if (!down_) return 0; bool moved = moved_; down_ = moved_ = false; ReleaseCapture(); if (moved) ev_.moved({rc_.x, rc_.y}); else ev_.back(); return 0; }
-    case WM_RBUTTONUP: { POINT p; GetCursorPos(&p); open_menu(menu_, p, theme_of(set_), {{kAppName, nullptr}, {ro::kBackToUs, ev_.back, 0xE72B}, {ro::kPickTheme, ev_.themes, 0xE790}, {L"", nullptr, 0, false, true}, {ro::kExit, ev_.quit, 0xE7E8, false, false, true}}); return 0; } }
+    case WM_RBUTTONUP: { POINT p; GetCursorPos(&p); open_menu(menu_, p, theme_of(set_), {{kAppName, nullptr}, {ro::kBackToUs, ev_.back, 0xE72B}, {ro::kPickTheme, ev_.themes, 0xE790}, {L"", nullptr, 0, false, true}, {ro::kExit, ev_.quit, 0xE711, false, false, true}}); return 0; } }
   return {};
 }

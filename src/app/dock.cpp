@@ -94,7 +94,7 @@ void Dock::cell_menu(Cell c, POINT p) {
 }
 void Dock::bar_menu(POINT p) {
   std::vector<MenuRow> r; if (!editing_) { r.push_back({ro::kEditBar, [this] { ev_.edit(); }, 0xE70F}); if (ev_.gallery) r.push_back({ro::kPickTheme, ev_.gallery, 0xE790}); if (ev_.to_windows) r.push_back({ro::kToWindows, ev_.to_windows, 0xE7F4}); } r.push_back({ro::kTrayShow, [this] { peek(); }, 0xE70E}); if (!taskbar_.hidden_by_us()) r.pop_back(); if (!editing_) r.push_back({ro::kHideFigures, [this] { ev_.change([](Settings& s) { s.bar.discreet ^= true; }); }, 0xED1A, set_.bar.discreet}); r.push_back({ro::kTaskManager, [] { launch_app(L"taskmgr.exe"); }, 0xE9D9}); r.push_back({ro::kWinSettings, [] { open_uri(L"ms-settings:"); }, 0xE713});
-  r.push_back({L"", nullptr, 0, false, true}); r.push_back({ro::kExit, [this] { ev_.quit(); }, 0xE7E8, false, false, true}); pop(p, std::move(r));
+  r.push_back({L"", nullptr, 0, false, true}); r.push_back({ro::kExit, [this] { ev_.quit(); }, 0xE711, false, false, true}); pop(p, std::move(r));
 }
 void Dock::item(BarItem i, int part) {
   POINT c; GetCursorPos(&c); switch (i) {
