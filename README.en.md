@@ -14,7 +14,7 @@
 - **Glucose always in sight**, read from Nightscout: value, arrow, chart, time in range, active insulin, last dose, sensor age.
 - **Six alarms** that look and sound the same in every theme, on top of any window. Every threshold can be changed.
 - **A help button** in every theme: a message to your person with glucose, time, active insulin, carbs and place; WhatsApp, phone, and a short way to 112. The program cannot call 112 by itself; the call is made from a phone.
-- **Seven themes** with their own icons, wallpaper, bars and panels, plus warm, cool, modern, soft or your own colours. In the **Christmas** theme it snows and a carol starts, which one press stops.
+- **Seven themes** with their own icons, wallpaper, bars and panels, plus warm, cool, modern, soft or your own colours. In the **Christmas** theme it snows and a carol plays; a golden bell starts and stops it.
 - **Spatial**: three glass panels, with your glucose in the middle, your day on the left and the control centre on the right.
 - **Kids**: Momo the monkey answers the child's questions, aloud too and without internet; stars the child asks for and an adult gives with a code, for care rather than for a number; a green zone and a big “I don't feel well” button.
 - **Flowers**: Iris, with 16 cards about women's health and diabetes (periods, pregnancy, menopause, infections, heart), each with its official source.

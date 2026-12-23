@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "check.h"
 #include "helpers.h"
+#include <dwmapi.h>
 #include "app/top_bar.h"
 #include "core/app_name.h"
 #include "core/strings_ro.h"
@@ -10,3 +11,8 @@ TEST(topbar_shows_only_what_is_chosen) { Snapshot s; auto l = lv(s); Settings se
 TEST(topbar_settings_kept) { TmpDir q; Settings s; s.widgets = default_layout(Therapy::Pens); s.top = {false, true, false, false, false}; CHECK(save_settings(q.p, s)); CHECK(load_settings(q.p).top == s.top); }
 TEST(topbar_goes_with_the_other_bar) { Settings s; CHECK(!TopBar::reserves(s)); s.bar.hide = BarHide::Never; CHECK(TopBar::reserves(s)); s.bar.hide = BarHide::Smart; s.top.along = false; CHECK(TopBar::reserves(s)); s.top.on = false; CHECK(!TopBar::reserves(s)); }
 TEST(topbar_clock_once) { Snapshot n; auto l = lv(n); l.now = 1'800'000'000'000; Settings s; auto t = find_theme(""); auto clock = [&] { for (auto& i : top_items(l, s, t, L"", 1536, kNotchRoom)) if (i.kind == TopItem::Clock) return i.text; return std::wstring(); }; auto day = clock(); CHECK(!day.empty() && day.find(L':') == day.npos); s.notch.clock = false; CHECK(clock().find(L':') != std::wstring::npos); s.notch.clock = true; s.notch.on = false; CHECK(clock().find(L':') != std::wstring::npos); }
+template <class F> static bool top_until(F f, int most = 9000) { auto end = GetTickCount64() + ULONGLONG(most); while (!f()) { if (GetTickCount64() > end) return false; MSG m; for (int i = 0; i < 20 && PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE); ++i) if (m.message != WM_MOUSELEAVE) DispatchMessageW(&m); EnumThreadWindows(GetCurrentThreadId(), [](HWND h, LPARAM) -> BOOL { BOOL on = TRUE; DwmSetWindowAttribute(h, DWMWA_CLOAK, &on, sizeof on); return TRUE; }, 0); Sleep(5); } return true; }
+TEST(topbar_leaves_with_the_mouse) {  // bara de jos oprită: cea de sus ține singură aceeași regulă
+  std::vector<bool> said; TopEvents e; e.over = [&](bool on) { said.push_back(on); }; TopBar b(e); Settings s; s.bar.on = false; s.bar.hide = BarHide::Always; b.set(s, false); b.follow(false, false); b.around(false, false); CHECK(top_until([&] { return !b.shown(); }));
+  POINT real; GetCursorPos(&real); if (real.y < 80) return; s.bar.hide = BarHide::Smart; b.set(s, false); CHECK(top_until([&] { return b.shown(); })); SendMessageW(b.hwnd(), WM_MOUSEMOVE, 0, MAKELPARAM(300, 10)); s.bar.hide = BarHide::Always; b.set(s, false); top_until([] { return false; }, 300); CHECK(b.shown()); CHECK(said == std::vector<bool>{true}); SendMessageW(b.hwnd(), WM_MOUSELEAVE, 0, 0); CHECK(top_until([&] { return said == std::vector<bool>({true, false}); })); CHECK(top_until([&] { return !b.shown(); }));
+  s.bar.hide = BarHide::Smart; b.set(s, false); CHECK(top_until([&] { return b.shown(); })); b.close(); }

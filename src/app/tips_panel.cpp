@@ -26,6 +26,3 @@ void build_tip(Ui& u, Tip k, TipTone tone, const TipActions& a) {
   u.text(x.head, {in, 10, kTipW - in - 48, 26}, 15.5f, 750); c.text(x.line, {in, 36, kTipW - in - 20, 38}, {13, with_alpha(t.ink, .84f), 500, Align::Left, Align::Left, false, true}); { RectF q{kTipW - 38, 10, 26, 26}; c.glyph(0xE713, q, 13, with_alpha(t.ink, u.hot() ? 1.f : .6f)); u.area(q, ro::kTipsHead, a.setup); }
   u.button({in, 78, 120, 28}, ro::kTipDone, true, a.done); u.button({in + 130, 78, 140, 28}, ro::kLater, false, a.later);
 }
-void build_carol(Ui& u, std::function<void()> stop, std::function<void()> never) {
-  auto& t = u.t; auto& c = u.c; c.fill({16, 14, 40, 40}, 12, with_alpha(t.ok, .18f)); c.glyph(0xEC4F, {16, 14, 40, 40}, 20, t.ok); u.text(ro::kSong, {68, 11, kCarolW - 84, 24}, 15.5f, 750); u.text(ro::kCarolSub, {68, 34, kCarolW - 84, 20}, 12.5f, 500, with_alpha(t.ink, .82f)); u.button({16, 64, 152, 30}, ro::kCarolStop, true, std::move(stop)); u.button({178, 64, 166, 30}, ro::kCarolNever, false, std::move(never));
-}

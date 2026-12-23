@@ -93,7 +93,7 @@ Sus, în dreapta, alegi **română** sau **engleză**. Programul te întreabă c
 - **La mijloc e glicemia**: valoarea, săgeata, cât s-a schimbat și de când e. Inelul arată unde ești față de ținta ta. Apasă pe ea și vezi graficul; apasă iar și se închide.
 - **Opt butoane rotunde**, patru la stânga și patru la dreapta. Le alegi tu din **Setări → HUD**: Setări, Muzică, Fișiere, Programe, Comenzi, Mesaje, Asistent, Alarme, Azi, Sunet, Blochează, Teme, Windows, Grupuri, Ajutor, Browser sau orice program.
 - **Jos**: Birou (iconițele tale), Grupuri și **Ajutor**, roșu.
-- **Bara de jos**: insulina activă, ultima doză, timpul în țintă, vârsta senzorului și programele tale. Dacă nu încap toate, du mouse-ul pe „+N” și ies toate.
+- **Bara de jos** apare când duci mouse-ul la marginea de jos a ecranului și se ascunde când îl iei. Pe ea sunt insulina activă, ultima doză, timpul în țintă, vârsta senzorului și programele tale. Dacă nu încap toate, du mouse-ul pe „+N” și ies toate.
 
 O valoare mai veche de 10 minute e marcată. După 15 minute e tăiată cu o linie și vine alarma „Fără date”, ca să nu o iei drept nouă.
 
@@ -120,13 +120,17 @@ Tot din Teme alegi fundalul, efectele (fiecare se oprește separat) și dacă nu
 
 Aici nu e HUD. La mijloc stă panoul cu glicemia și graficul, în stânga **Azi** (insulina activă, ultima doză, senzorul, muzica, media zilei), iar în dreapta **Centrul de comandă**. Butoanele care stau de obicei în jurul glicemiei sunt într-o bară mică dedesubt, cu numele scris sub fiecare și cu **Ajutor** roșu la capăt. Docul trece în stânga; când schimbi tema, revine unde era.
 
-### Crăciun: ninsoarea și colindul
+### Crăciun: ninsoarea și clopoțelul
 
-Când alegi tema sau deschizi laptopul cu ea pusă, începe să ningă și pornește „O, brad frumos”. Sus, în dreapta, apare un cartonaș cu **Oprește muzica** și **Nu mai porni singur**. Din **Setări → Teme** alegi cât de tare și de câte ori cântă: o dată, de trei ori sau mereu.
+Când alegi tema sau deschizi laptopul cu ea pusă, începe să ningă și pornește „O, brad frumos”. În dreapta sus atârnă **clopoțelul auriu**: cât cântă, se leagănă. Îl apeși și tace; îl apeși iar și cântă.
 
-![Colindul](img/colind.jpg)
+![Clopoțelul](img/colind.jpg)
 
-Muzica tace imediat la o alarmă și nu pornește peste altă muzică sau peste un film pe tot ecranul.
+- Cât cântă, clopoțelul stă și peste ferestre, mai mic, ca să poți opri muzica oricând. Când tace, stă pe birou.
+- Îl poți trage cu mouse-ul oriunde de-a lungul marginii de sus.
+- Click dreapta pe el: de câte ori cântă (o dată, de trei ori sau mereu), dacă pornește singur și dacă rămâne pe birou. Volumul se schimbă din **Setări → Teme**.
+
+Muzica tace imediat la o alarmă sau când pornești un film pe tot ecranul și nu începe peste altă muzică.
 
 ### Barele de sus
 
@@ -257,7 +261,7 @@ Tac la alarmă, când glicemia e mică, în joc și pe tot ecranul. Între două
 
 ## 13. Bara, notch-ul, programele și fișierele
 
-- **Barele** de sus și de jos apar și dispar împreună. Dacă o fereastră le acoperă, du mouse-ul la margine. Bara poate sta pe orice latură.
+- **Barele** de sus și de jos apar împreună când duci mouse-ul la marginea de sus sau de jos și se ascund imediat ce îl iei. La pornire se arată singure 5 secunde. Dacă le vrei altfel, alege din **Setări → Bară → Când stă bara la vedere**: „Mereu”, „Când nu e acoperită” sau „Numai la mouse”. Bara poate sta pe orice latură.
 - **Notch-ul** de sus arată ora, bateria și muzica. Vii cu mouse-ul și se deschide: Acum, Raft (ții fișiere la îndemână), Copiate, Azi, Control.
 
 ![Notch-ul](img/notch.jpg)
@@ -314,7 +318,8 @@ Tasta Windows și `Alt + Tab` rămân ale Windows-ului.
 - **Nu apare glicemia.** Apasă pe mijlocul inelului sau intră în Setări → Date → Încearcă. Mesajul spune ce nu e bine: internetul, adresa sau cheia.
 - **„Fără date”.** Verifică senzorul, telefonul și pagina Nightscout.
 - **Alarma nu se aude.** Verifică volumul laptopului și căștile. Programul scrie „Fără sunet” dacă boxele sunt oprite.
-- **Barele au rămas pe ecran.** Mută mouse-ul în mijlocul ecranului; se retrag singure în câteva secunde.
+- **Nu văd barele.** Du mouse-ul până la marginea de sus sau de jos a ecranului și ține-l o clipă acolo.
+- **Barele rămân pe ecran.** Mută mouse-ul în mijlocul ecranului. Dacă tot nu se ascund, alege „Numai la mouse” din **Setări → Bară**.
 - **Vreau de la capăt.** Setări → Date → Configurare pas cu pas.
 - **Vreau altă limbă.** Setări → Date → Limba. Programul se repornește singur, în câteva secunde.
 - **Laptopul merge greu.** GlycoGlass folosește sub 30 MB de memorie; cel mai puțin, temele Sticlă, Flori, Crăciun, Junglă și Copii. Dacă ai un laptop slab, oprește efectele din Teme. Cifrele măsurate sunt în [pagina principală](README.md#cât-consumă).

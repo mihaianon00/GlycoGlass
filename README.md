@@ -14,7 +14,7 @@
 - **Glicemia mereu la vedere**, din Nightscout: valoare, săgeată, grafic, timp în țintă, insulină activă, ultima doză, vârsta senzorului.
 - **Șase alarme** care arată și sună la fel în toate temele, peste orice fereastră.
 - **Buton de ajutor** în fiecare temă: mesaj către omul tău cu glicemia, ora, insulina activă, carbohidrații și locul; WhatsApp, telefon și drumul scurt spre 112.
-- **Șapte teme** cu iconițele, fundalul, barele și panourile lor, plus culori calde, reci, moderne, blânde sau alese de tine. La **Crăciun** ninge și pornește un colind, pe care îl oprești dintr-o apăsare.
+- **Șapte teme** cu iconițele, fundalul, barele și panourile lor, plus culori calde, reci, moderne, blânde sau alese de tine. La **Crăciun** ninge și cântă un colind, pe care îl pornești și îl oprești de pe un clopoțel auriu.
 - **Spațial**: trei panouri de sticlă, cu glicemia la mijloc, ziua de azi în stânga și centrul de comandă în dreapta.
 - **Copii**: Momo răspunde la întrebările copilului, și cu voce, fără internet; stele pe care le cere copilul și le dă un adult, cu un cod; zona verde și un buton mare „Nu mă simt bine”.
 - **Flori**: Iris, cu 16 cartonașe despre sănătatea femeii cu diabet (ciclu, sarcină, menopauză, infecții, inimă), din surse oficiale trecute pe fiecare.

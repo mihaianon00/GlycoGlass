@@ -29,9 +29,9 @@ void place_pin(std::vector<Pin>& v, Pin p, int at) { for (size_t i = 0; i < v.si
 int BarWindow::slot_at(POINT p) const { if (!shown() || !(in({win_.x, win_.y, win_.w, win_.h}, p) || by_bar(p))) return -1; std::vector<float> m; std::vector<int> which; for (size_t i = 0; i < plan_.cells.size() && i < out_.icons.size(); ++i) if (auto& c = plan_.cells[i]; c.kind == CellKind::App && apps_[size_t(c.app)].pinned) { m.push_back(out_.icons[i].x + out_.icons[i].w / 2); which.push_back(c.app); } int k = insert_slot(m, along((p.x - win_.x) / s_, (p.y - win_.y) / s_)); return size_t(k) < which.size() ? which[size_t(k)] : which.empty() ? 0 : which.back() + 1; }  // locul printre toate cele fixate, și când unele stau în sertar
 void BarWindow::set(const Settings& s, bool tray_hidden) {
   bool look = !(s.bar == set_.bar) || s.notch.on != set_.notch.on || !(s.top == set_.top) || !(s.fx == set_.fx) || !(s.look == set_.look) || theme_of(s).id != theme_ || tray_hidden != tray_hidden_ || !w_.hwnd(); set_ = s; theme_ = theme_of(s).id; tray_hidden_ = tray_hidden; rules_.on = s.bar.on; rules_.hide = s.bar.hide; if (!live_.snap) live_.snap = &none_;
-  if (!s.bar.on) { stop_drops(w_.hwnd()); w_.destroy(); edge_.destroy(); tip_.destroy(); pull(Drawer::None); glass_ = {}; slide_ = 0; ticking_ = other_ = said_ = false; return; }
+  if (!s.bar.on) { stop_drops(w_.hwnd()); w_.destroy(); edge_.destroy(); tip_.destroy(); pull(Drawer::None); glass_ = {}; slide_ = 0; ticking_ = other_ = said_ = over_ = rules_.intro = rules_.near_edge = false; away_ = 0; return; }  // ceasurile mor odată cu fereastra: ce așteptau ele se uită aici, altfel bara rămâne blocată la întoarcere
   if (!w_.hwnd()) {
-    auto f = [this](HWND h, UINT m, WPARAM a, LPARAM b) { return msg(h, m, a, b); }; w_.create(L"Bara", WS_EX_TOPMOST | WS_EX_NOACTIVATE, {0, 0, 10, 10}, f); edge_.create(L"", WS_EX_TOPMOST | WS_EX_NOACTIVATE, {0, 0, 10, 2}, [this](HWND, UINT m, WPARAM, LPARAM) -> std::optional<LRESULT> { if (m == WM_MOUSEMOVE && !rules_.near_edge) { rules_.near_edge = true; decide(); } if (m == WM_MOUSEMOVE && w_.hwnd()) SetTimer(w_.hwnd(), kLeave, 700, nullptr); if (m == WM_MOUSEACTIVATE) return MA_NOACTIVATE; return {}; });
+    auto f = [this](HWND h, UINT m, WPARAM a, LPARAM b) { return msg(h, m, a, b); }; w_.create(L"Bara", WS_EX_TOPMOST | WS_EX_NOACTIVATE, {0, 0, 10, 10}, f); edge_.create(L"", WS_EX_TOPMOST | WS_EX_NOACTIVATE, {0, 0, 10, 2}, [this](HWND, UINT m, WPARAM, LPARAM) -> std::optional<LRESULT> { if (m == WM_MOUSEMOVE && !rules_.near_edge) { rules_.near_edge = true; decide(); } if (m == WM_MOUSEMOVE && w_.hwnd()) SetTimer(w_.hwnd(), kLeave, 400, nullptr); if (m == WM_MOUSEACTIVATE) return MA_NOACTIVATE; return {}; });
     accept_drops(w_.hwnd(), {[this](POINT p) { ScreenToClient(w_.hwnd(), &p); rules_.near_edge = true; mouse_ = along(p.x / s_, p.y / s_); over_ = true; decide(); step(); int c = cell_at(p.x / s_, p.y / s_); if (c < 0) return false; auto& k = plan_.cells[size_t(c)]; return k.kind != CellKind::App || !apps_[size_t(k.app)].target.starts_with(L"shell:"); }, [this] { over_ = false; SetTimer(w_.hwnd(), kLeave, 400, nullptr); step(); },
       [this](POINT p, std::vector<std::wstring> f) { ScreenToClient(w_.hwnd(), &p); int c = cell_at(p.x / s_, p.y / s_); if (c >= 0 && ev_.drop) ev_.drop(plan_.cells[size_t(c)].app, std::move(f)); }});
   }
@@ -40,8 +40,8 @@ void BarWindow::set(const Settings& s, bool tray_hidden) {
 void BarWindow::apps(std::vector<BarApp> a, const Icons* i) { apps_ = std::move(a); icons_ = i; if (down_ >= 0 || look_.drag >= 0) { down_ = look_.drag = -1; } plan(); if (bar_signature(plan_, apps_, live_, set_) != sig_ && slide_ > 0) draw(); if (open_ == Drawer::Apps) { if (plan_.more.empty()) pull(Drawer::None); else if (drawer_text() != pop_sig_) draw_drawer(); } }
 void BarWindow::update(const Live& l) { live_ = l; if (!live_.snap) live_.snap = &none_; live_.hidden = set_.bar.discreet && !over_ && open_ == Drawer::None; if (!w_.hwnd()) return; auto old = plan_.in.left.size() * 100 + plan_.in.right.size(); plan(); (void)old; if (slide_ > 0 && bar_signature(plan_, apps_, live_, set_) != sig_) draw(); if (open_ == Drawer::Figures && drawer_text() != pop_sig_) draw_drawer(); }
 void BarWindow::background_changed() { glass_ = {}; sig_.clear(); if (!w_.hwnd()) return; plan(); if (slide_ > 0) draw(); }
-void BarWindow::hold(bool on) { if (on) pull(Drawer::None); rules_.held = on; if (!on && w_.hwnd()) SetTimer(w_.hwnd(), kLeave, 350, nullptr); decide(); }
-void BarWindow::other(bool on) { if (!w_.hwnd() || other_ == on) return; other_ = on; if (on) { if (rules_.hide != BarHide::Never) rules_.near_edge = true; decide(); } else SetTimer(w_.hwnd(), kLeave, 350, nullptr); }
+void BarWindow::hold(bool on) { if (on) pull(Drawer::None); rules_.held = on; if (!on && w_.hwnd()) SetTimer(w_.hwnd(), kLeave, 200, nullptr); decide(); }
+void BarWindow::other(bool on) { if (!w_.hwnd() || other_ == on) return; other_ = on; if (on) { if (rules_.hide != BarHide::Never) rules_.near_edge = true; decide(); } else SetTimer(w_.hwnd(), kLeave, 150, nullptr); }
 void BarWindow::around(bool c, bool f) { rules_.covered = c; rules_.full_screen = f; decide(); }
 void BarWindow::intro() { if (!w_.hwnd()) return; rules_.intro = true; SetTimer(w_.hwnd(), kIntro, 5000, nullptr); decide(); }
 void BarWindow::plan() {
@@ -66,12 +66,12 @@ void BarWindow::tip() {  // la bara în picioare numele nu încape în fereastra
 }
 void BarWindow::decide() {
   if (!w_.hwnd()) return; if (bool v = rules_.visible(); v != said_) { said_ = v; if (ev_.visible) ev_.visible(v); } bool edge = set_.bar.hide != BarHide::Never && !rules_.full_screen; if (edge) { int h = std::max(2, int(2 * s_)); auto a = tray_hidden_ ? mon_ : work_area_at({0, 0}); RectI e = tall(side_) ? RectI{side_ == BarSide::Left ? a.x : a.x + a.w - h, win_.y, h, std::max(8, win_.h)} : RectI{win_.x, side_ == BarSide::Top ? a.y : a.y + a.h - h, std::max(8, win_.w), h}; Canvas c(e.w, e.h, s_, L"Segoe UI"); c.fill({0, 0, c.w(), c.h()}, 0, 0x00000001); edge_.present(c, {e.x, e.y}); } edge_.show(edge);
-  if (rules_.visible() ? slide_ < 1 : slide_ > 0) step(); if (rules_.near_edge || open_ != Drawer::None) SetTimer(w_.hwnd(), kWatch, 700, nullptr);
+  if (rules_.visible() ? slide_ < 1 : slide_ > 0) step(); if (rules_.near_edge || open_ != Drawer::None) SetTimer(w_.hwnd(), kWatch, 400, nullptr);
 }
-// Paznicul: Windows poate uita să ne spună că mouse-ul a plecat. Cât barele stau numai din cauza mouse-ului, ne uităm unde e el cu adevărat; dacă a plecat de 2,5 secunde, le lăsăm să se retragă.
+// Paznicul: Windows poate uita să ne spună că mouse-ul a plecat. Cât barele stau numai din cauza mouse-ului, ne uităm unde e el cu adevărat; dacă a plecat de o secundă, le lăsăm să se retragă. Un sertar deschis prin apăsare mai stă puțin.
 void BarWindow::watch() {
   if (!w_.hwnd()) return; if (!rules_.near_edge && open_ == Drawer::None) { KillTimer(w_.hwnd(), kWatch); away_ = 0; return; } POINT p; GetCursorPos(&p); if (fake_) p = *fake_; auto m = mon_; m.h = int(48 * s_); bool here = by_bar(p) || in({win_.x, win_.y, win_.w, win_.h}, p) || (pop_.hwnd() && in(pop_rc_, p)) || (set_.top.on && set_.top.along && in(m, p)); if (here || rules_.held || down_ >= 0 || look_.drag >= 0) { away_ = 0; return; }
-  auto t = GetTickCount64(); if (!away_) { away_ = t; return; } if (t - away_ < 2500) return; away_ = 0; over_ = other_ = in_pop_ = kept_ = false; look_.hover = look_.item = look_.press = -1; pull(Drawer::None); rules_.near_edge = false; decide(); step();
+  auto t = GetTickCount64(); if (!away_) { away_ = t; return; } if (t - away_ < (open_ != Drawer::None ? 2500 : 800)) return; away_ = 0; over_ = other_ = in_pop_ = kept_ = false; look_.hover = look_.item = look_.press = -1; pull(Drawer::None); rules_.near_edge = false; decide(); step();
 }
 void BarWindow::step() { if (!ticking_ && w_.hwnd()) { ticking_ = true; SetTimer(w_.hwnd(), kTick, 15, nullptr); } }
 void BarWindow::settle() {
@@ -94,10 +94,10 @@ std::optional<LRESULT> BarWindow::msg(HWND h, UINT m, WPARAM w, LPARAM l) {
       else if (w == kPull) { KillTimer(h, w); if (want_ != Drawer::None) { if (want_ != open_) pull(want_); } else if (!in_pop_ && !kept_) pull(Drawer::None); }
       else if (w == kWatch) { watch(); return 0; }
       else if (w == kIntro) { KillTimer(h, w); rules_.intro = false; decide(); }
-      else if (w == kLeave) { KillTimer(h, w); if (other_ || open_ != Drawer::None) { SetTimer(h, kLeave, 400, nullptr); return 0; } POINT p; GetCursorPos(&p); if (fake_) p = *fake_; if (by_bar(p) && rules_.near_edge && !over_) SetTimer(h, kLeave, 400, nullptr); else if (!over_) { rules_.near_edge = false; decide(); } }
+      else if (w == kLeave) { KillTimer(h, w); if (other_ || open_ != Drawer::None) { SetTimer(h, kLeave, 250, nullptr); return 0; } POINT p; GetCursorPos(&p); if (fake_) p = *fake_; if (by_bar(p) && rules_.near_edge && !over_) SetTimer(h, kLeave, 250, nullptr); else if (!over_) { rules_.near_edge = false; decide(); } }
       else if (w == kHover) { KillTimer(h, w); if (look_.hover >= 0 && over_ && look_.drag < 0 && plan_.cells[size_t(look_.hover)].kind == CellKind::App) { told_ = plan_.cells[size_t(look_.hover)].app; if (ev_.hover) ev_.hover(told_, top_of(look_.hover)); } else if (told_ >= 0) { told_ = -1; if (ev_.hover) ev_.hover(-1, {}); } }
       return 0;
-    case WM_MOUSELEAVE: over_ = false; want(Drawer::None); look_.hover = look_.item = look_.press = -1; if (rules_.hide != BarHide::Never) SetTimer(h, kLeave, patience(), nullptr); SetTimer(h, kHover, 220, nullptr); if (set_.bar.discreet) { live_.hidden = true; } step(); return 0;
+    case WM_MOUSELEAVE: over_ = false; want(Drawer::None); look_.hover = look_.item = look_.press = -1; if (rules_.hide != BarHide::Never) SetTimer(h, kLeave, kPatience, nullptr); SetTimer(h, kHover, 220, nullptr); if (set_.bar.discreet) { live_.hidden = true; } step(); return 0;
     case WM_MOUSEMOVE: {
       if (!over_) { over_ = true; TRACKMOUSEEVENT t{sizeof t, TME_LEAVE, h, 0}; TrackMouseEvent(&t); if (rules_.hide != BarHide::Never) rules_.near_edge = true; live_.hidden = false; }
       mouse_ = along(x, y); POINT p = screen();
@@ -121,12 +121,12 @@ std::optional<LRESULT> BarWindow::msg(HWND h, UINT m, WPARAM w, LPARAM l) {
   return {};
 }
 // Sertarul: se ridică la mouse, stă cât mouse-ul e pe bară sau pe el; apăsat pe „+N”, rămâne până la a doua apăsare
-void BarWindow::want(Drawer d) { if (d == want_) return; want_ = d; if (w_.hwnd()) SetTimer(w_.hwnd(), kPull, d == Drawer::None ? 420 : open_ != Drawer::None ? 110 : 260, nullptr); }
+void BarWindow::want(Drawer d) { if (d == want_) return; want_ = d; if (w_.hwnd()) SetTimer(w_.hwnd(), kPull, d == Drawer::None ? 300 : open_ != Drawer::None ? 110 : 260, nullptr); }
 std::wstring BarWindow::drawer_text() const { std::wstring r; if (open_ == Drawer::Figures) for (auto i : all_figures(plan_, live_, set_)) r += std::to_wstring(int(i)) + L":" + figure_text(i, live_, set_) + L"|"; else for (int i : plan_.more) if (size_t(i) < apps_.size()) r += apps_[size_t(i)].target + std::to_wstring(apps_[size_t(i)].badge) + L"|"; return r + std::to_wstring(pop_hot_); }
 POINT BarWindow::drawer_from() const {
   float a = 0, z = 0; if (open_ == Drawer::Apps) { for (size_t i = 0; i < plan_.cells.size() && i < out_.icons.size(); ++i) if (plan_.cells[i].kind == CellKind::More) { a = out_.icons[i].x; z = a + out_.icons[i].w; } } else for (auto& r : out_.left) if (r.w > 0) { if (z == 0) a = r.x; z = r.x + r.w; } LONG m = org_ + LONG((a + z) / 2 * s_); return inner({m, m}, 0); }
 void BarWindow::pull(Drawer d) {
-  if (d == Drawer::None || d != open_) kept_ = false; if (d == open_ && d != Drawer::None) return; if (told_ >= 0 && d != Drawer::None && ev_.hover) { told_ = -1; ev_.hover(-1, {}); } open_ = d; pop_hot_ = pop_down_ = -1; in_pop_ = false; if (d == Drawer::None) { want_ = d; pop_bg_ = {}; if (pop_.hwnd()) { pop_.destroy(); if (w_.hwnd()) SetTimer(w_.hwnd(), kLeave, 350, nullptr); } return; } draw_drawer(); if (w_.hwnd()) SetTimer(w_.hwnd(), kWatch, 700, nullptr);
+  if (d == Drawer::None || d != open_) kept_ = false; if (d == open_ && d != Drawer::None) return; if (told_ >= 0 && d != Drawer::None && ev_.hover) { told_ = -1; ev_.hover(-1, {}); } open_ = d; pop_hot_ = pop_down_ = -1; in_pop_ = false; if (d == Drawer::None) { want_ = d; pop_bg_ = {}; if (pop_.hwnd()) { pop_.destroy(); if (w_.hwnd()) SetTimer(w_.hwnd(), kLeave, 150, nullptr); } return; } draw_drawer(); if (w_.hwnd()) SetTimer(w_.hwnd(), kWatch, 700, nullptr);
 }
 void BarWindow::draw_drawer() {
   pop_items_ = open_ == Drawer::Figures ? all_figures(plan_, live_, set_) : std::vector<BarItem>{}; pop_apps_ = open_ == Drawer::Apps ? plan_.more : std::vector<int>{}; int n = int(pop_items_.size() + pop_apps_.size()); if (!n || !shown()) { pull(Drawer::None); return; } bool fig = open_ == Drawer::Figures; int per = fig ? std::min(n, n == 4 ? 2 : n > 6 ? 4 : 3) : std::min(n, 9); float cw = fig ? 128.f : 86.f, ch = fig ? kBarH : 80.f, pad = 12, gap = fig ? 6.f : 4.f; pop_at_ = card_grid(n, per, cw, ch, pad, gap); int rows = (n + per - 1) / per; auto th = theme_of(set_);
