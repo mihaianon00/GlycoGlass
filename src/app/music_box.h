@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+#include <cstdint>
+#include <memory>
+#include <vector>
+// „O, brad frumos”: melodie veche, din domeniul public, cântată de noi. Pornește numai la click și nu are legătură cu sunetul alarmei.
+struct SongNote { float beat; int midi; float loud; };
+const std::vector<SongNote>& song_notes();  // în ordinea timpului
+class MusicBoxVoice {  // sunetul, fără placă audio, ca să poată fi probat
+ public:
+  explicit MusicBoxVoice(int rate); void render(float* out, int n, float volume); float part() const; bool done() const; void restart();
+ private:
+  struct Ring { float a = 0, b = 0, k = 0, fade = 0; }; std::vector<Ring> rings_; int rate_; int64_t at_ = 0, end_; size_t next_ = 0;
+};
+class MusicBoxPlayer {
+ public:
+  MusicBoxPlayer(); ~MusicBoxPlayer(); void toggle(float volume); void stop(); void volume(float);  // toggle: pornește sau face pauză; stop: și de la capăt
+  bool playing() const; int part() const;  // la mie
+ private:
+  struct Work; std::unique_ptr<Work> w_;
+};

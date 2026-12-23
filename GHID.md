@@ -1,0 +1,270 @@
+# Ghidul GlycoGlass
+
+Tot ce poate face programul, pe înțelesul oricui. Pozele au date inventate.
+
+- [1. Ce este](#1-ce-este)
+- [2. Instalarea](#2-instalarea)
+- [3. Prima pornire, pas cu pas](#3-prima-pornire-pas-cu-pas)
+- [4. Ecranul](#4-ecranul)
+- [5. Temele și culorile](#5-temele-și-culorile)
+- [6. Alarmele](#6-alarmele)
+- [7. Butonul Ajutor](#7-butonul-ajutor)
+- [8. Asistentul și browserul](#8-asistentul-și-browserul)
+- [9. Grupurile](#9-grupurile)
+- [10. Pentru copii](#10-pentru-copii)
+- [11. Pentru jucători](#11-pentru-jucători)
+- [12. Bara, notch-ul, programele și fișierele](#12-bara-notch-ul-programele-și-fișierele)
+- [13. Înapoi la Windows și din nou la GlycoGlass](#13-înapoi-la-windows-și-din-nou-la-glycoglass)
+- [14. Datele tale](#14-datele-tale)
+- [15. Dezinstalarea](#15-dezinstalarea)
+- [16. Tastele](#16-tastele)
+- [17. Dacă ceva nu merge](#17-dacă-ceva-nu-merge)
+
+---
+
+## 1. Ce este
+
+GlycoGlass pune glicemia ta în mijlocul ecranului, într-un laptop care arată frumos și curat. O citește din pagina ta Nightscout, te anunță când scade sau crește și îți pune la îndemână un buton de ajutor.
+
+> **Nu este aparat medical și nu îți spune ce doză să iei.** Lasă pornite alarmele senzorului, ale telefonului și ale pompei. Cu laptopul închis, adormit sau fără internet, programul nu te poate anunța. Mai multe în [NORME.md](NORME.md).
+
+Programul e scris în **C++**, nativ pentru Windows, fără biblioteci externe; de aceea e mic și pornește repede.
+
+Îți trebuie: un laptop sau calculator cu Windows 11 și, pentru glicemie, o pagină Nightscout. Fără Nightscout merge tot restul.
+
+## 2. Instalarea
+
+1. Descarcă **GlycoGlass-instalare.exe** din pagina de versiuni a proiectului.
+2. Deschide fișierul.
+3. Alege dacă vrei iconiță pe birou și dacă programul să pornească de fiecare dată odată cu Windows.
+4. Apasă **Instalează**, apoi **Pornește GlycoGlass**.
+
+![Instalatorul](img/instalare.jpg)
+
+Nu cere parolă de administrator și nu descarcă nimic în plus. Când apare o versiune nouă, deschizi noul fișier peste cea veche: setările și glicemiile rămân.
+
+### „Windows v-a protejat computerul”
+
+Programul **nu este încă semnat digital**. Semnătura costă sau cere ca proiectul să fie public, așa că deocamdată Windows poate arăta o fereastră albastră (SmartScreen), iar un antivirus poate da o alarmă falsă. E ce se întâmplă cu orice program nou și nesemnat.
+
+- La fereastra albastră: **Mai multe informații → Rulează oricum**, dar numai dacă ai descărcat fișierul de pe pagina proiectului.
+- Compară amprenta SHA-256 a fișierului cu cea scrisă lângă descărcare. În PowerShell: `Get-FileHash .\GlycoGlass-instalare.exe`
+- Nu opri antivirusul. Dacă blochează fișierul, spune-ne în „Issues”.
+
+## 3. Prima pornire, pas cu pas
+
+Sus, în dreapta, alegi **română** sau **engleză**. Programul te întreabă câte un lucru pe ecran. Poți sări peste ce nu știi și poți reveni oricând din **Setări → Date → Configurare pas cu pas**.
+
+![Bine ai venit](img/pornire-1.jpg)
+
+**Cum iei insulina.** Stilouri, pompă sau fără insulină. Ecranul se aranjează după răspuns.
+
+![Cum iei insulina](img/pornire-2.jpg)
+
+**De unde citesc glicemia.** Deschide pagina ta Nightscout în browser, apasă pe adresa de sus, apoi `Ctrl + C`. În GlycoGlass apasă **Lipește**. Programul încearcă singur și îți arată pe loc glicemia. Dacă pagina cere o cheie, abia atunci apare locul pentru ea.
+
+![Adresa Nightscout](img/pornire-3.jpg)
+
+**Cum arată cifrele tale.** 120 (mg/dL, ca în România) sau 6,7 (mmol/L). Tot aici e ținta ta.
+
+![Cifrele și ținta](img/pornire-4.jpg)
+
+**Când te anunț.** Alarmele obișnuite sunt deja puse. Le poți asculta și schimba. Aici confirmi că ai înțeles că programul nu e aparat medical.
+
+![Alarmele](img/pornire-5.jpg)
+
+**Cine te ajută la nevoie.** Numele și telefonul unui om apropiat. Poți lăsa gol.
+
+![Omul de ajutor](img/pornire-6.jpg)
+
+**Cum vrei să arate laptopul.** Tema și culorile.
+
+![Tema](img/pornire-7.jpg)
+
+**Trei lucruri de ținut minte** și alegerea dacă GlycoGlass pornește de fiecare dată odată cu Windows. Dacă treci înapoi la Windows, laptopul rămâne așa și după repornire, până revii tu.
+
+![Gata](img/pornire-8.jpg)
+
+## 4. Ecranul
+
+![Ecranul principal](img/tema-sticla.jpg)
+
+- **La mijloc e glicemia**: valoarea, săgeata, cât s-a schimbat și de când e. Inelul arată unde ești față de ținta ta. Apasă pe ea și vezi graficul; apasă iar și se închide.
+- **Opt butoane rotunde**, patru la stânga și patru la dreapta. Le alegi tu din **Setări → HUD**: Setări, Muzică, Fișiere, Programe, Comenzi, Mesaje, Asistent, Alarme, Azi, Sunet, Blochează, Teme, Windows, Grupuri, Ajutor, Browser sau orice program.
+- **Jos**: Birou (iconițele tale), Grupuri și **Ajutor**, roșu.
+- **Bara de jos**: insulina activă, ultima doză, timpul în țintă, vârsta senzorului și programele tale. Dacă nu încap toate, du mouse-ul pe „+N” și ies toate.
+
+O valoare mai veche de 10 minute e marcată. După 15 minute e tăiată cu o linie și vine alarma „Fără date”, ca să nu o iei drept nouă.
+
+Orice ai deschis cu o apăsare se închide cu a doua.
+
+## 5. Temele și culorile
+
+Din **Teme** (bara de sus, un buton de pe HUD sau click dreapta). Aranjarea ta rămâne când schimbi tema.
+
+| | |
+|---|---|
+| ![Sticlă](img/tema-sticla.jpg) **Sticlă** | ![Holo](img/tema-holo.jpg) **Holo** |
+| ![Crăciun](img/tema-craciun.jpg) **Crăciun**, cu ninsoare, luminițe și cutie muzicală | ![Flori](img/tema-flori.jpg) **Flori**, cu petale |
+| ![Junglă](img/tema-jungla.jpg) **Junglă**, cu licurici | ![Copii](img/tema-copii.jpg) **Copii**, cu Momo, stele și zona verde |
+| ![Jucători](img/tema-jucatori.jpg) **Jucători**, cu starea calculatorului și timpul de joc | |
+
+Fiecare temă poate purta alte culori: **ale temei, calde, reci, moderne** (cu scântei), **blânde** sau **alese** de tine cu un cursor. Culorile glicemiei, ale alarmelor și ale butonului roșu nu se schimbă niciodată.
+
+![Culorile](img/culori.jpg)
+
+Tot din Teme alegi fundalul, efectele (fiecare se oprește separat) și dacă numele apare pe ecran. Efectele se opresc singure la alarmă, pe ecran complet și pe baterie. Din **Iconițe** alegi unul din cele 12 seturi de iconițe sau le lași pe cele originale.
+
+## 6. Alarmele
+
+| Alarma | Pornește la | Se poate schimba |
+|---|---|---|
+| Foarte scăzută | sub 54 | da |
+| Scăzută | sub 70 | da |
+| Scade repede | 2 mg/dL pe minut | da |
+| Ridicată | peste 250 | da |
+| Foarte ridicată | peste 300 | da |
+| Fără date | 15 minute | da |
+
+![Alarma](img/alarma.jpg)
+
+Apare un cartonaș peste orice fereastră. „Foarte scăzută” sună imediat; celelalte sună dacă nu răspunzi în 2 minute. Alarma arată și sună **la fel în toate temele**. O poți amâna; cea foarte scăzută, cel mult 15 minute. Dacă vrei să oprești de tot „Foarte scăzută”, programul te întreabă încă o dată.
+
+La glicemie mică te ajută cu pașii cunoscuți: 15 g de carbohidrați rapizi, așteaptă 15 minute, verifică din nou. Dacă nu are o valoare nouă, nu îți spune niciodată „gata”.
+
+## 7. Butonul Ajutor
+
+Butonul roșu e în toate temele; la Copii e unul mare. Merge și cu `Ctrl + Alt + H`.
+
+![Ajutor](img/ajutor.jpg)
+
+- **Trimite mesajul.** Pleacă după cinci secunde, ca să îl poți opri dacă ai greșit. Omul tău primește: glicemia și ora ei, insulina activă, carbohidrații notați, locul (laptop sau calculatorul de acasă, ori ce scrii tu) și adresa, dacă ai pus-o.
+- **WhatsApp** și **Sună la telefon** deschid aplicațiile de pe laptop, cu mesajul gata scris.
+- **Fă zgomot** sună tare, ca să te audă cineva din casă.
+- **112.** Programul **nu poate suna singur la 112** și nu trimite nimic acolo: apelul se face de la un telefon. Butonul deschide apelul pe telefonul legat de laptop, iar ecranul îți arată ce să spui.
+
+### Cum pleacă mesajul singur
+
+În **Ajutor → Cui și cum se trimite** alegi o cale și apeși „Sunt de acord”:
+
+- **Notificare (ntfy)**: gratuit, fără cont. Omul tău instalează aplicația ntfy și scanează codul de pe ecran.
+- **Telegram**: prin botul tău. Programul îți arată numele persoanei găsite; verifică să fie cea bună.
+- **Serviciul meu**: orice adresă a ta care primește mesaje.
+
+![Cui se trimite](img/ajutor-setari.jpg)
+
+Dacă pornești și **„Trimite și când nu răspund la alarmă”**, la glicemie mică fără răspuns mesajul pleacă singur după câte minute alegi, de cel mult trei ori, apoi anunță și când a trecut. Trimite întâi un **mesaj de probă**.
+
+Mesajul are nevoie de internet și de laptopul pornit. Nu te baza numai pe el.
+
+## 8. Asistentul și browserul
+
+Butonul se numește **Asistent**; îi pui alt nume din setări, dacă vrei. Prima dată te întreabă cum vrei să răspundă:
+
+![Asistentul](img/asistent.jpg)
+
+- **Modul AI de la Google**: gratuit, fără cont, în română.
+- **Duck.ai**: gratuit, fără cont. Pagina e în engleză; întrebarea ta e deja copiată, o lipești cu `Ctrl + V`.
+- **Doar căutare pe Google**: fără AI.
+- **Cheia mea**: un model de pe laptop (Ollama, LM Studio) sau din cloud (OpenAI, Claude și altele). Răspunde chiar în fereastră. Cheia stă în seiful Windows.
+- **Pagina mea de pe laptop**: asistentul tău propriu.
+
+Dacă vrei două butoane separate, pune **Browser** pe HUD.
+
+AI-ul poate greși. **Nu îl întreba de doze.** Glicemia ta nu îi este trimisă.
+
+## 9. Grupurile
+
+Un buton pentru grupurile tale de diabet, cel mult zece. Apeși și intri. Vin puse gata „CGM pentru Diabet” și „Noi și diabetul (tip 1)”; le poți scoate sau adăuga altele, de pe Facebook sau de oriunde.
+
+![Grupurile](img/grupuri.jpg)
+
+## 10. Pentru copii
+
+![Tema Copii](img/tema-copii.jpg)
+
+![Momo răspunde](img/momo.jpg)
+
+- **Momo răspunde copilului.** Apeși pe el sau pe butonul MOMO și alegi o întrebare: ce e glicemia, de ce am diabet, pot să mănânc dulciuri, mi-e teamă, spune-mi o glumă. Copilul poate și să scrie. Dacă nu știe încă să citească, Momo îi **citește cu voce** (are nevoie de vocea română din Windows).
+- Răspunsurile lui Momo sunt scrise de noi și stau pe laptop: **merg fără internet și nimic nu pleacă**. Nu spune doze și nu spune copilului ce să ia. La „mă simt rău”, „amețesc”, „tremur” și altele la fel, trimite imediat la un adult.
+- Ce nu știe Momo se întreabă **cu un adult alături**, din „Întreabă cu un adult”.
+- **Cinci stele** pe zi, pentru lucrurile alese de voi (glicemia, gustarea, mâini curate, apă, mișcare). Nu depind de glicemie: copilul nu e certat pentru o cifră.
+- **Zona verde** arată simplu unde e glicemia.
+- **Butonul mare roșu** spune întâi „Spune-i acum unui adult”.
+
+Din **Setări → Teme → Copii** alegi ora gustării, pe cine cheamă și telefonul.
+
+## 11. Pentru jucători
+
+![Alege jocurile](img/jocuri.jpg)
+
+- **Sistem**: procesor, memorie, placă video.
+- **Înainte de meci**: glicemia, gustarea, apa, senzorul.
+- **Pornește jocul**: prima dată alegi jocurile sau magazinul lor; apoi pornește direct.
+- **Timp de joc** și pauze la intervalul ales.
+- **Banda mică**: în joc, pe tot ecranul, glicemia rămâne într-un colț. Unele jocuri în modul „exclusiv” o pot ascunde; alege „fereastră fără margini”.
+
+## 12. Bara, notch-ul, programele și fișierele
+
+- **Barele** de sus și de jos apar și dispar împreună. Dacă o fereastră le acoperă, du mouse-ul la margine. Bara poate sta pe orice latură.
+- **Notch-ul** de sus arată ora, bateria și muzica. Vii cu mouse-ul și se deschide: Acum, Raft (ții fișiere la îndemână), Copiate, Azi, Control.
+
+![Notch-ul](img/notch.jpg)
+
+- **Centrul de comandă**: Wi-Fi, Bluetooth, lumină, sunet, notificări. Înainte să oprească Wi-Fi te întreabă, fiindcă fără internet nu mai vine glicemia.
+- **Programele**: `Alt + Spațiu`. Scrii și caută; scrii un calcul și îl face.
+
+- **Fișierele** au fereastra lor, cu previzualizare la tasta Space.
+- **Biroul** rămâne curat. Iconițele tale sunt sub butonul **Birou**; niciuna nu se șterge și nu se mută.
+- **Celelalte programe** primesc butoane rotunde colorate, în dreapta. Se opresc din Setări → Aspect.
+- **Mod discret**: ascunde cifrele când e cineva lângă tine.
+
+## 13. Înapoi la Windows și din nou la GlycoGlass
+
+**Spre Windows:** `Ctrl + Alt + B` sau „Treci la Windows”. Bara, iconițele și fundalul revin exact cum erau. Alarmele merg mai departe. Alegerea ține și după repornire.
+
+**Spre GlycoGlass**, oricare din trei:
+
+1. apasă pe butonul mic cu glicemia, lăsat în colțul ecranului;
+2. `Ctrl + Alt + B`;
+3. deschide din nou GlycoGlass, din meniul Start sau de pe birou.
+
+Dacă ai închis programul de tot, îl pornești din meniul Start.
+
+## 14. Datele tale
+
+**Setări → Date → Datele mele** îți arată ce se ține pe laptop, ce pleacă și spre cine. De acolo salvezi o copie, ștergi glicemiile sau ștergi tot.
+
+![Datele mele](img/date.jpg)
+
+Pe scurt: fără cont, fără statistici, fără reclame, nimic trimis autorilor. Lista completă e în [CONFIDENTIALITATE.md](CONFIDENTIALITATE.md).
+
+## 15. Dezinstalarea
+
+**Setări Windows → Aplicații → Aplicații instalate → GlycoGlass → Dezinstalare.** Programul se închide, Windows revine cum era, iar tu alegi dacă datele rămân sau se șterg.
+
+![Dezinstalarea](img/dezinstalare.jpg)
+
+## 16. Tastele
+
+| Taste | Ce fac |
+|---|---|
+| `Ctrl + Alt + H` | Ajutor |
+| `Ctrl + Alt + B` | Windows ↔ GlycoGlass |
+| `Ctrl + Alt + G` | aduce HUD-ul peste ferestre |
+| `Alt + Spațiu` | Programe |
+| `Alt + `` ` `` ` | comută ferestrele |
+| `Esc` | închide panoul deschis |
+
+Tasta Windows și `Alt + Tab` rămân ale Windows-ului.
+
+## 17. Dacă ceva nu merge
+
+- **Nu apare glicemia.** Apasă pe mijlocul inelului sau intră în Setări → Date → Încearcă. Mesajul spune ce nu e bine: internetul, adresa sau cheia.
+- **„Fără date”.** Verifică senzorul, telefonul și pagina Nightscout.
+- **Alarma nu se aude.** Verifică volumul laptopului și căștile. Programul scrie „Fără sunet” dacă boxele sunt oprite.
+- **Barele au rămas pe ecran.** Mută mouse-ul în mijlocul ecranului; se retrag singure în câteva secunde.
+- **Vreau de la capăt.** Setări → Date → Configurare pas cu pas.
+- **Vreau altă limbă.** Setări → Date → Limba. Programul se repornește singur, în câteva secunde.
+- **Laptopul merge greu.** GlycoGlass folosește circa 20 MB de memorie. Dacă ai un laptop slab, oprește efectele din Teme. Cifrele măsurate sunt în [pagina principală](README.md#cât-consumă).
+- **S-a blocat ceva.** Un al doilea program îl păzește pe primul, îl repornește și pune bara Windows la loc.

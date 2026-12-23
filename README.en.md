@@ -1,0 +1,89 @@
+<p align="center"><img src="img/en-sticla.jpg" alt="GlycoGlass, Glass theme" width="100%"></p>
+
+<h1 align="center">GlycoGlass</h1>
+
+<p align="center"><b>Your glucose, in the middle of a beautiful laptop.</b><br>A bar, a notch, themes and widgets for Windows 11, made for people with diabetes: adults, kids, gamers and those who care for them.</p>
+
+<p align="center"><a href="README.md"><b>Română</b></a> · <a href="GHID.md">Full guide (Romanian)</a> · <a href="CONFIDENTIALITATE.md">Privacy (Romanian)</a> · <a href="LICENSE">Licence</a></p>
+
+> [!IMPORTANT]
+> **GlycoGlass is not a medical device**, has no CE mark and never recommends doses. Keep the alarms of your sensor, phone and pump on. With the laptop closed, asleep or offline, the program cannot warn you.
+
+## What it does
+
+- **Glucose always in sight**, read from Nightscout: value, arrow, chart, time in range, active insulin, last dose, sensor age.
+- **Six alarms** that look and sound the same in every theme, on top of any window. Every threshold can be changed.
+- **A help button** in every theme: a message to your person with glucose, time, active insulin, carbs and place; WhatsApp, phone, and a short way to 112. The program cannot call 112 by itself; the call is made from a phone.
+- **Seven themes** with their own icons, wallpaper and panels, plus warm, cool, modern, soft or your own colours.
+- **Kids**: Momo the monkey answers the child's questions, aloud too and without internet; five stars a day for care rather than for a number, a green zone and a big “I don't feel well” button.
+- **Gamers**: system status, a pre-match checklist, breaks, and glucose in a corner of the game.
+- **A free assistant** (Google AI Mode or Duck.ai), or your own key, local or in the cloud. Your glucose is never sent to it.
+- **Your diabetes groups**, one press away.
+- **Back to Windows** with `Ctrl + Alt + B`, exactly as it was, and back to GlycoGlass the same way.
+- **English and Romanian**, chosen at first start or in Settings.
+- **Written in C++** (C++20), native for Windows, with no external libraries. That is why it is small.
+
+<table>
+<tr><td><img src="img/en-holo.jpg" alt="Holo theme"></td><td><img src="img/en-copii.jpg" alt="Kids theme"></td></tr>
+<tr><td><img src="img/en-jucatori.jpg" alt="Gamers theme"></td><td><img src="img/tema-flori.jpg" alt="Flowers theme"></td></tr>
+</table>
+
+## Install
+
+1. Download `GlycoGlass-instalare.exe` from [releases](../../releases).
+2. Open it, pick English at the top right, press **Install**. It needs no administrator password.
+3. Answer a few questions, one per screen. For glucose, paste your Nightscout address.
+
+<img src="img/en-pornire.jpg" alt="First start: paste the Nightscout address and see your glucose at once" width="70%">
+
+To remove it: Windows Settings → Apps → GlycoGlass → Uninstall. You choose whether your data stays or goes.
+
+### Why Windows or your antivirus may warn you
+
+The program is **not digitally signed yet**, so Windows may show “Windows protected your PC” and an antivirus may raise a false alarm. Don't turn your antivirus off: compare the SHA-256 written next to each version, look at the VirusTotal report, then choose **More info → Run anyway**.
+
+<!-- VIRUSTOTAL -->
+
+## How much it uses
+
+Measured on 23 December 2026 on a Windows 11 laptop with a 3072×1920 screen, with made-up data and effects off. Private memory, used only by the program.
+
+| What | Memory | Processor, idle |
+|---|---|---|
+| Everything you see (`app.exe`) | 14–21 MB, depending on the theme | under 0.01% of the whole laptop |
+| The alarm guard (`guard.exe`) | about 3 MB | about 0.01% |
+
+Opening many panels in a row briefly raises it to 30–42 MB. Moving effects use more processor and stop on battery. It is small because it is native C++, with no browser inside and no added libraries.
+
+## Your data stays yours
+
+No account, no statistics, no ads, nothing sent to the authors. The program talks only to your own Nightscout and, if you choose so, to the person who helps you, the assistant and your groups. **Settings → Data → My data** shows what is kept, what leaves and where it goes; you can save a copy or delete everything. An automatic test fails if a new, undeclared connection appears in the code.
+
+## Shortcuts
+
+| Keys | What they do |
+|---|---|
+| `Ctrl + Alt + H` | Help |
+| `Ctrl + Alt + B` | Windows ↔ GlycoGlass |
+| `Ctrl + Alt + G` | bring the HUD over other windows |
+| `Alt + Space` | Programs |
+
+## Build it
+
+Native C++20, no external libraries. You need Visual Studio 2022 Build Tools with the C++ tools and CMake.
+
+```powershell
+.\build.cmd release none     # app.exe, guard.exe and the installer, in build\release
+.\build.cmd debug            # builds and runs every test (also needs Python, for the test server)
+.\build\release\app.exe --demo steady --fara-sunet --limba en   # made-up data: steady, falling, low, very_low, high, old
+```
+
+## Medical rules, plainly
+
+Under the EU Medical Device Regulation, software that raises alarms from a person's data is likely a medical device. GlycoGlass is not certified as one. It is a personal project, used at your own risk; see [NORME.md](NORME.md) (Romanian).
+
+## Licence
+
+[GNU GPL v3.0](LICENSE), with **no warranty**. Copyright (C) 2026 the GlycoGlass authors.
+
+Windows, WhatsApp, Telegram, Google, Facebook, Nightscout and other names belong to their owners. GlycoGlass is not affiliated with them.

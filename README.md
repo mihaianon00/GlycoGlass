@@ -1,0 +1,86 @@
+<p align="center"><img src="img/tema-sticla.jpg" alt="GlycoGlass, tema Sticlă" width="100%"></p>
+
+<h1 align="center">GlycoGlass</h1>
+
+<p align="center"><b>Glicemia ta, în mijlocul unui laptop frumos.</b><br>Bară, notch, teme și widgeturi pentru Windows 11, gândite pentru oameni cu diabet: adulți, copii, jucători și cei care au grijă de ei.</p>
+
+<p align="center"><a href="README.en.md"><b>English</b></a> · <a href="GHID.md"><b>Ghidul complet</b></a> · <a href="GlycoGlass-prezentare.pdf"><b>Prezentarea</b></a> · <a href="CONFIDENTIALITATE.md">Datele tale</a> · <a href="NORME.md">Norme medicale</a> · <a href="LICENSE">Licența</a></p>
+
+> [!IMPORTANT]
+> **GlycoGlass nu este dispozitiv medical**, nu are marcaj CE și nu recomandă doze. Lasă pornite alarmele senzorului, ale telefonului și ale pompei. Cu laptopul închis, adormit sau fără internet, programul nu te poate anunța. Citește [NORME.md](NORME.md) înainte să te bazezi pe el.
+
+## Ce face
+
+- **Glicemia mereu la vedere**, din Nightscout: valoare, săgeată, grafic, timp în țintă, insulină activă, ultima doză, vârsta senzorului.
+- **Șase alarme** care arată și sună la fel în toate temele, peste orice fereastră.
+- **Buton de ajutor** în fiecare temă: mesaj către omul tău cu glicemia, ora, insulina activă, carbohidrații și locul; WhatsApp, telefon și drumul scurt spre 112.
+- **Șapte teme** cu iconițele, fundalul și panourile lor, plus culori calde, reci, moderne, blânde sau alese de tine.
+- **Copii**: Momo răspunde la întrebările copilului, și cu voce, fără internet; cinci stele pe zi, zona verde și un buton mare „Nu mă simt bine”.
+- **Jucători**: starea calculatorului, lista de dinainte de meci, pauze și glicemia într-un colț al jocului.
+- **Asistent** gratuit (Modul AI de la Google sau Duck.ai) ori cu cheia ta, locală sau din cloud.
+- **Grupurile tale** de diabet, la o apăsare.
+- **Înapoi la Windows** cu `Ctrl + Alt + B`, exact cum era. Și înapoi la GlycoGlass, la fel.
+- **Română și engleză**, din Setări sau de la prima pornire.
+- **Scris în C++** (C++20), nativ pentru Windows, fără biblioteci externe.
+- **Ușor**: circa 20 MB de memorie. [Cifrele, mai jos](#cât-consumă).
+
+<table>
+<tr><td><img src="img/tema-holo.jpg" alt="Holo"></td><td><img src="img/tema-copii.jpg" alt="Copii"></td></tr>
+<tr><td><img src="img/tema-jucatori.jpg" alt="Jucători"></td><td><img src="img/tema-flori.jpg" alt="Flori"></td></tr>
+<tr><td><img src="img/tema-jungla.jpg" alt="Junglă"></td><td><img src="img/tema-craciun.jpg" alt="Crăciun"></td></tr>
+</table>
+
+## Instalare
+
+1. Descarcă `GlycoGlass-instalare.exe` din [versiuni](../../releases).
+2. Deschide-l și apasă **Instalează**. Nu cere parolă de administrator.
+3. Răspunde la câteva întrebări, câte una pe ecran. Pentru glicemie lipești adresa ta Nightscout.
+
+Se dezinstalează din Setări Windows → Aplicații → GlycoGlass.
+
+### De ce poate avertiza Windows sau antivirusul
+
+Programul **nu este încă semnat digital**, așa că Windows poate arăta „Windows v-a protejat computerul”, iar un antivirus poate da o alarmă falsă. Nu opri antivirusul: verifică amprenta SHA-256 scrisă lângă fiecare versiune și raportul VirusTotal, apoi alege **Mai multe informații → Rulează oricum**. După ce proiectul devine public, cerem o semnătură gratuită pentru programe cu cod deschis.
+
+<!-- VIRUSTOTAL -->
+
+## Cât consumă
+
+Măsurat pe 23 decembrie 2026, pe un laptop cu Windows 11, ecran 3072×1920, cu date inventate și efectele oprite. Cifrele sunt memorie privată, adică folosită numai de program.
+
+| Ce | Memorie | Procesor, în repaus |
+|---|---|---|
+| Partea vizibilă (`app.exe`): HUD, bare, notch, panouri | 14–21 MB, după temă | sub 0,01% din tot laptopul |
+| Paznicul alarmelor (`guard.exe`) | circa 3 MB | circa 0,01% |
+
+- Când deschizi multe panouri la rând, partea vizibilă urcă pentru scurt timp la 30–42 MB, apoi coboară la loc.
+- Programele și Fișierele sunt ferestre separate: consumă doar cât sunt deschise.
+- Efectele care se mișcă (ninsoare, petale, scântei) folosesc mai mult procesor. Se opresc pe baterie, pe ecran complet și la alarmă.
+- Verifici singur în **Task Manager → Detalii**, la `app.exe` și `guard.exe`. Coloana obișnuită „Memorie” poate arăta mai mult, fiindcă numără și fișiere Windows împărțite cu alte programe.
+
+E mic pentru că e scris nativ, în C++, fără browser și fără biblioteci adăugate.
+
+## Datele tale rămân la tine
+
+Fără cont, fără statistici, fără reclame, nimic trimis autorilor. Programul vorbește doar cu Nightscout-ul tău și, numai dacă alegi tu, cu persoana de ajutor, asistentul și grupurile. Lista completă, legătură cu legătură, e în [CONFIDENTIALITATE.md](CONFIDENTIALITATE.md) și în program, la **Datele mele**. O probă automată cade dacă în cod apare o legătură nouă care nu e declarată.
+
+## Pentru cine vrea să construiască
+
+C++20 nativ, fără biblioteci externe. Trebuie Visual Studio 2022 Build Tools, cu uneltele C++ și CMake.
+
+```powershell
+.\build.cmd release none     # app.exe, guard.exe, GlycoGlass-instalare.exe în build\release
+.\build.cmd debug            # construiește și rulează toate probele (cere și Python, pentru serverul de probă)
+.\build\release\app.exe --demo steady --fara-sunet   # date inventate: steady, falling, low, very_low, high, old
+```
+
+- `guard.exe` citește glicemia, decide alarmele, le arată și le face auzite. Merge și singur.
+- `app.exe` desenează tot restul. Fiecare îl repornește pe celălalt dacă se oprește.
+
+## Licența
+
+[GNU GPL v3.0](LICENSE). Îl poți folosi, studia, modifica și da mai departe; cine îl dă modificat mai departe îl ține tot deschis. Vine **fără nicio garanție**, cum scrie în licență.
+
+Copyright (C) 2026 autorii GlycoGlass.
+
+Windows, WhatsApp, Telegram, Google, Facebook, Nightscout și celelalte nume aparțin proprietarilor lor. GlycoGlass nu e legat de ei.

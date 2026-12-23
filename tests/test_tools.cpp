@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "check.h"
+#include "core/clip_store.h"
+#include "core/focus_timer.h"
+#include "core/shelf.h"
+#include <windows.h>
+#include <fstream>
+namespace fs = std::filesystem;
+TEST(clip_newest_first_no_doubles) { ClipStore c; CHECK(c.add(L"a")); CHECK(c.add(L"b")); CHECK(c.add(L"a")); CHECK(c.items().size() == 2); if (c.items().size() == 2) { CHECK(c.items()[0].text == L"a"); CHECK(c.items()[1].text == L"b"); } c.remove(0); CHECK(c.items().size() == 1); c.remove(9); c.clear(); CHECK(c.items().empty()); }
+TEST(clip_max_30) { ClipStore c; for (int i = 0; i < 50; ++i) c.add(std::to_wstring(i)); CHECK(c.items().size() == 30); if (!c.items().empty()) CHECK(c.items()[0].text == L"49"); }
+TEST(clip_ignores_nothing_and_giants) { ClipStore c; CHECK(!c.add(L"")); CHECK(!c.add(L" \r\n\t ")); CHECK(!c.add(std::wstring(200'000, L'x'))); CHECK(c.items().empty()); }
+TEST(clip_kinds) { ClipStore c; auto k = [&](const wchar_t* s) { return c.add(s) && !c.items().empty() ? c.items()[0].kind : ClipKind::Text; }; CHECK(k(L"https://exemplu.ro/a") == ClipKind::Link); CHECK(k(L"www.exemplu.ro") == ClipKind::Link); CHECK(k(L"#23D3C0") == ClipKind::Color); if (!c.items().empty()) CHECK(c.items()[0].color == 0x23D3C0FF); CHECK(k(L"#zzz") == ClipKind::Text); CHECK(k(L"vezi https://a.ro acum") == ClipKind::Text); CHECK(k(L"#abc") == ClipKind::Color); if (!c.items().empty()) CHECK(c.items()[0].color == 0xAABBCCFF); }
+TEST(clip_passwords_are_private) { CHECK(clip_private({L"ExcludeClipboardContentFromMonitorProcessing"}, {})); CHECK(clip_private({L"x", L"Clipboard Viewer Ignore"}, {})); CHECK(clip_private({}, 0u)); CHECK(!clip_private({L"HTML Format"}, 1u)); CHECK(!clip_private({}, {})); }
+TEST(clip_one_line) { CHECK(clip_line(L"  a\r\n\r\n b\tc ") == L"a b c"); CHECK(clip_line(std::wstring(500, L'x'), 20).size() == 20); }
+TEST(timer_counts_down) { FocusTimer t; t.minutes(25); CHECK(!t.active()); CHECK(t.left(0) == 25 * 60'000); CHECK(approx(t.part(0), 1)); t.toggle(1000); CHECK(t.running()); CHECK(t.left(61'000) == 24 * 60'000); CHECK(!t.finished(61'000)); t.toggle(61'000); CHECK(!t.running() && t.active()); CHECK(t.left(999'000) == 24 * 60'000); t.toggle(1'000'000); CHECK(!t.finished(1'000'000 + 24 * 60'000 - 1)); CHECK(t.finished(1'000'000 + 24 * 60'000)); CHECK(!t.finished(1'000'000 + 24 * 60'000 + 1)); CHECK(!t.active()); CHECK(t.left(9'999'999) == 25 * 60'000); }
+TEST(timer_limits_and_change_while_running) { FocusTimer t; t.minutes(1); CHECK(t.minutes() == 5); t.minutes(500); CHECK(t.minutes() == 120); t.minutes(30); t.toggle(0); t.minutes(35); CHECK(t.running()); CHECK(t.left(60'000) == 34 * 60'000); t.reset(); CHECK(!t.active()); t.minutes(10); t.toggle(0); t.minutes(5); CHECK(t.left(9 * 60'000) == 0); }
+TEST(shelf_keeps_paths) { auto d = fs::temp_directory_path() / ("dl_raft_" + std::to_string(GetTickCount64())); fs::create_directories(d); auto f = d / "raft.json"; Shelf s(f); s.load(); CHECK(s.items().empty()); CHECK(s.add({L"C:\\ă.txt", L"C:\\b.txt", L"C:\\ă.txt"})); CHECK(!s.add({L"C:\\b.txt"})); CHECK(s.items().size() == 2); Shelf t(f); t.load(); CHECK(t.items() == s.items()); t.remove(0); t.remove(7); Shelf u(f); u.load(); CHECK(u.items() == std::vector<std::wstring>{L"C:\\b.txt"}); std::vector<std::wstring> many; for (int i = 0; i < 60; ++i) many.push_back(L"C:\\" + std::to_wstring(i)); u.add(many); CHECK(u.items().size() == Shelf::kMax); std::ofstream(f) << "stricat{"; Shelf v(f); v.load(); CHECK(v.items().empty()); u.clear(); CHECK(u.items().empty()); fs::remove_all(d); }

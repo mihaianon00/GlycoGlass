@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "core/alarm.h"
+#include "core/trend.h"
+#include <algorithm>
+using enum AlarmKind;
+
+Freshness freshness(int64_t t, int64_t now) {
+  int64_t age = now - t;
+  if (age < -2 * kMinute || age >= 15 * kMinute) return Freshness::Stale;  // „din viitor” înseamnă ceas greșit
+  return age < 10 * kMinute ? Freshness::Fresh : Freshness::Aging;
+}
+const AlarmRule* rule_for(const AlarmConfig& c, AlarmKind k) {
+  switch (k) { case High: return &c.high; case VeryHigh: return &c.very_high; case NoData: return &c.no_data; case FallingFast: return &c.falling; case Low: return &c.low; case VeryLow: return &c.very_low; default: return nullptr; }
+}
+static int family(AlarmKind k) { return k == None ? 0 : k <= VeryHigh ? 1 : k == NoData ? 2 : 3; }
+
+AlarmKind AlarmEngine::decide(std::span<const Reading> h, int64_t now) const {
+  const auto& c = cfg_;
+  bool may_no_data = c.no_data.on && now >= no_data_after_;
+  int64_t limit = c.no_data.threshold * kMinute;
+  if (h.empty()) return may_no_data && now - first_tick_ >= limit ? NoData : None;
+  int64_t age = now - h.back().t_ms;
+  if (freshness(h.back().t_ms, now) == Freshness::Stale) {
+    if (may_no_data && (age < 0 || age >= limit)) return NoData;
+    return family(st_.kind) == 3 ? st_.kind : None;  // o glicemie scăzută nu dispare doar pentru că nu mai vin date
+  }
+  int v = h.back().mgdl; auto was = st_.kind;
+  if (c.very_low.on && (v < c.very_low.threshold || (was == VeryLow && v < c.very_low.threshold + 5))) return VeryLow;
+  if (c.low.on && (v < c.low.threshold || ((was == Low || was == VeryLow) && v < c.low.threshold + 5))) return Low;
+  if (c.falling.on)
+    if (auto s = slope_per_min(h, 15)) {
+      bool on = *s <= -c.falling.threshold && v + 15 * *s < c.low.threshold + 10;
+      bool stays = was == FallingFast && *s <= -1 && v + 15 * *s < c.low.threshold + 20;
+      if (on || stays) return FallingFast;
+    }
+  if (c.very_high.on && (v > c.very_high.threshold || (was == VeryHigh && v > c.very_high.threshold - 5))) return VeryHigh;
+  if (c.high.on && (v > c.high.threshold || ((was == High || was == VeryHigh) && v > c.high.threshold - 5))) return High;
+  return None;
+}
+AlarmState AlarmEngine::tick(std::span<const Reading> h, int64_t now) {
+  if (first_tick_ < 0) first_tick_ = now;
+  auto k = decide(h, now);
+  if (k != st_.kind) {
+    bool same = (family(k) == family(st_.kind) || (k == NoData && family(st_.kind) == 3)) && !st_.snoozed;  // dacă se înrăutățește sau pică senzorul în timpul unei glicemii mici, sunetul nu o ia de la capăt
+    st_.kind = k; if (!same) st_.since_ms = now;
+  }
+  int64_t el = now - st_.since_ms;
+  st_.stage = k == None ? 0 : k == VeryLow || el >= 2 * kMinute ? 3 : el >= kMinute ? 2 : 1;
+  st_.snoozed = k != None && now < snooze_until_ && family(k) == family(snooze_kind_) && k <= snooze_kind_;
+  return st_;
+}
+void AlarmEngine::snooze(int64_t now, int minutes) {
+  auto* r = rule_for(cfg_, st_.kind); if (!r) return;
+  int m = std::max(1, minutes ? minutes : r->snooze_min);
+  if (st_.kind == VeryLow) m = std::min(m, 15);
+  snooze_until_ = now + m * kMinute; snooze_kind_ = st_.kind; st_.snoozed = true;
+}
+void AlarmEngine::hold_no_data(int64_t until) { no_data_after_ = until; st_ = {}; }

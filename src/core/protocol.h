@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#pragma once
+#include "core/alarm.h"
+#include "core/fetch_types.h"
+#include "core/low_help.h"
+#include <optional>
+#include <string>
+#include <string_view>
+
+struct Command { enum Kind { Snooze, TookCarbs, ReloadSettings, Quit, ForgetHistory } kind; };
+struct Snapshot {
+  std::vector<Reading> last24h; Freshness fresh = Freshness::Stale; std::optional<int> delta, predict; Extras extras;
+  FetchStatus source = FetchStatus::Offline; AlarmState alarm; std::optional<LowView> low; bool demo = false;
+};
+inline constexpr size_t kMaxMessage = 256 * 1024;
+
+std::string encode(const Snapshot&);
+std::optional<Snapshot> decode_snapshot(std::string_view);
+std::string encode(Command);
+std::optional<Command> decode_command(std::string_view);
+
+// Împarte fluxul în linii; o linie prea lungă e aruncată fără să strice canalul.
+class LineReader {
+ public:
+  template <class F> void feed(std::string_view s, F&& on_line) {
+    for (char c : s) {
+      if (c == '\n') { if (!skip_ && !buf_.empty()) on_line(buf_); buf_.clear(); skip_ = false; }
+      else if (skip_) continue;
+      else if (buf_.size() >= kMaxMessage) { buf_.clear(); buf_.shrink_to_fit(); skip_ = true; }
+      else buf_ += c;
+    }
+  }
+ private:
+  std::string buf_; bool skip_ = false;
+};

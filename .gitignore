@@ -1,0 +1,4 @@
+build/
+*.user
+.vs/
+build_cfg.log

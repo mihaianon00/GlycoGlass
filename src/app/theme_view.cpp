@@ -1,0 +1,43 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "app/theme_view.h"
+#include "ui/palette.h"
+#include "app/backdrop.h"
+#include "app/christmas.h"
+#include "app/holo.h"
+#include "app/hud_view.h"
+#include "core/strings_ro.h"
+#include <cmath>
+static const ThemeCard kCards[kThemes] = {{"sticla", ro::kGlassTheme, ro::kGlassThemeSub}, {"holo", ro::kHoloTheme, ro::kHoloThemeSub}, {"craciun", ro::kXmasTheme, ro::kXmasThemeSub}, {"flori", ro::kFlowerTheme, ro::kFlowerSub}, {"jungla", ro::kJungleTheme, ro::kJungleSub}, {"copii", ro::kKidsTheme, ro::kKidsSub}, {"jucatori", ro::kGameTheme, ro::kGameSub}};
+const ThemeCard& theme_card(int i) { return kCards[i < 0 || i >= kThemes ? 0 : i]; } const wchar_t* theme_name(const std::string& id) { for (auto& c : kCards) if (id == c.id) return c.name; return kCards[0].name; }
+std::vector<uint32_t> theme_thumb(int kind) {  // tema în mic: fundalul ei, HUD-ul și bara
+  static const char *id[] = {"sticla", "holo", "craciun", "flori", "jungla", "copii", "jucatori"}, *back[] = {"curent", "holo", "iarna", "flori", "jungla", "copii", "jucatori"}; auto t = find_theme(id[kind]); auto v = draw_backdrop(back[kind], kThumbW, kThumbH); Canvas c(kThumbW, kThumbH, 2, t.font, v.data()); float W = kThumbW / 2.f, H = kThumbH / 2.f; Pt m{W / 2, H / 2 - 4}; static const uint32_t core[] = {0x0D2036FF, 0x05121EFF, 0x0A1642FF, 0xFFF8FBFF, 0x07301FFF, 0xFFFFFFFF, 0x0C0E15FF}; draw_ornament(c, m, .155f, hud_style(t)); c.circle(m, 30, core[kind]); c.arc(m, 26, .644f, .36f, t.ok, 3); c.text(L"142", {m.x - 30, m.y - 14, 60, 28}, {20, t.ok, 700, Align::Center});
+  if (t.winter) { c.push({0, -1}, .55f); draw_wire(c, W / .55f); for (auto& b : bulbs(W / .55f)) { draw_bulb_glow(c, b.at, b.color); draw_bulb(c, b); } c.pop(); draw_santa(c, {212, H - 14}, .26f); draw_santa_arm(c, {212, H - 14}, .26f); for (int i = 0; i < 26; ++i) c.circle({float(i * 67 % 251), float(i * 41 % 103)}, .7f + i % 3 * .45f, 0xFFFFFFD8); }
+  for (int i = 0; i < 8; ++i) { float a = (i < 4 ? -45.f - i * 30 : 45.f + (i - 4) * 30) * .01745f; Pt p{m.x + 60 * std::sin(a), m.y - 50 * std::cos(a)}; c.circle(p, 5, t.bright ? 0xFFFFFFF0 : with_alpha(t.ink, .30f)); c.ring(p, 5, t.neon ? t.accent : t.bright ? t.accent : t.ok, 1); }
+  RectF r{70, H - 17, W - 140, 13}; c.fill(r, t.neon ? 1.f : 6.f, t.bright ? 0xFFF4F8E0 : 0x0A1626D8); if (t.neon) draw_frame(c, r, t, 4); else c.stroke(r, 6, 0xFFFFFF50, .7f); for (int i = 0; i < 6; ++i) { static constexpr uint32_t col[] = {0xF0A030FF, 0x3A9BE0FF, 0x34B36AFF, 0xEE6E6EFF, 0x5C86EAFF, 0x9AA9B8FF}; RectF q{82 + i * 15.f, H - 15, 9, 9}; c.fill(q, 2.6f, t.neon ? 0x0A1020FF : col[i]); if (t.neon) c.stroke(q, 2.6f, t.accent, .8f); if (t.winter) draw_hat(c, q); }
+  return c.pixels();
+}
+
+std::vector<uint32_t> windows_thumb() {  // un birou obișnuit: iconițe în stânga și bara jos
+  Canvas c(kThumbW, kThumbH, 2, L"Segoe UI"); float W = c.w(), H = c.h(); const std::pair<float, uint32_t> sky[] = {{0.f, 0x0B3F8CFF}, {1.f, 0x59A9EEFF}}; c.vertical({0, 0, W, H}, sky); c.glow({W * .66f, H * .62f}, 84, 0xBFE4FFB0); static const uint32_t col[] = {0xF7C948FF, 0xFFFFFFFF, 0xF7C948FF, 0x3BB273FF, 0xE5554FFF, 0x5B8DEFFF, 0xFFFFFFFF, 0xF7C948FF};
+  for (int i = 0; i < 8; ++i) { float x = 12 + float(i / 4) * 22, y = 9 + float(i % 4) * 20; c.fill({x, y, 11, 10}, 2, col[i]); c.fill({x - 2, y + 12, 15, 1.8f}, .9f, 0xFFFFFFC8); }
+  c.fill({0, H - 12, W, 12}, 0, 0xEAF1F9F0); for (int i = 0; i < 6; ++i) c.fill({W / 2 - 34 + i * 12.f, H - 9.5f, 7, 7}, 1.8f, col[(i * 3 + 5) % 8] == 0xFFFFFFFF ? 0x8895A7FF : col[(i * 3 + 5) % 8]); c.fill({W - 26, H - 8, 18, 1.6f}, .8f, 0x43506180); c.fill({W - 22, H - 5, 14, 1.6f}, .8f, 0x43506180); return c.pixels();
+}
+float theme_cards(Ui& u, RectF a, const std::string& now, Gallery& g, const std::function<void(const std::string&)>& pick, const std::function<void()>& windows) {
+  float w = (a.w - 48) / 4, h = w * kThumbH / kThumbW; int n = windows ? kThemes + 1 : kThemes; for (int i = 0; i < n; ++i) {
+    bool win = i == kThemes; auto& c = theme_card(i); RectF r{a.x + float(i % 4) * (w + 16), a.y + float(i / 4) * (h + 60), w, h}; bool on = !win && now == c.id, hot = u.hot(); if (g.pic[i].empty()) g.pic[i] = win ? windows_thumb() : theme_thumb(i); if (hot) u.c.fill({r.x - 6, r.y - 6, r.w + 12, r.h + 56}, 18, with_alpha(u.t.ink, .10f)); u.c.picture(g.pic[i].data(), kThumbW, kThumbH, r, 1, 13); u.c.stroke(r, 13, on ? u.t.ok : with_alpha(u.t.ink, hot ? .7f : .28f), on ? 3.f : 1.3f);
+    if (on) { Pt m{r.x + r.w - 17, r.y + 17}; u.c.circle(m, 11, u.t.ok); Pt p[] = {{m.x - 5, m.y}, {m.x - 1.4f, m.y + 3.8f}, {m.x + 5, m.y - 3.6f}}; u.c.path(p, u.t.on, 2.2f); }
+    u.text(win ? ro::kWindowsCard : c.name, {r.x + 2, r.y + h + 5, w - 4, 22}, 15.5f, 700, on ? u.t.ok : u.t.ink); u.text(win ? ro::kWindowsCardSub : c.sub, {r.x + 2, r.y + h + 26, w - 4, 18}, 12.5f, 500, with_alpha(u.t.ink, .80f)); u.area({r.x, r.y, r.w, r.h + 46}, win ? ro::kWindowsCard : c.name, win ? windows : std::function<void()>([pick, id = std::string(c.id)] { pick(id); })); }
+  return a.y + float((n + 3) / 4) * (h + 60);
+}
+void build_gallery(Ui& u, const std::string& now, Gallery& g, const GalleryActions& a) {
+  u.text(ro::kPickTheme, {28, 18, 500, 34}, 22, 750); u.button({kGalleryW - 28 - 168, 18, 168, 34}, ro::kThemeMore, false, a.settings); float y = theme_cards(u, {28, 68, kGalleryW - 56, 0}, now, g, a.pick, a.windows); u.text(ro::kPickThemeHow, {28, y - 4, kGalleryW - 56, 24}, 13, 500, with_alpha(u.t.ink, .82f)); if (a.paint) color_row(u, {28, kGalleryH - 66, kGalleryW - 56, 48}, a.colors, a.paint); }
+static void hue_slider(Ui& u, RectF r, int hue, const std::function<void(const std::string&, bool)>& f) { auto was = palette_now(); for (int i = 0; i < 24; ++i) { use_palette({Shade::Chosen, i * 15}); u.c.fill({r.x + float(i) * r.w / 24, r.y, r.w / 24 + .5f, 9}, 0, 0x3BA9E0FF); } use_palette(was); u.slider({r.x, r.y, r.w, 40}, L" ", L"", hue, 0, 355, 5, [f](double v, bool done) { f(palette_id({Shade::Chosen, int(v)}), done); }); }
+void color_row(Ui& u, RectF r, const std::string& now, const std::function<void(const std::string&, bool)>& f) {  // mostrele se văd cu culorile lor, oricare ar fi cele de acum
+  auto p = palette_from(now); auto was = palette_now(); static const uint32_t dots[] = {0x22E3FFFF, 0xFF7FA6FF, 0xF6DE6AFF, 0x8B5CFFFF}; u.text(ro::kColorsWord, {r.x, r.y, 74, r.h}, 15, 750); float x = r.x + 80, w = (r.w - 80 - (p.tone == Shade::Chosen ? 250 : 0) - 5 * 8) / 6; for (int i = 0; i < kTones; ++i) { bool on = int(p.tone) == i; RectF q{x + float(i) * (w + 8), r.y + 4, w, r.h - 8}; bool hot = u.hot(); float rad = u.t.neon ? 3.f : 15.f; u.c.fill(q, rad, with_alpha(u.t.ink, on ? .24f : hot ? .16f : .08f)); if (on) u.c.stroke(q, rad, u.t.ok, 1.8f); use_palette({Shade(i), p.hue}); for (int k = 0; k < 4; ++k) u.c.circle({q.x + 16 + float(k) * 11, q.y + q.h / 2}, 7, dots[k]); use_palette(was); u.text(ro::kColors[i], {q.x + 66, q.y, w - 68, q.h}, 13.5f, 650); u.area(q, ro::kColors[i], [f, i, h = p.hue] { f(palette_id({Shade(i), h}), true); }); }
+  if (p.tone == Shade::Chosen) hue_slider(u, {r.x + r.w - 238, r.y + 6, 238, 40}, p.hue, f);
+}
+float color_chips(Ui& u, RectF r, const std::string& now, const std::function<void(const std::string&, bool)>& f) {
+  auto p = palette_from(now); auto was = palette_now(); static const uint32_t dots[] = {0x22E3FFFF, 0xFF7FA6FF, 0xF6DE6AFF, 0x8B5CFFFF}; float w = (r.w + 6) / kTones - 6; for (int i = 0; i < kTones; ++i) { bool on = int(p.tone) == i; RectF q{r.x + float(i) * (w + 6), r.y, w, 40}; float rad = u.t.neon ? 3.f : 12.f; u.c.fill(q, rad, with_alpha(u.t.ink, on ? .24f : u.hot() ? .16f : .08f)); if (on) u.c.stroke(q, rad, u.t.ok, 1.8f); use_palette({Shade(i), p.hue}); for (int k = 0; k < 4; ++k) u.c.circle({q.x + q.w / 2 - 15 + float(k) * 10, q.y + 11}, 5.5f, dots[k]); use_palette(was); u.text(ro::kColors[i], {q.x, q.y + 19, q.w, 18}, 12, on ? 750 : 600, on ? u.t.ok : u.t.ink, Align::Center); u.area(q, ro::kColors[i], [f, i, h = p.hue] { f(palette_id({Shade(i), h}), true); }); }
+  if (p.tone != Shade::Chosen) return r.y + 40; hue_slider(u, {r.x, r.y + 48, r.w, 40}, p.hue, f); return r.y + 88;
+}
+void language_switch(Ui& u, RectF r, const std::function<void(bool)>& f) { u.c.fill(r, r.h / 2, with_alpha(u.t.ink, .10f)); for (int i = 0; i < 2; ++i) { bool on = speak_english() == (i == 1); RectF q{r.x + float(i) * r.w / 2 + 2, r.y + 2, r.w / 2 - 4, r.h - 4}; if (on) u.c.fill(q, q.h / 2, with_alpha(u.t.ok, .24f)); else if (u.hot()) u.c.fill(q, q.h / 2, with_alpha(u.t.ink, .10f)); u.text(ro::kLanguages[i], q, 13, on ? 700 : 550, on ? u.t.ok : with_alpha(u.t.ink, .85f), Align::Center); u.area(q, ro::kLanguages[i], [f, i, on] { if (!on) f(i == 1); }); } }

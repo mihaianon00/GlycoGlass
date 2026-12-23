@@ -1,0 +1,42 @@
+# GlycoGlass și normele europene pentru dispozitive medicale
+
+Pe scurt: **GlycoGlass nu este certificat ca dispozitiv medical și nu are marcaj CE.** Folosește-l ca pe un al doilea ecran. Alarmele de bază rămân cele ale senzorului, ale telefonului și ale pompei.
+
+## Ce face și ce nu face
+
+- Arată glicemia citită din Nightscout, trendul, timpul în țintă și insulina activă calculată acolo.
+- Sună la pragurile alese de tine.
+- **Nu calculează și nu recomandă doze.** Nici asistentul nu are voie, iar programul îi spune asta.
+- Nu comandă pompa și nu scrie nimic în Nightscout.
+
+Nu te poate anunța când laptopul e închis, adormit, fără internet sau fără sunet.
+
+## Ce spune regulamentul
+
+Am citit textul regulamentului (UE) 2017/745 (MDR), așa cum e citat în ghidul oficial [MDCG 2019-11 rev. 1](https://health.ec.europa.eu/document/download/b45335c5-1679-4c71-a91c-fc7a4d37f12b_en), iunie 2025:
+
+- E dispozitiv medical și un program făcut pentru „monitorizarea” unei boli (art. 2 pct. 1).
+- Un program care **doar transferă și afișează** date pentru urmărire, fără să le interpreteze, nu este dispozitiv medical. **Alertele la praguri** pot schimba asta (anexa ghidului, sistemele de telemedicină).
+- „A software module **generating alarms** based on the monitoring” unor parametri ai pacientului este dispozitiv medical (aceeași anexă).
+- După regula 11, un astfel de program ar fi de clasă **IIa** sau **IIb**. Pentru amândouă e nevoie de un organism notificat, nu ajunge o declarație proprie.
+
+**Concluzia noastră, spusă drept:** pentru că are alarme, GlycoGlass ar fi foarte probabil considerat dispozitiv medical dacă ar fi pus pe piață. O frază de tipul „nu e aparat medical” nu schimbă singură lucrul acesta, fiindcă scopul se judecă după ce face programul și cum e prezentat.
+
+## Ce înseamnă asta practic
+
+- **Pentru tine, acasă:** programul e un proiect personal, folosit pe răspunderea ta.
+- **Pentru publicare:** înainte ca depozitul să devină public sau instalatorul să fie oferit altora, trebuie întrebat un specialist în MDR sau Agenția Națională a Medicamentului și a Dispozitivelor Medicale (ANMDMR). Întrebarea exactă: un program gratuit, cu cod deschis, fără activitate comercială, este „pus la dispoziție pe piață”?
+- Nu am găsit un răspuns oficial la această întrebare și nu îl ghicim.
+
+## Ce am făcut deja, în spiritul normelor
+
+| Risc | Ce face programul |
+|---|---|
+| Valoare veche luată drept nouă | avertizare la 10 minute, tăiată la 15, alarmă „Fără date” |
+| Alarmă care nu se aude | arată și sună la fel în toate temele, peste orice fereastră; un al doilea program îl păzește pe primul și îl repornește |
+| Alarmă oprită din greșeală | oprirea alarmei „Foarte scăzută” cere confirmare |
+| Culoarea nu se distinge | starea are mereu și text sau săgeată; paletele de culori nu ating culorile glicemiei și ale alarmelor |
+| Date stricate de la server | zeci de mii de răspunsuri stricate la întâmplare, date fiecărui cititor, fără căderi |
+| Sfat greșit de la asistent | avertizare permanentă; nu primește glicemia; nu are voie să dea doze |
+
+Documentul acesta nu este consultanță juridică sau medicală.

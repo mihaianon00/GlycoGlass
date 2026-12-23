@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-only
+#include "check.h"
+#include "helpers.h"
+#include "app/top_bar.h"
+#include "core/app_name.h"
+#include "core/strings_ro.h"
+static Live lv(Snapshot& s) { Live l; l.snap = &s; l.now = 1'798'000'000'000; l.sys = {82, 18, 46, 40, false, false, true, true, 181, 512, L"Acasă"}; return l; }
+TEST(topbar_leaves_the_notch_free) { Snapshot s; auto l = lv(s); Settings set; auto t = find_theme(""); for (float W : {1536.f, 1280.f, 1920.f, 900.f}) { auto v = top_items(l, set, t, L"Un program cu numele neobișnuit de lung", W, 330); CHECK(!v.empty()); for (size_t i = 0; i < v.size(); ++i) { auto& r = v[i].r; CHECK(r.x >= 0 && r.x + r.w <= W); CHECK(r.x + r.w <= (W - 330) / 2 || r.x >= (W + 330) / 2); if (i) CHECK(r.x >= v[i - 1].r.x + v[i - 1].r.w - .01f); } } }
+TEST(topbar_shows_only_what_is_chosen) { Snapshot s; auto l = lv(s); Settings set; auto t = find_theme(""); auto has = [&](TopItem::Kind k) { for (auto& i : top_items(l, set, t, L"", 1536, 330)) if (i.kind == k) return true; return false; }; CHECK(has(TopItem::Logo) && has(TopItem::Clock) && has(TopItem::Battery) && has(TopItem::Go) && !has(TopItem::Glucose)); set.top.status = set.top.menus = false; set.top.glucose = true; CHECK(!has(TopItem::Battery) && !has(TopItem::Go) && has(TopItem::Glucose)); CHECK(top_items(l, set, t, L"", 1536, 330)[1].text == kAppName); l.guard_lost = true; for (auto& i : top_items(l, set, t, L"", 1536, 330)) if (i.kind == TopItem::Glucose) CHECK(i.text.find(ro::kNoAlarms) != i.text.npos); }
+TEST(topbar_settings_kept) { TmpDir q; Settings s; s.widgets = default_layout(Therapy::Pens); s.top = {false, true, false, false, false}; CHECK(save_settings(q.p, s)); CHECK(load_settings(q.p).top == s.top); }
+TEST(topbar_goes_with_the_other_bar) { Settings s; CHECK(!TopBar::reserves(s)); s.bar.hide = BarHide::Never; CHECK(TopBar::reserves(s)); s.bar.hide = BarHide::Smart; s.top.along = false; CHECK(TopBar::reserves(s)); s.top.on = false; CHECK(!TopBar::reserves(s)); }
+TEST(topbar_clock_once) { Snapshot n; auto l = lv(n); l.now = 1'800'000'000'000; Settings s; auto t = find_theme(""); auto clock = [&] { for (auto& i : top_items(l, s, t, L"", 1536, kNotchRoom)) if (i.kind == TopItem::Clock) return i.text; return std::wstring(); }; auto day = clock(); CHECK(!day.empty() && day.find(L':') == day.npos); s.notch.clock = false; CHECK(clock().find(L':') != std::wstring::npos); s.notch.clock = true; s.notch.on = false; CHECK(clock().find(L':') != std::wstring::npos); }
