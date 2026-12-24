@@ -4,5 +4,5 @@
 #include "ui/panel.h"
 // Cartonașul versiunii noi, sus în dreapta. Fără Release: întrebarea de la început, dacă omul vrea să afle.
 inline constexpr float kNewsW = 440;
-struct NewsActions { std::function<void()> get, more, later, yes, no, setup; };
+struct NewsActions { std::function<void()> get, later, yes, no, setup; };
 float news_height(const Release*, const Theme&); void build_news(Ui&, const Release*, const NewsActions&);

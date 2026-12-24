@@ -50,8 +50,7 @@ La sfârșitul configurării, programul te întreabă dacă vrei să te anunțe.
 
 ![Există o versiune nouă](img/versiune.jpg)
 
-- **Descarcă** ia fișierul în browserul tău. Îl deschizi și apeși „Actualizează”.
-- **Ce e nou** deschide pagina versiunii, cu toată lista și amprenta fișierului.
+- **Descarcă** deschide pagina versiunii pe GitHub, cu toată lista de noutăți și amprenta fișierului. De acolo iei fișierul, îl deschizi și apeși „Actualizează”.
 - **Mai târziu** îl amână trei zile.
 
 Nu instalează nimic singur, nu trimite date despre tine și nu apare la alarmă, când glicemia e mică, în joc sau pe tot ecranul. Îl pornești și îl oprești din **Setări → Date → Anunță-mă când apare o versiune nouă**.

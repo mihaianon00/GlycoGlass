@@ -11,5 +11,5 @@ float news_height(const Release* r, const Theme& t) { Canvas c(8, 8, 1, t.font);
 void build_news(Ui& u, const Release* r, const NewsActions& a) {
   auto& t = u.t; auto& c = u.c; c.fill({16, 16, 44, 44}, 13, with_alpha(t.mark, .18f)); c.glyph(r ? 0xE896 : 0xEA8F, {16, 16, 44, 44}, 22, t.mark); u.text(r ? ro::kNewsHead + (L" " + std::wstring(r->version.begin(), r->version.end())) : std::wstring(ro::kNewsQ), {kIn, 14, kNewsW - kIn - (r ? 48 : 16), 26}, 15.5f, 750); float y = lay(c, t, r, true);
   if (!r) { u.button({kIn, y, 170, 32}, ro::kNewsYes, true, a.yes); u.button({kIn + 180, y, 110, 32}, ro::kNewsNo, false, a.no); return; }
-  RectF q{kNewsW - 38, 12, 26, 26}; c.glyph(0xE713, q, 13, with_alpha(t.ink, u.hot() ? 1.f : .6f)); u.area(q, ro::kNewsHead, a.setup); u.button({kIn, y, 112, 32}, ro::kNewsGet, true, a.get); u.button({kIn + 120, y, 102, 32}, ro::kNewsMore, false, a.more); u.button({kIn + 230, y, 110, 32}, ro::kLater, false, a.later);
+  RectF q{kNewsW - 38, 12, 26, 26}; c.glyph(0xE713, q, 13, with_alpha(t.ink, u.hot() ? 1.f : .6f)); u.area(q, ro::kNewsHead, a.setup); u.button({kIn, y, 112, 32}, ro::kNewsGet, true, a.get); u.button({kIn + 120, y, 110, 32}, ro::kLater, false, a.later);
 }
