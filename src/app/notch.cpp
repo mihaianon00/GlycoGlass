@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "app/notch.h"
 #include "app/notch_skin.h"
+#include "app/stats_row.h"
 #include "core/safely.h"
 #include "core/season.h"
 #include "app/icon_store.h"
@@ -33,7 +34,7 @@ void Notch::set(const Settings& s) {
 }
 void Notch::live(const Live& l) {
   live_ = l; if (!live_.snap) live_.snap = &none_; live_.hidden = set_.bar.discreet && !inside_; if (moving_ || !p_.is_open()) { decide(); return; } if (shape_ == NotchShape::Open) { if (!p_.busy()) p_.refresh(); return; }
-  auto g = glance(*live_.snap, set_, notch_look(set_), live_.guard_lost, live_.hidden, live_.now); auto& y = live_.sys; auto sig = g.value + g.delta + g.warn + std::format(L"|{}{}{}{}{}{}{}{}{}{}{}", g.color, g.trend, g.struck, y.battery, y.charging, y.volume / 3, y.muted, y.wifi, y.online, live_.media.any, live_.media.playing) + (live_.timer.active() ? countdown(live_.timer.left(live_.now)) : L"") + (set_.notch.clock ? clock_hm(live_.now) : L""); if (sig == sig_) return; sig_ = sig; decide(); if (!moving_) p_.refresh();
+  auto g = glance(*live_.snap, set_, notch_look(set_), live_.guard_lost, live_.hidden, live_.now); auto& y = live_.sys; auto sig = g.value + g.delta + g.warn + std::format(L"|{}{}{}{}{}{}{}{}{}{}{}", g.color, g.trend, g.struck, y.battery, y.charging, y.volume / 3, y.muted, y.wifi, y.online, live_.media.any, live_.media.playing) + (live_.timer.active() ? countdown(live_.timer.left(live_.now)) : L"") + (set_.notch.clock ? clock_hm(live_.now) : L"") + (notch_stats(set_) ? stat_signature(y, false) : L""); if (sig == sig_) return; sig_ = sig; decide(); if (!moving_) p_.refresh();
 }
 void Notch::around(bool c, bool f, bool a) { if (c == rules_.covered && f == rules_.full_screen && a == rules_.alarm) return; rules_.covered = c; rules_.full_screen = f; rules_.alarm = a; if (f || a) rules_.open = false; decide(); }
 void Notch::open(NotchTab t) { if (!rules_.on) return; st_.tab = t; st_.month = 0; msg_.clear(); rules_.open = true; if (a_.opened) a_.opened(); decide(); if (!inside_) SetTimer(sink_.hwnd(), kLeave, 4000, nullptr); p_.refresh(); }

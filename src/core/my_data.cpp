@@ -3,7 +3,7 @@
 #include <string_view>
 namespace fs = std::filesystem;
 const std::vector<DataFile>& data_files() {
-  using enum DataKind; static const std::vector<DataFile> v{{L"istoric", Glucose}, {L"zi.txt", Glucose}, {L"settings.json", Settings}, {L"settings.tmp", Settings}, {L"limba.txt", Settings}, {L"mementouri.txt", Settings}, {L"copii", Settings}, {L"birou-windows.txt", Settings}, {L"recente.txt", Recent}, {L"programe.txt", Recent}, {L"fisiere.txt", Recent}, {L"raft.json", Recent}, {L"iconite", Pictures}, {L"fixate", Pictures}, {L"fundal", Pictures}, {L"proba.jpg", Pictures}, {L"ajutor.txt", Help}}; return v;
+  using enum DataKind; static const std::vector<DataFile> v{{L"istoric", Glucose}, {L"zi.txt", Glucose}, {L"settings.json", Settings}, {L"settings.tmp", Settings}, {L"limba.txt", Settings}, {L"mementouri.txt", Settings}, {L"copii", Settings}, {L"birou-windows.txt", Settings}, {L"recente.txt", Recent}, {L"programe.txt", Recent}, {L"fisiere.txt", Recent}, {L"raft.json", Recent}, {L"poze", Pictures}, {L"iconite", Pictures}, {L"fixate", Pictures}, {L"fundal", Pictures}, {L"proba.jpg", Pictures}, {L"ajutor.txt", Help}}; return v;
 }
 DataSize data_size(const fs::path& d, DataKind k) {
   DataSize s; std::error_code e; for (auto& f : data_files()) { if (f.kind != k) continue; auto p = d / f.name; if (fs::is_regular_file(p, e)) { s.bytes += fs::file_size(p, e); ++s.files; } else if (fs::is_directory(p, e)) for (auto& x : fs::recursive_directory_iterator(p, e)) if (x.is_regular_file(e)) { s.bytes += x.file_size(e); ++s.files; } } return s;

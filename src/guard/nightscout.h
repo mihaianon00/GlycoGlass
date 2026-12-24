@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 
+std::string sha1_hex(std::string_view);
 std::string normalize_url(std::string_view);  // taie spații, „/” final, „?...”; https:// oriunde, http:// numai pentru localhost
 struct Way { std::string url, query, header; bool open = false; };  // drumul care a mers pentru glicemie: același și pentru restul
 FetchResult fetch_glucose(const std::string& url, std::string_view secret, int64_t since_ms, int timeout_ms, Way&);

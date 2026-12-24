@@ -15,15 +15,18 @@
 
 ## Ce face
 
-- **Glicemia mereu la vedere**, din Nightscout: valoare, săgeată, grafic, o estimare pentru peste 15 minute, timp în țintă, insulină activă, ultima doză, vârsta senzorului.
-- **Șase alarme** care arată și sună la fel în toate temele, peste orice fereastră.
+- **Glicemia mereu la vedere**, din Nightscout sau **direct de la telefon, și fără internet** ([cum îl legi](CONECTARE.md): xDrip+, Glucy, Juggluco, GlucoDataHandler, prin Bluetooth, Wi-Fi, hotspot sau cablu): valoare, săgeată, grafic, o estimare pentru peste 15 minute, timp în țintă, insulină activă, ultima doză, vârsta senzorului.
+- **Șapte alarme, în trepte**: margine galbenă, apoi roșie sau portocalie, iar la cele grave **tot ecranul**, peste joc sau lucru. Arată și sună la fel în toate temele.
+- **Alarmele rămân și când ieși**: te întorci la Windows, iar ele merg mai departe, cu glicemia într-o iconiță lângă ceas.
 - **Buton de ajutor** în fiecare temă: mesaj către omul tău cu glicemia, ora, insulina activă, carbohidrații și locul; WhatsApp, telefon și drumul scurt spre 112.
 - **Șapte teme** cu iconițele, fundalul, barele și panourile lor, plus culori calde, reci, moderne, blânde sau alese de tine. La **Crăciun** ninge și cântă un colind, pe care îl pornești și îl oprești de pe un clopoțel auriu.
 - **Spațial**: trei panouri de sticlă, cu glicemia la mijloc, ziua de azi în stânga și centrul de comandă în dreapta.
 - **Copii**: Momo răspunde la întrebările copilului, și cu voce, fără internet; stele pe care le cere copilul și le dă un adult, cu un cod; zona verde și un buton mare „Nu mă simt bine”.
-- **Flori**: Iris, cu 16 cartonașe despre sănătatea femeii cu diabet (ciclu, sarcină, menopauză, infecții, inimă), din surse oficiale trecute pe fiecare.
+- **Flori**: o melodie liniștită, pornită dintr-o floare, și Iris, cu 16 cartonașe despre sănătatea femeii cu diabet (ciclu, sarcină, menopauză, infecții, inimă), din surse oficiale trecute pe fiecare.
 - **Mementouri** scurte, după ghidurile de diabet: apă, mișcare, picioare, controale. **Oprite din start**; pornești numai ce vrei.
-- **Jucători**: starea calculatorului, lista de dinainte de meci, pauze și glicemia într-un colț al jocului.
+- **Fundalul tău**: pui pozele tale în locul celui al temei. Rămân pe laptop.
+- **Meniuri după temă** la clic dreapta și butoane rotunde la ferestrele celorlalte programe.
+- **Jucători**: starea calculatorului, și în timpul jocului, lista de dinainte de meci, pauze și glicemia într-un colț al jocului.
 - **Asistent** gratuit (Modul AI de la Google sau Duck.ai) ori cu cheia ta, locală sau din cloud.
 - **Grupurile tale** de diabet, la o apăsare.
 - **Înapoi la Windows** cu `Ctrl + Alt + B`, exact cum era. Și înapoi la GlycoGlass, la fel.
@@ -47,9 +50,13 @@ Se dezinstalează din Setări Windows → Aplicații → GlycoGlass.
 
 ### De ce poate avertiza Windows sau antivirusul
 
-Programul **nu este încă semnat digital**, așa că Windows poate arăta „Windows v-a protejat computerul”, iar un antivirus poate da o alarmă falsă. Nu opri antivirusul: verifică amprenta SHA-256 scrisă lângă fiecare versiune și raportul VirusTotal, apoi alege **Mai multe informații → Rulează oricum**. După ce proiectul devine public, cerem o semnătură gratuită pentru programe cu cod deschis.
+Programul **nu este încă semnat digital**, așa că Windows poate arăta „Windows v-a protejat computerul”, iar un antivirus poate da o alarmă falsă. Nu opri antivirusul: verifică amprenta SHA-256 scrisă lângă fiecare versiune, apoi alege **Mai multe informații → Rulează oricum**. Urmează să cerem o semnătură gratuită pentru programe cu cod deschis. Codul e aici, întreg, iar instalatorul se poate construi și de tine.
 
 <!-- VIRUSTOTAL -->
+
+<table>
+<tr><td><img src="img/alarma-ecran.jpg" alt="Alarma pe tot ecranul"></td><td><img src="img/telefon.jpg" alt="Glicemia direct de la telefon"></td></tr>
+</table>
 
 ## Cât consumă
 
@@ -64,6 +71,7 @@ Măsurat pe 23 decembrie 2026, pe un laptop cu Windows 11, ecran 3072×1920, cu 
 | Partea vizibilă în Spațial, cu panouri mari de sticlă | 26 MB | circa 0,03% |
 | Paznicul alarmelor (`guard.exe`) | circa 3 MB | circa 0,01% |
 
+- Cât o alarmă ține tot ecranul, paznicul urcă la circa 10 MB.
 - Când deschizi multe panouri la rând, partea vizibilă urcă pentru scurt timp la 30–42 MB, apoi coboară la loc.
 - Programele și Fișierele sunt ferestre separate: consumă doar cât sunt deschise.
 - Efectele care se mișcă (ninsoare, petale, scântei) folosesc mai mult procesor. Se opresc pe ecran complet și la alarmă; pe baterie merg mai încet și le poți opri.
@@ -73,7 +81,7 @@ E mic pentru că e scris nativ, în C++, fără browser și fără biblioteci ad
 
 ## Datele tale rămân la tine
 
-Fără cont, fără statistici, fără reclame, nimic trimis autorilor. Programul vorbește doar cu Nightscout-ul tău și, numai dacă alegi tu, cu persoana de ajutor, asistentul și grupurile. Lista completă, legătură cu legătură, e în [CONFIDENTIALITATE.md](CONFIDENTIALITATE.md) și în program, la **Datele mele**. O probă automată cade dacă în cod apare o legătură nouă care nu e declarată.
+Fără cont, fără statistici, fără reclame, nimic trimis autorilor. Programul vorbește doar cu Nightscout-ul sau cu telefonul tău și, numai dacă alegi tu, cu persoana de ajutor, asistentul și grupurile. Lista completă, legătură cu legătură, e în [CONFIDENTIALITATE.md](CONFIDENTIALITATE.md) și în program, la **Datele mele**. O probă automată cade dacă în cod apare o legătură nouă care nu e declarată.
 
 ## Pentru cine vrea să construiască
 

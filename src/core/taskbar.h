@@ -29,7 +29,8 @@ class WindowsIcons {
   int owner_; std::function<HWND()> find_; const wchar_t* mark_;
 };
 inline constexpr wchar_t kDexMark[] = L"DL.dexmate"; HWND dexmate_window();  // widgetul DexMate, dacă rulează; programul lui merge mai departe și când fereastra e ascunsă
-struct SecondView { bool wanted = false, windows_mode = false, guard_lost = false, alarm = false; int64_t age_ms = -1; bool hide() const { return wanted && !windows_mode && !guard_lost && !alarm && age_ms >= 0 && age_ms < 10 * 60'000; } };  // a doua sursă dispare numai cât a noastră e proaspătă și liniștită
+struct SecondView { bool wanted = false, windows_mode = false, guard_lost = false, alarm = false; int64_t age_ms = -1; bool hide() const { return wanted && !windows_mode && !guard_lost && !alarm && age_ms >= 0 && age_ms < 10 * 60'000; } static bool wish(bool quiet, bool wizard, bool setup_done) { return quiet && (!wizard || setup_done); } };  // wish: la prima pornire DexMate rămâne la vedere; „Conectare” și configurarea făcută din nou nu îl aduc înapoi
+// a doua sursă dispare numai cât a noastră e proaspătă și liniștită
 void plain_windows();  // cursorul și ramele ferestrelor, cum erau: dacă programul a căzut înainte să le pună la loc
 // Paznicul readuce bara dacă programul a căzut sau nu mai răspunde de trei verificări la rând.
 class TaskbarWatch { public: bool should_restore(bool hidden, bool app_running, bool app_hung) { if (!hidden) { hung_ = 0; return false; } if (!app_running) return true; hung_ = app_hung ? hung_ + 1 : 0; return hung_ >= 3; } private: int hung_ = 0; };

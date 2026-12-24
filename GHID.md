@@ -46,7 +46,7 @@ Nu cere parolă de administrator și nu descarcă nimic în plus. Când apare o 
 
 ### „Windows v-a protejat computerul”
 
-Programul **nu este încă semnat digital**. Semnătura costă sau cere ca proiectul să fie public, așa că deocamdată Windows poate arăta o fereastră albastră (SmartScreen), iar un antivirus poate da o alarmă falsă. E ce se întâmplă cu orice program nou și nesemnat.
+Programul **nu este încă semnat digital**. Urmează să cerem una gratuită, pentru proiecte cu cod deschis. Până atunci, Windows poate arăta o fereastră albastră (SmartScreen), iar un antivirus poate da o alarmă falsă. E ce se întâmplă cu orice program nou și nesemnat.
 
 - La fereastra albastră: **Mai multe informații → Rulează oricum**, dar numai dacă ai descărcat fișierul de pe pagina proiectului.
 - Compară amprenta SHA-256 a fișierului cu cea scrisă lângă descărcare. În PowerShell: `Get-FileHash .\GlycoGlass-instalare.exe`
@@ -69,6 +69,10 @@ Sus, în dreapta, alegi **română** sau **engleză**. Programul te întreabă c
 **De unde citesc glicemia.** Deschide pagina ta Nightscout în browser, apasă pe adresa de sus, apoi `Ctrl + C`. În GlycoGlass apasă **Lipește**. Programul încearcă singur și îți arată pe loc glicemia. Dacă pagina cere o cheie, abia atunci apare locul pentru ea.
 
 ![Adresa Nightscout](img/pornire-3.jpg)
+
+Dacă ai pe telefon **xDrip+**, **Glucy / Juggluco** sau **GlucoDataHandler**, alege **Telefonul meu**: laptopul citește direct de acolo, ca un ceas, și fără internet. Pașii sunt pe ecran, iar ghidul întreg e în [CONECTARE.md](CONECTARE.md).
+
+![Telefonul](img/telefon.jpg)
 
 **Cum arată cifrele tale.** 120 (mg/dL, ca în România) sau 6,7 (mmol/L). Tot aici e ținta ta.
 
@@ -148,16 +152,37 @@ La Copii, Flori, Crăciun și Jucători, bara de sus și notch-ul poartă haina 
 |---|---|---|
 | Foarte scăzută | sub 54 | da |
 | Scăzută | sub 70 | da |
-| Scade repede | 2 mg/dL pe minut | da |
+| Scade repede | 2 mg/dL pe minut, spre o valoare mică | da |
+| Urcă repede | 3 mg/dL pe minut, spre o valoare mare | da |
 | Ridicată | peste 250 | da |
 | Foarte ridicată | peste 300 | da |
 | Fără date | 15 minute | da |
 
 ![Alarma](img/alarma.jpg)
 
-Apare un cartonaș peste orice fereastră. „Foarte scăzută” sună imediat; celelalte sună dacă nu răspunzi în 2 minute. Alarma arată și sună **la fel în toate temele**. O poți amâna; cea foarte scăzută, cel mult 15 minute. Dacă vrei să oprești de tot „Foarte scăzută”, programul te întreabă încă o dată.
+Alarmele vin **în trepte**, după cât de grave sunt:
 
-La glicemie mică te ajută cu pașii cunoscuți: 15 g de carbohidrați rapizi, așteaptă 15 minute, verifică din nou. „Gata” apare numai după o valoare măsurată la sfârșitul celor 15 minute și numai cu alarma stinsă; altfel scrie „Aștept o valoare nouă”.
+| Treapta | Când | Ce se vede și ce se aude |
+|---|---|---|
+| Atenție | începe să scadă sau să urce repede, ridicată, fără date | cartonaș sus, margine galbenă subțire (gri la „fără date”), un sunet scurt la 5 minute |
+| Importantă | scăzută, foarte ridicată, cădere bruscă | cartonaș sus, margine lată care clipește, roșie sau portocalie, sunet care se repetă |
+| Gravă | foarte scăzută; scăzută fără răspuns de 5 minute; foarte ridicată fără răspuns de 15 | **tot ecranul**, cu glicemia mare în mijloc, peste joc sau lucru, până răspunzi |
+
+![Alarma pe tot ecranul](img/alarma-ecran.jpg)
+
+Alegi în **Setări → Alarme → Cât de tare te anunț**: *Blând* (cartonaș, marginea după un minut, sunetul după două), *În trepte* sau *Insistent* (tot ecranul la orice alarmă importantă). Butonul **Probează** îți arată pe loc cum e, cu valori inventate.
+
+Dacă jocul ascunde mouse-ul, `Ctrl + Alt + A` amână alarma de pe tot ecranul. La unele jocuri vechi, pornite în modul „ecran complet exclusiv”, Windows nu lasă nicio fereastră deasupra: atunci auzi sunetul, dar nu vezi alarma. Alege în joc „fereastră fără margini”.
+
+Alarma arată și sună **la fel în toate temele**. O poți amâna; cea foarte scăzută, cel mult 15 minute. Dacă vrei să oprești de tot „Foarte scăzută”, programul te întreabă încă o dată.
+
+**Telefonul sună, laptopul doar arată.** Cât glicemia vine direct de la telefon, alarma lui se aude deja, așa că poți opri sunetul laptopului: rămân marginea colorată și cartonașul. Din **Setări → Alarme**; e oprit din start. Laptopul sună totuși la „Foarte scăzută” și la „Fără date”. **Când glicemia vine din Nightscout, laptopul sună mereu**, chiar dacă opțiunea e pornită.
+
+**Câți carbohidrați la glicemie mică.** Cantitatea o stabilești cu medicul și o pui o dată în **Setări → Alarme → Carbohidrați**. La adulți sunt de obicei 15 g; la pompele automate, de obicei 5–10 g ([ghidul ADA 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178)); la copii o spune medicul. Dacă nu ai pus nimic, programul îți amintește doar să iei cât ai stabilit.
+
+**La glicemie foarte mare**, cartonașul îți amintește de cetone și când să ceri ajutor. Nu spune nimic despre doze.
+
+La glicemie mică te ajută cu pașii cunoscuți: carbohidrați rapizi, așteaptă 15 minute, verifică din nou. „Gata” apare numai după o valoare măsurată la sfârșitul celor 15 minute și numai cu alarma stinsă; altfel scrie „Aștept o valoare nouă”.
 
 **Estimarea „15′”** arată unde ar ajunge glicemia peste 15 minute dacă ar merge la fel ca până acum. E un calcul simplu, experimental: nu știe de mâncare, insulină sau mișcare. Când valoarea e veche, când cifrele sunt împrăștiate sau când tocmai s-a schimbat sensul, scrie „–” în loc să ghicească.
 
@@ -174,9 +199,14 @@ Butonul roșu e în toate temele; la Copii e unul mare. Merge și cu `Ctrl + Alt
 
 ### Cum pleacă mesajul singur
 
-În **Ajutor → Cui și cum se trimite** alegi o cale și apeși „Sunt de acord”:
+În **Ajutor → Cui și cum se trimite** alegi persoana (părinte, tutore sau oricine vrei tu) și o cale, apoi pornești acordul. **Pentru un copil, acordul îl dă părintele sau tutorele**, nu copilul; în tema Copii, textul e scris pentru ei. Programul nu poate verifica cine apasă.
 
-- **Notificare (ntfy)**: gratuit, fără cont. Omul tău instalează aplicația ntfy și scanează codul de pe ecran.
+- **Notificare (ntfy)**: gratuit, fără cont. Omul tău de ajutor poate avea **Android sau iPhone**.
+  1. Tu apeși **Copiază invitația** și i-o trimiți, de pildă pe WhatsApp. În ea sunt linkurile și numele canalului tău.
+  2. El își pune aplicația **ntfy**, din [Google Play](https://play.google.com/store/apps/details?id=io.heckel.ntfy) sau din [App Store](https://apps.apple.com/app/ntfy/id1625396347), apasă „+”, lipește numele din invitație și dă voie la notificări.
+  3. Tu apeși **Trimite un mesaj de probă** și verificați împreună că a ajuns.
+
+  ntfy e o aplicație a altcuiva, cu [cod public](https://github.com/binwiederhier/ntfy). Numele canalului e ca o parolă: cine îl are poate citi mesajele. „Cod nou” face altul.
 - **Telegram**: prin botul tău. Programul îți arată numele persoanei găsite; verifică să fie cea bună.
 - **Serviciul meu**: orice adresă a ta care primește mesaje.
 
@@ -239,6 +269,16 @@ E o încuietoare pentru copii, nu un seif: cine umblă în fișierele laptopului
 
 ## 11. Iris și mementourile
 
+### Flori: melodia liniștită
+
+În dreapta sus atârnă o **floare cu fundă**. O apeși și cântă „Grădina liniștită”, o melodie lentă, compusă de noi; o apeși iar și tace. Cât cântă, floarea se leagănă.
+
+![Tema Flori](img/flori-melodie.jpg)
+
+- Melodia **tace singură la orice alarmă** și pe tot ecranul.
+- Clic dreapta pe floare: de câte ori se repetă, dacă pornește odată cu tema (oprit din start) și dacă floarea se vede. Volumul e în **Setări → Teme**.
+- E făcută ca să fie plăcută. Nu tratează nimic.
+
 ### Iris, la tema Flori
 
 ![Iris](img/iris.jpg)
@@ -258,6 +298,12 @@ Le găsești în meniul GlycoGlass de sus → **Mementouri**. **Sunt oprite pân
 Tac la alarmă, când glicemia e mică, în joc și pe tot ecranul. Între două mementouri trec cel puțin 30 de minute.
 
 ## 12. Pentru jucători
+
+**Starea calculatorului, sus.** În tema Jucători, sub bara din mijloc stă un rând subțire: procesor (CPU), placă video (GPU), memorie (RAM) și cât loc liber are discul. În jocul pe tot ecranul, aceleași cifre și bateria apar în banda mică de sus, lângă glicemie. Mouse-ul trece prin ea și nu punem nimic în joc. Galben înseamnă aproape plin sau baterie puțină.
+
+![Starea calculatorului](img/stare-jucatori.jpg)
+
+Se oprește din **Setări → Teme → Jucători**. Unele jocuri nu lasă nicio fereastră să apară peste ele; pornește-le în modul „fereastră fără margini”.
 
 ![Alege jocurile](img/jocuri.jpg)
 
@@ -280,10 +326,48 @@ Tac la alarmă, când glicemia e mică, în joc și pe tot ecranul. Între două
 
 - **Fișierele** au fereastra lor, cu previzualizare la tasta Space.
 - **Biroul** rămâne curat. Iconițele tale sunt sub butonul **Birou**; niciuna nu se șterge și nu se mută.
-- **Celelalte programe** primesc butoane rotunde colorate, în dreapta. Se opresc din Setări → Aspect.
+- **Celelalte programe** primesc butoane rotunde colorate, în dreapta, fiecare fereastră pe ale ei. Se opresc din Setări → Aspect. Interiorul ferestrelor rămâne al programului lor: nu punem nimic în ele.
 - **Mod discret**: ascunde cifrele când e cineva lângă tine.
 
+### Glicemia direct de la telefon
+
+Merge cu xDrip+, Glucy, Juggluco și GlucoDataHandler, pe orice telefon Android. Apasă **Conectare** (pe HUD, în bara de sus sau în meniul din clic dreapta) și urmează cei patru pași de pe ecran:
+
+1. **Aplicația** de pe telefon.
+2. **Serverul ei**: ce pornești și ce oprești, cu un telefon desenat alături.
+3. **Legătura**: Bluetooth, același Wi-Fi, hotspot sau cablu USB.
+4. **Caut**: programul găsește singur telefonul și îți arată glicemia.
+
+A doua apăsare pe **Conectare** închide ecranul. Butonul se poate scoate din **Setări → Date**.
+
+**Ghidul întreg**, cu fiecare aplicație, fiecare marcă de telefon și ce faci dacă nu merge: [CONECTARE.md](CONECTARE.md).
+
+- Poți avea și Nightscout, și telefonul. Programul citește de unde vine valoarea mai nouă; dacă pică internetul, trece singur pe telefon și revine singur.
+- Telefonul dă glicemia și, dacă aplicația o știe, insulina activă. Vârsta senzorului și ultima doză vin numai din Nightscout.
+- Dacă aplicația de pe telefon ia glicemia din Nightscout, telefonul are nevoie de internetul lui.
+- Legătura cu telefonul nu e criptată de aplicațiile de pe telefon. Prin Bluetooth o criptează Bluetooth; pe Wi-Fi folosește numai rețeaua ta de acasă, niciodată una publică, și pune o cheie în aplicație.
+
+### Meniul din clic dreapta
+
+Clic dreapta pe birou sau pe un widget deschide meniul GlycoGlass, desenat după temă: sticlă, zăpadă și beculețe, petale, frunze, ursuleț sau neon. De acolo schimbi fundalul și tema, apeși **Conectare** sau **Cer ajutor**.
+
+![Meniurile temelor](img/meniuri.jpg)
+
+Vrei meniul obișnuit? Alege **Meniul Windows** din el. Ca să rămână mereu cel din Windows, oprește **Meniul GlycoGlass la clic dreapta** din **Setări → Iconițe**. Fișierele trase cu mouse-ul pe birou se copiază acolo.
+
+### Fundalul tău
+
+Clic dreapta → **Schimbă fundalul** → **Adaugă poze**. Alegi una sau mai multe poze de pe laptop, cel mult 11. Poza se pune numai la tema de acum; pornește **La toate temele** dacă o vrei peste tot. **Fundalul temei** îl aduce înapoi pe cel desenat de noi, iar **Cel din Windows** pe al tău de dinainte.
+
+![Fundalul tău](img/fundal.jpg)
+
+Programul păstrează o copie a pozei, fără locul și data scrise în ea. Originalul nu se atinge, iar copia se șterge cu X. Nimic nu pleacă de pe laptop.
+
 ## 14. Înapoi la Windows și din nou la GlycoGlass
+
+**„Ieșire” nu oprește alarmele.** Te întreabă ce vrei: **Lasă alarmele în fundal** (ecranul Windows obișnuit; alarmele, mesajul de ajutor și `Ctrl + Alt + H` merg mai departe) sau **Oprește tot**. Cât ești în Windows, lângă ceas stă o iconiță cu glicemia ta. O apăsare te aduce înapoi; click dreapta îți dă Ajutor, setările alarmelor și oprirea.
+
+![Ieșirea](img/iesire.jpg)
 
 **Spre Windows:** `Ctrl + Alt + B` sau „Treci la Windows”. Bara, iconițele și fundalul revin exact cum erau. Alarmele merg mai departe. Alegerea ține și după repornire.
 
@@ -316,6 +400,7 @@ Pe scurt: fără cont, fără statistici, fără reclame, nimic trimis autorilor
 | `Ctrl + Alt + H` | Ajutor |
 | `Ctrl + Alt + B` | Windows ↔ GlycoGlass |
 | `Ctrl + Alt + G` | aduce HUD-ul peste ferestre (la Spațial, graficul) |
+| `Ctrl + Alt + A` | amână alarma care a luat tot ecranul |
 | `Alt + Spațiu` | Programe |
 | `Alt + `` ` `` ` | comută ferestrele |
 | `Esc` | închide panoul deschis |
@@ -326,6 +411,7 @@ Tasta Windows și `Alt + Tab` rămân ale Windows-ului.
 
 - **Nu apare glicemia.** Apasă pe mijlocul inelului sau intră în Setări → Date → Încearcă. Mesajul spune ce nu e bine: internetul, adresa sau cheia.
 - **„Fără date”.** Verifică senzorul, telefonul și pagina Nightscout.
+- **„Nu ajung la telefon”** sau laptopul nu îl găsește. Vezi tabelul din [CONECTARE.md](CONECTARE.md#dacă-nu-merge). Cel mai des, ecranul Bluetooth de pe telefon era închis sau serverul din aplicație era oprit.
 - **„Ceas greșit”.** Ora laptopului diferă de cea a serverului Nightscout. Programul corectează singur vechimea valorilor, dar potrivește ora din Windows: Setări → Oră și limbă → Sincronizează acum.
 - **Alarma nu se aude.** Verifică volumul laptopului și căștile. Programul scrie „Fără sunet” dacă boxele sunt oprite.
 - **Am legat laptopul la alt monitor.** Panourile se așază singure pentru ecranul nou. Când revii la cel vechi, revin exact cum erau.

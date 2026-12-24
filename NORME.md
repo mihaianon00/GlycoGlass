@@ -4,8 +4,8 @@ Pe scurt: **GlycoGlass nu este certificat ca dispozitiv medical și nu are marca
 
 ## Ce face și ce nu face
 
-- Arată glicemia citită din Nightscout, trendul, timpul în țintă și insulina activă calculată acolo.
-- Sună la pragurile alese de tine.
+- Arată glicemia citită din Nightscout sau din aplicația de pe telefon, trendul, timpul în țintă și insulina activă calculată acolo.
+- Sună la pragurile alese de tine, în trepte; la cele grave ocupă tot ecranul.
 - **Nu calculează și nu recomandă doze.** Nici asistentul nu are voie, iar programul îi spune asta.
 - Nu comandă pompa și nu scrie nimic în Nightscout.
 
@@ -25,7 +25,7 @@ Am citit textul regulamentului (UE) 2017/745 (MDR), așa cum e citat în ghidul 
 ## Ce înseamnă asta practic
 
 - **Pentru tine, acasă:** programul e un proiect personal, folosit pe răspunderea ta.
-- **Pentru publicare:** înainte ca depozitul să devină public sau instalatorul să fie oferit altora, trebuie întrebat un specialist în MDR sau Agenția Națională a Medicamentului și a Dispozitivelor Medicale (ANMDMR). Întrebarea exactă: un program gratuit, cu cod deschis, fără activitate comercială, este „pus la dispoziție pe piață”?
+- **Codul e public**, ca proiect experimental, gratuit și cu cod deschis, făcut de voluntari. **Nu am cerut încă părerea unui specialist în MDR sau a Agenției Naționale a Medicamentului și a Dispozitivelor Medicale (ANMDMR)**, deci încadrarea rămâne nelămurită. Întrebarea exactă: un program gratuit, cu cod deschis, fără activitate comercială, este „pus la dispoziție pe piață”? Dacă răspunsul cere schimbări, le facem.
 - Nu am găsit un răspuns oficial la această întrebare și nu îl ghicim.
 - xDrip+ și Juggluco există de mulți ani, cu avertizări asemănătoare cu [a noastră](AVERTIZARE.md). Nu am găsit însă nicio încadrare oficială pentru ele, deci existența lor nu dovedește că un astfel de program e în regulă.
 

@@ -18,6 +18,7 @@ Tone tone_for(AlarmKind k) {
     case Low: return {{{784, 200}, {0, 60}, {587, 200}, {0, 60}, {440, 320}}, 3500};
     case FallingFast: return {{{880, 110}, {784, 110}, {698, 110}, {587, 240}}, 5000};
     case NoData: return {{{523, 160}, {0, 200}, {523, 160}}, 8000};
+    case RisingFast: return {{{587, 110}, {698, 110}, {784, 110}, {880, 240}}, 8000};
     case High: return {{{523, 220}, {0, 60}, {659, 320}}, 8000};
     case VeryHigh: return {{{523, 180}, {0, 50}, {659, 180}, {0, 50}, {831, 320}}, 5000};
     default: return {{}, 0};
@@ -81,7 +82,7 @@ struct Player {
 Player& player() { static Player p; return p; }
 SoundResult go(AlarmKind k, float v, bool loop) {
   Com com; auto& p = player(); std::lock_guard l(p.m); auto s = state();
-  if (!loop || p.kind != k || p.vol != v) p.run(k, v, loop);
+  if (!loop || !p.loop || p.kind != k || p.vol != v) p.run(k, v, loop);
   return s;
 }
 }  // namespace

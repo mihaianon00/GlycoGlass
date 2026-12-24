@@ -4,6 +4,7 @@
 #include "core/season.h"
 #include "app/christmas.h"
 #include "app/scenes.h"
+#include "app/my_pictures.h"
 #include "app/sign.h"
 #include "core/strings_ro.h"
 #include <algorithm>
@@ -30,11 +31,11 @@ const std::vector<Look>& looks() {
 }  // namespace
 std::span<const Backdrop> backdrops() { static const Backdrop v[] = {{"curent", ro::kBackCurent}, {"amurg", ro::kBackAmurg}, {"iarna", ro::kBackIarna}, {"matase", ro::kBackMatase}, {"flori", ro::kBackFlori}, {"jungla", ro::kBackJungla}, {"copii", ro::kBackKids}, {"jucatori", ro::kBackGame}, {"cockpit", ro::kBackCockpit}, {"spatial", ro::kBackSpatial}}; return v; }
 const Backdrop* find_backdrop(const std::string& id) { for (auto& b : backdrops()) if (id == b.id) return &b; return nullptr; }
-std::string backdrop_for(const Settings& s, const std::string& theme) { if (!s.look.backdrop) return {}; auto& p = picture_of(s, theme); if (p == "windows") return {}; if (find_backdrop(p)) return p; return theme == "craciun" ? "iarna" : theme == "spatial" || theme == "flori" || theme == "jungla" || theme == "copii" || theme == "jucatori" ? theme : "curent"; }
+std::string backdrop_for(const Settings& s, const std::string& theme) { if (!s.look.backdrop) return {}; auto& p = picture_of(s, theme); if (p == "windows") return {}; if (find_backdrop(p) || is_my_picture(p)) return p; return theme == "craciun" ? "iarna" : theme == "spatial" || theme == "flori" || theme == "jungla" || theme == "copii" || theme == "jucatori" ? theme : "curent"; }
 static constexpr char kNamed[] = "+GlycoGlass-1";  // cifra crește când schimbăm desenul numelui
 std::string wall_key(const Settings& s, const std::string& theme, RectI screen) { auto b = backdrop_for(s, theme); if (b.empty()) return b; if (s.look.name && name_fits(theme, s.therapy, screen)) b += kNamed; if (auto p = palette_id(palette_of(s)); !p.empty()) b += "~" + p; return b; }
 std::string key_backdrop(const std::string& k) { return k.substr(0, k.find_first_of("+~")); }
-std::vector<uint32_t> draw_wall(const std::string& k, int W, int H) { auto was = palette_now(); auto t = k.find('~'); use_palette(t == k.npos ? Palette{} : palette_from(k.substr(t + 1))); auto id = key_backdrop(k); auto v = draw_backdrop(id, W, H); if (k.find('+') != k.npos) write_name(v, W, H, id); use_palette(was); return v; }
+std::vector<uint32_t> draw_wall(const std::string& k, int W, int H) { auto was = palette_now(); auto t = k.find('~'); use_palette(t == k.npos ? Palette{} : palette_from(k.substr(t + 1))); auto id = key_backdrop(k); auto v = is_my_picture(id) ? my_picture(id, W, H) : draw_backdrop(id, W, H); if (v.empty()) { use_palette(was); return v; } if (k.find('+') != k.npos) write_name(v, W, H, id); use_palette(was); return v; }
 std::vector<uint32_t> draw_backdrop(const std::string& id, int W, int H) {
   if (id == "iarna") { Canvas c(W, H, H / 960.f, L"Segoe UI"); draw_scene(c, {0, 0, c.w(), c.h()}); auto v = c.pixels(); for (auto& p : v) p |= 0xFF000000; return v; }
   if (id == "copii") return draw_sky(W, H); if (id == "jucatori") return draw_arena(W, H);

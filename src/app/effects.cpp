@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "app/effects.h"
+#include "app/desktop_watch.h"
 #include "app/christmas.h"
 #include "app/hud_fun.h"
 #include "app/hud_view.h"
@@ -69,9 +70,6 @@ void Effects::set(const FxPlan& p) {
 }
 void Effects::hide(bool on) { if (hidden_ == on) return; hidden_ = on; if (!d_) return; if (on) d_->rest(); ShowWindow(d_->h, on ? SW_HIDE : SW_SHOWNOACTIVATE); if (!on) d_->go(); }
 void Effects::stop() { d_.reset(); hidden_ = false; }
-static bool is_desktop(HWND h) { wchar_t c[32]; return h && IsWindowVisible(h) && GetClassNameW(h, c, 32) && (!wcscmp(c, L"Progman") || !wcscmp(c, L"WorkerW")); }
 void Effects::level() {
-  if (!d_) return; constexpr UINT f = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE; HWND h = d_->h; bool up = up_ && is_desktop(GetForegroundWindow()); for (HWND q = GetWindow(h, GW_HWNDPREV); q && !up; q = GetWindow(q, GW_HWNDPREV)) up = is_desktop(q); up_ = up;
-  if (!up) { SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, f); SetWindowPos(h, HWND_BOTTOM, 0, 0, 0, 0, f); return; }
-  HWND last = nullptr; for (HWND q = GetTopWindow(nullptr); q && (GetWindowLongW(q, GWL_EXSTYLE) & WS_EX_TOPMOST); q = GetWindow(q, GW_HWNDNEXT)) last = q; if (last && last != h) SetWindowPos(h, last, 0, 0, 0, 0, f);  // desktopul adus în față: ultima dintre ferestrele „mereu sus”, deci sub bară și sub cifre
+  if (d_) stay_low(d_->h, up_);
 }

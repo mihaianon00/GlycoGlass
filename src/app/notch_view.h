@@ -12,6 +12,7 @@ struct NotchActions {
 inline constexpr float kNotchW = 900, kNotchH = 402;
 enum class NotchShape { Hidden, Small, Full, Open };
 struct NotchRules { bool on = true, covered = false, full_screen = false, alarm = false, open = false; NotchOver over = NotchOver::Small; NotchShape shape() const; };  // o alarmă are mereu întâietate
+bool notch_stats(const Settings&);  // rândul cu starea calculatorului, la tema Jucători
 SIZE notch_size(NotchShape, const NotchData&, const std::wstring& message);    // unități logice
 void draw_notch_closed(Ui&, NotchShape, const NotchData&, const std::wstring& message);
 void build_notch(Ui&, const NotchData&, NotchState&, const NotchActions&);

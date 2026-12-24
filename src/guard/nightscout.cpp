@@ -20,7 +20,7 @@ std::string normalize_url(std::string_view in) {
   return (http && local(host) ? "http://" : "https://") + s;
 }
 
-static std::string sha1_hex(std::string_view s) {
+std::string sha1_hex(std::string_view s) {
   BYTE d[20]{}; BCryptHash(BCRYPT_SHA1_ALG_HANDLE, nullptr, 0, reinterpret_cast<PUCHAR>(const_cast<char*>(s.data())), ULONG(s.size()), d, 20);
   std::string r; for (auto x : d) r += std::format("{:02x}", x); return r;
 }

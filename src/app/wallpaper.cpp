@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "app/wallpaper.h"
 #include "app/backdrop.h"
+#include "app/my_pictures.h"
 #include "core/format_ro.h"
 #include "core/json.h"
 #include "ui/canvas.h"
@@ -65,9 +66,9 @@ std::string screens_shape() {
 std::unique_ptr<Walls> windows_walls() { return std::make_unique<Real>(); }
 bool can_change_wall() { return Real().still(); }
 int wallpaper_helper(const std::wstring& what, const fs::path& dir) {
-  SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); auto w = windows_walls(); std::error_code e; if (what == L"scoate") { bool ok = put_back(*w, dir); fs::remove(mark(dir), e); return ok ? 0 : 1; } std::string id = narrow(what); if (!find_backdrop(key_backdrop(id))) return 4; if (!w->still()) return 2;
+  SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); auto w = windows_walls(); std::error_code e; if (what == L"scoate") { bool ok = put_back(*w, dir); fs::remove(mark(dir), e); return ok ? 0 : 1; } std::string id = narrow(what); use_pictures(dir); if (!find_backdrop(key_backdrop(id)) && !is_my_picture(key_backdrop(id))) return 4; if (!w->still()) return 2;
   auto shape = screens_shape(); std::vector<fs::path> made; fs::create_directories(dir / L"fundal", e);
   auto picture = [&](SIZE z) -> fs::path {  // desenată exact pe mărimea monitorului: umple ecranul fără să fie întinsă sau tăiată
-    if (z.cx < 1 || z.cy < 1) z = {GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)}; int W = std::clamp(int(z.cx), 640, 7680), H = std::clamp(int(z.cy), 400, 7680); auto f = dir / L"fundal" / (L"fundal-" + what + L"-" + std::to_wstring(W) + L"x" + std::to_wstring(H) + L".jpg"); std::error_code q; if (!fs::exists(f, q)) { auto px = draw_wall(id, W, H); auto tmp = fs::path(f) += L".nou"; if (!save_jpg(tmp, px, W, H)) return {}; fs::rename(tmp, f, q); if (q) return {}; } made.push_back(f); return f; };
+    if (z.cx < 1 || z.cy < 1) z = {GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)}; int W = std::clamp(int(z.cx), 640, 7680), H = std::clamp(int(z.cy), 400, 7680); auto f = dir / L"fundal" / (L"fundal-" + what + L"-" + std::to_wstring(W) + L"x" + std::to_wstring(H) + L".jpg"); std::error_code q; if (!fs::exists(f, q)) { auto px = draw_wall(id, W, H); if (px.empty()) return {}; auto tmp = fs::path(f) += L".nou"; if (!save_jpg(tmp, px, W, H)) return {}; fs::rename(tmp, f, q); if (q) return {}; } made.push_back(f); return f; };
   if (!put_winter(*w, dir, picture)) return made.empty() ? 3 : 1; std::ofstream(mark(dir)) << id << "\n" << shape; for (auto& q : fs::directory_iterator(dir / L"fundal", e)) if (auto n = q.path().filename().wstring(); n.starts_with(L"fundal-") && std::find(made.begin(), made.end(), q.path()) == made.end()) { std::error_code no; fs::remove(q.path(), no); } return 0;  // desenele noastre vechi; pozele omului se numesc „vechi-…” și rămân
 }

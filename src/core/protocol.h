@@ -7,10 +7,10 @@
 #include <string>
 #include <string_view>
 
-struct Command { enum Kind { Snooze, TookCarbs, ReloadSettings, Quit, ForgetHistory } kind; };
+struct Command { enum Kind { Snooze, TookCarbs, ReloadSettings, Quit, ForgetHistory, TryAlarm } kind; int force = 1; float volume = .7f; };  // force și volume: numai pentru probă, ca omul să vadă ce a ales înainte să salveze
 struct Snapshot {
   std::vector<Reading> last24h; Freshness fresh = Freshness::Stale; std::optional<int> delta, predict; Extras extras;
-  FetchStatus source = FetchStatus::Offline; AlarmState alarm; std::optional<LowView> low; bool demo = false; ClockState clock = ClockState::Good; int64_t clock_off = 0;  // cât se adaugă la ceasul laptopului
+  FetchStatus source = FetchStatus::Offline; From from = From::Nightscout; AlarmState alarm; std::optional<LowView> low; bool demo = false; ClockState clock = ClockState::Good; int64_t clock_off = 0;  // cât se adaugă la ceasul laptopului
 };
 inline Freshness freshness_of(const Snapshot& s, int64_t now_ms) { return s.last24h.empty() || s.clock == ClockState::Doubt ? Freshness::Stale : freshness(s.last24h.back().t_ms, now_ms); }  // singurul fel în care se judecă vechimea ultimei valori
 inline constexpr size_t kMaxMessage = 256 * 1024;

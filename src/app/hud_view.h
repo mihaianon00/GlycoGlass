@@ -9,7 +9,7 @@ struct HudItem { HudKey key = HudKey::None; std::wstring name, sub; float part =
 std::vector<HudItem> hud_items(const Settings&, const Snapshot&, const Look&, int64_t now);  // mereu kHudSlots
 Pt hud_spot(size_t slot); inline constexpr float kHudButton = 46;
 struct HudFit { float k, x, y; Pt to(Pt p) const { return {x + p.x * k, y + p.y * k}; } }; HudFit hud_fit(RectF);  // locul plasei într-un dreptunghi
-inline constexpr int kHudNothing = -1, kHudCore = 100, kHudClose = 101, kHudDesk = 102, kHudHelp = 103, kHudGroups = 104; struct HudFoot { bool desk = false, groups = false, help = false, close = false; int count() const { return desk + groups + help + close; } }; HudFoot hud_foot(const Settings&, bool raised);  // butoanele de jos; la Copii ajutorul e butonul mare roșu, iar grupurile lipsesc
+inline constexpr int kHudNothing = -1, kHudCore = 100, kHudClose = 101, kHudDesk = 102, kHudHelp = 103, kHudGroups = 104, kHudLink = 105; struct HudFoot { bool desk = false, groups = false, help = false, close = false, link = false; int count() const { return desk + groups + help + close + link; } }; HudFoot hud_foot(const Settings&, bool raised);  // butoanele de jos; la Copii ajutorul e butonul mare roșu, grupurile lipsesc, iar „Conectare” apare numai cât nu e legat nimic
 int hud_hit(RectF, float x, float y, const std::vector<HudItem>&, HudFoot = {});
 Pt hud_pill(int which, HudFoot);  // mijlocul butonului de jos: kHudDesk, kHudGroups, kHudHelp sau kHudClose
 void draw_ornament(Canvas&, Pt, float k, HudStyle);  // cununa din jurul glicemiei; stă în fereastra ei, ca să se poată roti

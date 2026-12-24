@@ -30,7 +30,8 @@ Reply http_send(const wchar_t* verb, const std::string& url, const std::string& 
   Reply r; auto w = std::wstring(winrt::to_hstring(url)); URL_COMPONENTS u{sizeof u}; u.dwHostNameLength = u.dwUrlPathLength = u.dwExtraInfoLength = DWORD(-1);
   if (!WinHttpCrackUrl(w.c_str(), 0, 0, &u)) return {-1, {}};
   auto end = GetTickCount64() + tmo;
-  std::wstring host(u.lpszHostName, u.dwHostNameLength); bool proxy = g_proxy && !local(winrt::to_string(host));
+  std::wstring host(u.lpszHostName, u.dwHostNameLength); auto plain = winrt::to_string(host); bool proxy = g_proxy && !local(plain) && !near_host(plain);  // telefonul e lângă noi: nu trecem prin niciun intermediar
+  if (u.nScheme != INTERNET_SCHEME_HTTPS && !local(plain) && !near_host(plain)) return {-1, {}};  // fără criptare numai cu laptopul acesta și cu aparatele din casă
   Http c = WinHttpConnect(session(proxy), host.c_str(), u.nPort, 0); if (!c) return r;
   std::wstring path(u.lpszUrlPath, u.dwUrlPathLength + u.dwExtraInfoLength);
   Op op; char b[16384];  // trăiesc până după „closed”, fiindcă Windows poate scrie în ele

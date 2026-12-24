@@ -10,4 +10,5 @@ std::optional<double> slope_per_min(std::span<const Reading> h, int window_min);
 // când o valoare iese din calcul. Tace când nu se poate avea încredere: valoare de peste 10 minute, valori împrăștiate, sau tocmai s-a schimbat sensul.
 std::optional<int> predict15(std::span<const Reading> h, int64_t now_ms);
 struct DayStats { int in_range_pct, above_pct, below_pct, mean; };
+int minutes_below(std::span<const Reading>, int limit);  // cât a stat sub prag; o pauză în date nu se socotește
 std::optional<DayStats> day_stats(std::span<const Reading> h, int lo, int hi);

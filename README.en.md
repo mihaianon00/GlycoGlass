@@ -15,15 +15,18 @@
 
 ## What it does
 
-- **Glucose always in sight**, read from Nightscout: value, arrow, chart, time in range, active insulin, last dose, sensor age.
-- **Six alarms** that look and sound the same in every theme, on top of any window. Every threshold can be changed.
+- **Glucose always in sight**, read from Nightscout or **straight from your phone, even without internet** ([how to connect it](CONECTARE.en.md): xDrip+, Glucy, Juggluco, GlucoDataHandler, over Bluetooth, a USB cable, a hotspot or Wi-Fi): value, arrow, chart, time in range, active insulin, last dose, sensor age.
+- **Seven alarms, in steps**: a yellow edge, then red or orange, and for the serious ones **the whole screen**, over a game or your work. They look and sound the same in every theme and every threshold can be changed.
+- **The alarms stay on when you leave**: go back to Windows and they keep working, with your glucose in an icon next to the clock.
 - **A help button** in every theme: a message to your person with glucose, time, active insulin, carbs and place; WhatsApp, phone, and a short way to 112. The program cannot call 112 by itself; the call is made from a phone.
 - **Seven themes** with their own icons, wallpaper, bars and panels, plus warm, cool, modern, soft or your own colours. In the **Christmas** theme it snows and a carol plays; a golden bell starts and stops it.
 - **Spatial**: three glass panels, with your glucose in the middle, your day on the left and the control centre on the right.
 - **Kids**: Momo the monkey answers the child's questions, aloud too and without internet; stars the child asks for and an adult gives with a code, for care rather than for a number; a green zone and a big “I don't feel well” button.
-- **Flowers**: Iris, with 16 cards about women's health and diabetes (periods, pregnancy, menopause, infections, heart), each with its official source.
+- **Flowers**: a quiet melody started from a flower, and Iris, with 16 cards about women's health and diabetes (periods, pregnancy, menopause, infections, heart), each with its official source.
 - **Short reminders** based on diabetes guides: water, movement, feet, check-ups. **Off by default**; you turn on only what you want.
-- **Gamers**: system status, a pre-match checklist, breaks, and glucose in a corner of the game.
+- **Your own wallpaper**: use your pictures instead of the theme's. They stay on the laptop.
+- **Menus drawn for each theme** on right click, and round buttons on the windows of other programs.
+- **Gamers**: system status, during the game too, a pre-match checklist, breaks, and glucose in a corner of the game.
 - **A free assistant** (Google AI Mode or Duck.ai), or your own key, local or in the cloud. Your glucose is never sent to it.
 - **Your diabetes groups**, one press away.
 - **Back to Windows** with `Ctrl + Alt + B`, exactly as it was, and back to GlycoGlass the same way.
@@ -47,7 +50,7 @@ To remove it: Windows Settings → Apps → GlycoGlass → Uninstall. You choose
 
 ### Why Windows or your antivirus may warn you
 
-The program is **not digitally signed yet**, so Windows may show “Windows protected your PC” and an antivirus may raise a false alarm. Don't turn your antivirus off: compare the SHA-256 written next to each version, look at the VirusTotal report, then choose **More info → Run anyway**.
+The program is **not digitally signed yet**, so Windows may show “Windows protected your PC” and an antivirus may raise a false alarm. Don't turn your antivirus off: compare the SHA-256 written next to each version, then choose **More info → Run anyway**.
 
 <!-- VIRUSTOTAL -->
 
@@ -68,7 +71,7 @@ Opening many panels in a row briefly raises it to 30–42 MB. Moving effects use
 
 ## Your data stays yours
 
-No account, no statistics, no ads, nothing sent to the authors. The program talks only to your own Nightscout and, if you choose so, to the person who helps you, the assistant and your groups. **Settings → Data → My data** shows what is kept, what leaves and where it goes; you can save a copy or delete everything. An automatic test fails if a new, undeclared connection appears in the code.
+No account, no statistics, no ads, nothing sent to the authors. The program talks only to your own Nightscout or phone and, if you choose so, to the person who helps you, the assistant and your groups. **Settings → Data → My data** shows what is kept, what leaves and where it goes; you can save a copy or delete everything. An automatic test fails if a new, undeclared connection appears in the code.
 
 ## Shortcuts
 

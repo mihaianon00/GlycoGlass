@@ -48,3 +48,4 @@ std::optional<DayStats> day_stats(std::span<const Reading> h, int lo, int hi) {
   auto p = [&](double v) { return int(std::lround(100 * v / n)); };
   return DayStats{p(in), p(up), p(dn), int(std::lround(sum / n))};
 }
+int minutes_below(std::span<const Reading> h, int limit) { int64_t all = 0; for (size_t i = 0; i < h.size(); ++i) if (h[i].mgdl < limit) { int64_t next = i + 1 < h.size() ? h[i + 1].t_ms - h[i].t_ms : 5 * kMinute; all += next > 0 && next <= 12 * kMinute ? next : 5 * kMinute; } return int((all + kMinute / 2) / kMinute); }

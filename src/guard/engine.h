@@ -24,5 +24,5 @@ class Engine {
   Settings set_; History hist_; Fetch fetch_; AlarmEngine alarm_; LowHelp help_;
   bool started_ = false, helping_ = false, full_ = true, busy_ = false, drop_ = false, doubt_ = false;
   int64_t due_ = 0, done_at_ = 0; int fails_ = 0;
-  Extras extras_; FetchStatus source_ = FetchStatus::Offline;
+  Extras extras_; FetchStatus source_ = FetchStatus::Offline; From from_ = From::Nightscout;
 };

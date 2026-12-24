@@ -4,7 +4,7 @@
 #include "core/protocol.h"
 #include "core/settings.h"
 #include "ui/canvas.h"
-struct PieceText { std::wstring main, label; bool struck = false; };
+struct PieceText { std::wstring main, label; bool struck = false; std::wstring extra; bool warn = false; };  // extra: lângă cifră, mai mic; warn: extra cere atenție
 struct Look { bool hidden = false, guard_lost = false, playing = false; int song = 0; const SysInfo* sys = nullptr; const Notices* notes = nullptr; const Live* live = nullptr; bool raised = false, ornament = true; };  // ornament: cununa HUD-ului se desenează aici; fals când are fereastra ei  // playing, song: cutia muzicală, la mia;  hidden: mod discret, fără mouse deasupra
 PieceText piece_text(PieceKind, const Snapshot&, const Settings&, int64_t now_ms);
 const wchar_t* piece_name(PieceKind);

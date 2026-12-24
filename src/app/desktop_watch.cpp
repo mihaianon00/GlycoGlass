@@ -31,3 +31,9 @@ bool under_desktop(HWND w) {
   wchar_t c[32]; auto desk = [&](HWND h) { return GetClassNameW(h, c, 32) && (!wcscmp(c, L"WorkerW") || !wcscmp(c, L"Progman")); }; for (HWND h = GetWindow(w, GW_HWNDPREV); h; h = GetWindow(h, GW_HWNDPREV)) if (IsWindowVisible(h) && desk(h)) return true;
   return (GetWindowLongW(w, GWL_EXSTYLE) & WS_EX_TOPMOST) && desk(GetForegroundWindow());
 }
+static bool is_desktop(HWND h) { wchar_t c[32]; return h && IsWindowVisible(h) && GetClassNameW(h, c, 32) && (!wcscmp(c, L"Progman") || !wcscmp(c, L"WorkerW")); }
+void stay_low(HWND h, bool& was_up) {
+  constexpr UINT f = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE; bool up = was_up && is_desktop(GetForegroundWindow()); for (HWND q = GetWindow(h, GW_HWNDPREV); q && !up; q = GetWindow(q, GW_HWNDPREV)) up = is_desktop(q); was_up = up;
+  if (!up) { SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, f); SetWindowPos(h, HWND_BOTTOM, 0, 0, 0, 0, f); return; }
+  HWND last = nullptr; for (HWND q = GetTopWindow(nullptr); q && (GetWindowLongW(q, GWL_EXSTYLE) & WS_EX_TOPMOST); q = GetWindow(q, GW_HWNDNEXT)) last = q; if (last && last != h) SetWindowPos(h, last, 0, 0, 0, 0, f);  // desktopul adus în față: ultima dintre ferestrele „mereu sus”, deci sub bară și sub cifre
+}

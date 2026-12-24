@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "app/notch_view.h"
 #include "app/notch_skin.h"
+#include "app/stats_row.h"
 #include "core/season.h"
 #include "core/format_ro.h"
 #include "core/strings_ro.h"
@@ -17,7 +18,11 @@ static const wchar_t* wifi_glyph(const SysInfo& s) { return s.wifi ? L"\xE701" :
 wchar_t volume_glyph(const SysInfo& s) { return s.muted || s.volume == 0 ? 0xE74F : s.volume < 34 ? 0xE993 : s.volume < 67 ? 0xE994 : 0xE995; }
 static wchar_t battery_glyph(const SysInfo& s) { int k = std::clamp((s.battery + 5) / 10, 0, 10); return wchar_t(s.charging ? (k == 10 ? 0xEBB5 : 0xEBAB + k) : (k == 10 ? 0xEBAA : 0xEBA0 + k)); }
 static bool shows_soon(const NotchData& d, const Glance& g) { return d.set.notch.soon && !g.soon.empty() && g.warn.empty(); }  // peste 15 minute: locul rămâne și când nu se poate spune nimic („–”), ca bara să nu tresară
-SIZE notch_size(NotchShape s, const NotchData& d, const std::wstring& msg) {
+bool notch_stats(const Settings& s) { return s.game.stats && theme_of(s).id == "jucatori"; }
+static std::vector<StatCell> stats_of(const NotchData& d) { return notch_stats(d.set) ? stat_cells(d.live.sys, false) : std::vector<StatCell>(); }  // bateria e deja pe rândul de sus
+static SIZE closed_size(NotchShape, const NotchData&, const std::wstring&);
+SIZE notch_size(NotchShape s, const NotchData& d, const std::wstring& msg) { auto z = closed_size(s, d, msg); if (s == NotchShape::Open || !msg.empty()) return z; auto v = stats_of(d); if (v.empty()) return z; Canvas c(8, 8, 1, notch_look(d.set).font); return {std::max(z.cx, LONG(stats_width(c, v) + 40)), z.cy + LONG(kStatsH)}; }
+static SIZE closed_size(NotchShape s, const NotchData& d, const std::wstring& msg) {
   const float drop = notch_skin(notch_look(d.set)).drop;   if (s == NotchShape::Open) return {LONG(kNotchW), LONG(kNotchH + drop)}; if (!msg.empty()) { Canvas c(8, 8, 1, notch_look(d.set).font); return {LONG(std::clamp(c.measure(msg, {14.5f, 0, 700}) + 70, 260.f, 520.f)), LONG(42 + drop)}; } auto g = now_glance(d); float hour = d.set.notch.clock ? 50.f : 0; bool cell = d.set.notch.battery && d.live.sys.battery >= 0; if (s == NotchShape::Small) return {LONG((g.none || !g.warn.empty() ? 150 : 104) + hour + (cell ? 60 : 0) + (shows_soon(d, g) ? 56 : 0)), LONG(24 + drop)};
   float w = 172 + hour; auto& n = d.set.notch; if (n.music && d.live.media.any) w += 30; if (d.live.timer.active()) w += 46; if (n.wifi) w += 28; if (n.volume && d.live.sys.volume >= 0) w += 28; if (n.battery && d.live.sys.battery >= 0) w += 62; if (g.none || !g.warn.empty()) w += 70; if (shows_soon(d, g)) w += 64; return {LONG(w), LONG(38 + drop)};
 }
@@ -26,7 +31,7 @@ static float put_glance(Ui& u, const Glance& g, float x, float h, float size) {
   TextStyle v{size, g.color, 750}; v.strike = g.struck; float w = u.c.measure(g.value, v); u.c.text(g.value, {x, 0, w + 2, h}, v); x += w + size * .3f; if (g.trend >= 0) { draw_arrow(u.c, {x + size * .4f, h / 2}, size * .78f, g.trend, g.color); x += size * .98f; } return x;
 }
 void draw_notch_closed(Ui& u, NotchShape s, const NotchData& d, const std::wstring& msg) {
-  float W = u.c.w(), H = u.c.h() - notch_skin(u.t).drop; body(u, std::min(19.f, H / 2)); auto& t = u.t; if (!msg.empty()) { u.c.glyph(0xE916, {18, 0, 24, H}, 17, t.ok); u.text(msg, {48, 0, W - 62, H}, 14.5f, 700); return; }
+  auto cells = msg.empty() ? stats_of(d) : std::vector<StatCell>(); float W = u.c.w(), H = u.c.h() - notch_skin(u.t).drop - (cells.empty() ? 0 : kStatsH); body(u, std::min(19.f, H / 2)); auto& t = u.t; if (!cells.empty()) draw_stats(u.c, {0, H - 2, W, kStatsH}, cells, t); if (!msg.empty()) { u.c.glyph(0xE916, {18, 0, 24, H}, 17, t.ok); u.text(msg, {48, 0, W - 62, H}, 14.5f, 700); return; }
   auto g = now_glance(d); bool hour = d.set.notch.clock; if (s == NotchShape::Small) { if (hour) { u.text(clock_hm(d.live.now), {W - 60, 0, 46, H}, 13, 700, t.ink, Align::Right); W -= 50; }
     if (auto& y = d.live.sys; d.set.notch.battery && y.battery >= 0) { bool low = y.battery <= 20 && !y.charging; u.text(std::to_wstring(y.battery) + L"%", {W - 48, 0, 38, H}, 12, 650, low ? t.low : t.ink); u.c.glyph(battery_glyph(y), {W - 70, 0, 20, H}, 14, low ? t.low : t.ink); W -= 60; }  // numai la laptop
     if (g.none) { u.text(g.value, {0, 0, W, H}, 12.5f, 700, t.ink, Align::Center); return; } float x = put_glance(u, g, 18, H, 15.5f); if (shows_soon(d, g)) u.text(g.soon, {x + 6, 0, 62, H}, 12, 600, g.soon_color); if (!g.warn.empty()) u.text(g.warn, {x, 0, W - x - 10, H}, 11, 700, t.high); return; }
@@ -82,7 +87,7 @@ static void today_page(Ui& u, const NotchData& d, NotchState& s, const NotchActi
   float cw = (l.w - 24) / 7; for (int i = 0; i < 7; ++i) u.text(ro::kDay1[i], {l.x + 12 + i * cw, l.y + 48, cw, 22}, 12.5f, 600, soft(u.t), Align::Center); auto g = month_grid(y, mm + 1); for (int i = 0; i < 42; ++i) if (g[size_t(i)]) { RectF q{l.x + 12 + (i % 7) * cw, l.y + 74 + (i / 7) * 38.f, cw, 36}; bool now = s.month == 0 && g[size_t(i)] == n.wDay; if (now) u.c.circle({q.x + q.w / 2, q.y + 18}, 16, u.t.ok); u.text(std::to_wstring(g[size_t(i)]), q, 14, now ? 800 : 500, now ? u.t.on : i % 7 > 4 ? soft(u.t) : u.t.ink, Align::Center); }
   RectF r{kX + 310, kY, kNotchW - 2 * kX - 310, kH}; card(u, r); title(u, r, ro::kToday); auto& v = d.live.snap->last24h; auto from = day_start_ms(d.live.now); auto it = std::find_if(v.begin(), v.end(), [&](auto& x) { return x.t_ms >= from; }); auto st = day_stats({it, v.end()}, d.set.target_lo, d.set.target_hi);
   if (!st || d.live.hidden) { u.text(d.live.hidden ? ro::kHidden : ro::kNA, {r.x, r.y + 40, r.w, 60}, 18, 700, soft(u.t), Align::Center); if (d.live.hidden) return; } else {
-    auto [lo, hi] = std::minmax_element(it, v.end(), [](auto& p, auto& q) { return p.mgdl < q.mgdl; }); std::pair<const wchar_t*, std::wstring> q[] = {{ro::kRangeLabel, std::to_wstring(st->in_range_pct) + L"%"}, {ro::kUnder, std::to_wstring(st->below_pct) + L"%"}, {ro::kOver, std::to_wstring(st->above_pct) + L"%"}, {ro::kMeanWord, format_value(st->mean, d.set.mmol)}, {ro::kLowest, format_value(lo->mgdl, d.set.mmol)}, {ro::kHighest, format_value(hi->mgdl, d.set.mmol)}};
+    auto [lo, hi] = std::minmax_element(it, v.end(), [](auto& p, auto& q) { return p.mgdl < q.mgdl; }); const auto under = std::wstring(ro::kUnderWord) + format_value(70, d.set.mmol); std::pair<const wchar_t*, std::wstring> q[] = {{ro::kRangeLabel, std::to_wstring(st->in_range_pct) + L"%"}, {under.c_str(), std::to_wstring(minutes_below({it, v.end()}, 70)) + ro::kMin}, {ro::kOver, std::to_wstring(st->above_pct) + L"%"}, {ro::kMeanWord, format_value(st->mean, d.set.mmol)}, {ro::kLowest, format_value(lo->mgdl, d.set.mmol)}, {ro::kHighest, format_value(hi->mgdl, d.set.mmol)}};
     float w = (r.w - 28) / 6; for (int i = 0; i < 6; ++i) { u.text(q[i].first, {r.x + 14 + i * w, r.y + 40, w - 4, 18}, 12, 500, soft(u.t)); u.text(q[i].second, {r.x + 14 + i * w, r.y + 58, w - 4, 30}, 20, 700, i == 0 ? u.t.ok : u.t.ink); } }
   u.text(ro::kLast24, {r.x + 14, r.y + 100, 300, 20}, 12.5f, 600, soft(u.t)); Piece p{PieceKind::Graph, {}, {{"hours", "24"}, {"line", "2"}}}; draw_piece(u.c, {r.x + 10, r.y + 124, r.w - 22, r.h - 136}, p, *d.live.snap, d.set, u.t, {}, d.live.now);
 }

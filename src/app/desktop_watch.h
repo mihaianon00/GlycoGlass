@@ -4,6 +4,7 @@
 #include "ui/layered.h"
 // Află de la Windows când se deschid, se mută sau se închid ferestre. Fără verificări la secundă.
 bool is_full_screen(LONG_PTR style, RectI frame, RectI monitor);  // film, joc, prezentare; o fereastră doar mărită nu se pune
+void stay_low(HWND, bool& up);  // sub toate ferestrele; cât biroul e adus în față (Win+D), chiar deasupra lui
 bool under_desktop(HWND);  // „Arată desktopul” a pus biroul Windows peste fereastra asta
 bool hides_all(RectI window, RectI area);  // cu mică toleranță la margini
 class DesktopWatch {

@@ -4,7 +4,7 @@ python fake_nightscout.py --port 0 --scenario steady ; scenariul poate fi și pr
 import argparse, json, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
-NAMES = ["steady", "falling", "very_low", "old", "one_minute", "denied", "wrong_secret_public", "html", "no_extras", "hang", "redirect", "echo", "slow_extras", "clock_ahead", "kept", "half", "messy"]
+NAMES = ["steady", "falling", "very_low", "old", "one_minute", "denied", "wrong_secret_public", "html", "no_extras", "hang", "redirect", "echo", "slow_extras", "clock_ahead", "kept", "half", "messy", "phone", "phone_key", "phone_error", "phone_zero"]
 ap = argparse.ArgumentParser(); ap.add_argument("--port", type=int, default=0); ap.add_argument("--scenario", default="steady", choices=NAMES); A = ap.parse_args()
 def values(s, now):
     step, n, age = (60, 300, 0) if s == "one_minute" else (300, 288, 5400 if s == "old" else 0)
@@ -32,6 +32,11 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path); parts = u.path.strip("/").split("/"); s = A.scenario
         if parts and parts[0] in NAMES: s = parts.pop(0)
         path = "/".join(parts); q = parse_qs(u.query); now = time.time(); key = self.headers.get("api-secret") or q.get("token", [None])[0]
+        if s.startswith("phone"):   # ca serverul din xDrip+, Glucy și GlucoDataHandler
+            if s == "phone_key" and self.headers.get("api-secret") != "682a6ced5216931e964a3f4e602fda7bd9be45db": return self.send(403, "Authentication failed", "text/plain")
+            if path == "sgv.json": return self.send(200, "Error" if s == "phone_error" else json.dumps([{"date": int((now - 60 - i * 300) * 1000), "sgv": 131 + i, "delta": -1, "direction": "Flat", "noise": 1, **({"units_hint": "mgdl"} if i == 0 else {})} for i in range(min(int(q.get("count", ["24"])[0]), 1000))]))
+            if path == "pebble": return self.send(200, json.dumps({"status": [{"now": int(now * 1000)}], "bgs": [{"sgv": "131", "trend": 4, "direction": "Flat", "datetime": int((now - 60) * 1000), "bgdelta": -1, "iob": 0.0 if s == "phone_zero" else "1,85", "cob": "0.0" if s == "phone_zero" else "22"}], "cals": []}))
+            return self.send(404, "Not found", "text/plain")
         if s == "hang": time.sleep(3); return
         if s == "clock_ahead": self.ahead = 3600
         if s == "slow_extras" and "entries" not in path: time.sleep(3)

@@ -41,8 +41,8 @@ PieceText piece_text(PieceKind k, const Snapshot& s, const Settings& set, int64_
     case Graph: break;
     case Age: p.label = ro::kTitle; p.main = r ? fill(ro::kAgo, minutes_text(now - r->t_ms)) + (f != Freshness::Fresh && !set.hide_stale_warning ? ro::kOldData : L"") : std::wstring(ro::kNever); break;
     case InRange: case MeanToday: {
-      auto from = day_start_ms(now); auto it = std::find_if(s.last24h.begin(), s.last24h.end(), [&](auto& x) { return x.t_ms >= from; }); auto d = day_stats({it, s.last24h.end()}, set.target_lo, set.target_hi);
-      if (k == InRange) { p.label = ro::kRangeLabel; p.main = d ? std::to_wstring(d->in_range_pct) + L"%" : ro::kNA; } else p.main = d ? format_value(d->mean, set.mmol) : ro::kUnavailable; break;
+      const std::wstring limit_ = format_value(70, set.mmol); auto from = day_start_ms(now); auto it = std::find_if(s.last24h.begin(), s.last24h.end(), [&](auto& x) { return x.t_ms >= from; }); auto d = day_stats({it, s.last24h.end()}, set.target_lo, set.target_hi);
+      if (k == InRange) { p.label = ro::kRangeLabel; p.main = d ? std::to_wstring(d->in_range_pct) + L"%" : ro::kNA; if (d) { int m = minutes_below({it, s.last24h.end()}, 70); p.extra = std::vformat(ro::kUnder70, std::make_wformat_args(std::as_const(limit_), std::as_const(m))); p.warn = m > 0; } } else p.main = d ? format_value(d->mean, set.mmol) : ro::kUnavailable; break;
     }
     case Iob: p.main = unit(e.iob_u, 1, L" U", ro::kUnavailable, true); break;
     case Cob: p.main = unit(e.cob_g, 0, L" g", ro::kNA, true); break;
@@ -64,7 +64,7 @@ std::wstring banner_text(const Widget& w, const Snapshot& s, const Settings& set
   std::vector<std::wstring> v; if (l.guard_lost) v.push_back(ro::kNoGuard); if (s.demo) v.push_back(ro::kDemo);
   if (!l.guard_lost && s.clock == ClockState::Doubt) v.push_back(ro::kClockDoubt); else if (!l.guard_lost && s.clock == ClockState::Fixed) v.push_back(ro::kClockWrong + minutes_text(std::llabs(s.clock_off)));
   if (!set.alarms.very_low.on) v.push_back(ro::kAlarmOff); else if (!set.alarms.very_low.sound) v.push_back(ro::kAlarmMute); if (set.hide_stale_warning) v.push_back(ro::kStaleOff);
-  if (!l.guard_lost && !s.demo) { if (s.source == FetchStatus::SecretRejected || s.source == FetchStatus::Denied) v.push_back(ro::kKeyBad); else if (s.source == FetchStatus::BadResponse) v.push_back(ro::kBad); else if (s.source == FetchStatus::Offline && s.fresh != Freshness::Fresh) v.push_back(ro::kOffline); }
+  if (!l.guard_lost && !s.demo) { if (s.source == FetchStatus::SecretRejected || s.source == FetchStatus::Denied) v.push_back(s.from == From::Phone ? ro::kPhoneDenied : ro::kKeyBad); else if (s.source == FetchStatus::BadResponse) v.push_back(ro::kBad); else if (s.source == FetchStatus::Offline && s.fresh != Freshness::Fresh) v.push_back(s.from == From::Phone ? ro::kPhoneOffline : ro::kOffline); }
   std::wstring r; for (auto& x : v) r += (r.empty() ? L"" : L" · ") + x; return r;
 }
 RectF content_area(const Widget& w, bool banner) { return {0, 0, float(w.rc.w), float(w.rc.h) - (banner ? 26 : 0)}; }
@@ -123,9 +123,9 @@ void draw_piece(Canvas& c, RectF r, const Piece& p, const Snapshot& s, const Set
     }
     case Delta: case Predict15: { float sz = std::clamp(r.h * .42f, 12.f, 26.f) * k; bool na = x.main == ro::kUnavailable; fit(c, x.main, {r.x, r.y, r.w, r.h * .56f}, {na ? sz * .75f : sz, na ? soft : t.ink, 700}); fit(c, x.label, {r.x, r.y + r.h * .54f, r.w, r.h * .42f}, {std::clamp(r.h * .29f, 10.f, 15.f) * k, soft, 500}); return; }
     default: {
-      if (t.neon && r.w > r.h * 4.2f) { bool na = x.main.starts_with(ro::kNA); float z = std::clamp(r.h * .46f, 10.f, 17.f) * k; TextStyle v{na ? z * .85f : z, na ? soft : t.ink, 750, Align::Right}; fit(c, x.label, {r.x, r.y, r.w * .52f, r.h}, {z, soft, 500}); fit(c, x.main, {r.x + r.w * .40f, r.y, r.w * .60f, r.h}, v); return; }
+      if (t.neon && r.w > r.h * 4.2f) { bool na = x.main.starts_with(ro::kNA); float z = std::clamp(r.h * .46f, 10.f, 17.f) * k; TextStyle v{na ? z * .85f : z, na ? soft : t.ink, 750, Align::Right}; fit(c, x.label, {r.x, r.y, r.w * .52f, r.h}, {z, soft, 500}); if (x.warn && !l.hidden) { v.size *= .86f; fit(c, x.main + L" · " + x.extra, {r.x + r.w * .36f, r.y, r.w * .64f, r.h}, v); return; } fit(c, x.main, {r.x + r.w * .40f, r.y, r.w * .60f, r.h}, v); return; }
       c.fill(r, std::min(14.f, r.h * .22f), with_alpha(t.ink, .10f)); float pad = std::min(12.f, r.w * .08f); RectF q{r.x + pad, r.y + r.h * .12f, r.w - 2 * pad, r.h * .76f}; bool na = x.main.starts_with(ro::kNA);
-      fit(c, x.label, {q.x, q.y, q.w, q.h * .42f}, {std::clamp(r.h * .19f, 9.f, 14.f) * k, soft, 600}); fit(c, x.main, {q.x, q.y + q.h * .42f, q.w, q.h * .58f}, {std::clamp(r.h * .31f, 11.f, 26.f) * k * (na ? .72f : 1), na ? soft : t.ink, 700});
+      fit(c, x.label, {q.x, q.y, q.w, q.h * .42f}, {std::clamp(r.h * .19f, 9.f, 14.f) * k, soft, 600}); TextStyle big{std::clamp(r.h * .31f, 11.f, 26.f) * k * (na ? .72f : 1), na ? soft : t.ink, 700}; fit(c, x.main, {q.x, q.y + q.h * .42f, q.w, q.h * .58f}, big); if (!x.extra.empty() && !l.hidden) { float w = c.measure(x.main, big) + 8; if (q.w - w > 34) fit(c, x.extra, {q.x + w, q.y + q.h * .46f, q.w - w, q.h * .54f}, {std::clamp(r.h * .17f, 9.f, 13.f) * k, x.warn ? t.high : soft, x.warn ? 700 : 550, Align::Right}); }
       if (p.kind == InRange && !l.hidden && !na) { float v = float(_wtoi(x.main.c_str())) / 100; RectF b{q.x, r.y + r.h - 8, q.w, 4}; c.fill(b, 2, with_alpha(t.ink, .2f)); if (v > 0) c.fill({b.x, b.y, std::max(4.f, b.w * v), 4}, 2, t.ok); }
     }
   }

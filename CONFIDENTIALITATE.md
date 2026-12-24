@@ -14,10 +14,11 @@ Totul stă în `%LOCALAPPDATA%\DiabetLaptop`, în profilul tău Windows.
 | Setările | tema, aranjarea, pragurile, persoana de ajutor (nume, telefon, adresă, dacă le scrii) | până le ștergi; ultimele 10 copii, ca să nu le pierzi |
 | Programe, foldere și fișiere folosite recent | lansatorul și raftul | se înnoiesc singure; le poți opri |
 | Iconițe și fundaluri | copii făcute de program, ca să meargă repede | se refac singure |
+| Pozele tale puse ca fundal | o copie, fără locul și data scrise în poză | până le scoți din ecranul „Fundal” |
 | Când a apărut ultima dată fiecare memento și stelele copilului | ca să nu se repete și ca stelele să se strângă | se rescriu mereu |
 | Când a plecat ultimul mesaj de ajutor | ca să știi dacă a ajuns | doar ultimul |
 
-Cheile (Nightscout, Telegram, asistent) și codul adultului de la stele stau separat, în **Credential Manager**, seiful Windows. Nu se scriu în fișiere, nu apar pe ecran și nu intră în copia pe care o salvezi.
+Cheile (Nightscout, telefon, Telegram, asistent) și codul adultului de la stele stau separat, în **Credential Manager**, seiful Windows. Nu se scriu în fișiere, nu apar pe ecran și nu intră în copia pe care o salvezi.
 
 Textele copiate (Ctrl+C) apar în bara de sus ca să le refolosești. Se țin **numai în memorie**, cel mult 30, și dispar când închizi programul. Cele marcate ca parole de managerele de parole sunt sărite. Se opresc din Setări → Notch.
 
@@ -26,6 +27,7 @@ Textele copiate (Ctrl+C) apar în bara de sus ca să le refolosești. Se țin **
 | Legătura | Când | Ce pleacă | Cine primește |
 |---|---|---|---|
 | **Nightscout** | la câteva minute, după ce ai scris adresa | o cerere de citire și cheia ta, dacă ai pus una. Nu scriem nimic acolo | serverul tău Nightscout |
+| **Telefonul tău** | la câteva zeci de secunde, numai dacă l-ai legat | o cerere de citire și cheia, dacă ai pus una. Nu trece prin internet. Când îl cauți, sau când și-a schimbat adresa, cel mult o dată la 10 minute, programul întreabă aparatele din rețeaua ta dacă au aplicația de glicemie | aplicația de pe telefonul tău, prin Bluetooth, Wi-Fi-ul de acasă, hotspot sau cablu |
 | **Mesajul de ajutor** | când apeși „Ajutor” → „Trimite” sau, numai dacă ai pornit asta, când nu răspunzi la alarma de glicemie mică | numele scris de tine, glicemia, insulina activă, carbohidrații, ora, locul | persoana ta, prin serviciul ales de tine: ntfy, Telegram sau adresa ta |
 | **WhatsApp, telefon, 112** | numai când apeși | se deschide aplicația de pe laptop, cu mesajul scris. Tu apeși „Trimite” sau „Sună” | cine alegi tu |
 | **Asistentul din browser** | numai când apeși | întrebarea scrisă de tine | Google sau Duck.ai, cum alegi |
@@ -40,6 +42,7 @@ Mesajul automat este **oprit** până când alegi serviciul și apeși „Sunt d
 
 ### Bine de știut despre serviciile altora
 
+- **Google Play și App Store**: se deschid în browser numai când apeși butoanele lor, ca omul tău să găsească aplicația ntfy. Programul nu le trimite nimic.
 - **ntfy.sh**: oricine știe numele lung al canalului poate citi mesajele, deci poartă-te cu el ca și cu o parolă. Serverul păstrează mesajele o vreme (12 ore, după [documentația lor](https://docs.ntfy.sh/publish/)). Îți poți pune propriul server ntfy.
 - **Telegram**: mesajele trec prin serverele Telegram. Verifică numele persoanei găsite, afișat în setări.
 - **Google, Duck.ai, Facebook, WhatsApp**: au regulile lor. Nu scrie acolo date pe care nu vrei să le afle.

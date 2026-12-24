@@ -9,8 +9,10 @@
 #include <windowsx.h>
 #include <algorithm>
 #include <cmath>
+#include <format>
 using winrt::check_hresult; using winrt::com_ptr; static constexpr UINT_PTR kCalm = 1, kFresh = 2; static constexpr float kTurn = 1.25f, kPi2 = 6.2831853f, kKnot = 62;  // kTurn: secunde pentru un du-te-vino; kKnot: unde e nodul fundei
 using Stop = std::pair<float, uint32_t>;
+static bool garden(const Theme& t) { return t.id == "flori"; }
 static void leaf(Canvas& c, Pt at, float deg, float k) { c.push(at, k, deg); static const Stop g[] = {{0.f, 0x3FA35EFF}, {1.f, 0x14532FFF}}; c.shape("M0 0Q6 -11 14 -7Q19 -15 27 -8Q34 -12 44 0Q34 12 27 8Q19 15 14 7Q6 11 0 0Z", g, -12, 12); c.line({3, 0}, {38, 0}, 0xBFE8C8AA, 1.2f); c.pop(); }
 static void fir(Canvas& c, Pt at, float deg) { c.push(at, 1, deg); c.line({0, 0}, {46, 0}, 0x5A3A22FF, 2.4f); for (int i = 0; i < 11; ++i) { float x = 4 + i * 4.f, l = 13 - i * .7f; c.line({x, 0}, {x + 8, -l}, i % 2 ? 0x2C7A49FF : 0x1D5C38FF, 2); c.line({x, 0}, {x + 8, l}, i % 2 ? 0x1D5C38FF : 0x2C7A49FF, 2); } c.pop(); }
 static void bow(Canvas& c) {  // nodul e în 0,0
@@ -29,14 +31,25 @@ static void bell(Canvas& c, const BellLook& l) {
 }
 static void ribbon(Canvas& c) { static const Stop side[] = {{0.f, 0xB01520FF}, {1.f, 0xE2303AFF}}; c.vertical({-7, 0, 14, kKnot}, side); c.fill({-7, 0, 2, kKnot}, 0, 0xF6C65AFF); c.fill({5, 0, 2, kKnot}, 0, 0xF6C65AFF); c.fill({-3, 0, 2.4f, kKnot}, 0, 0xFFFFFF4D); }
 static void label(Canvas& c, const Theme& t, const BellLook& l) {
-  RectF p{14, 196, kBellW - 28, 44}; c.fill(p, 14, with_alpha((t.glass << 8) | 0xFF, l.hot ? .96f : .84f)); c.stroke(p, 14, with_alpha(0xF6C65AFF, l.hot ? .95f : .6f), 1.2f); c.text(ro::kSong, {p.x, p.y + 4, p.w, 19}, {13.5f, t.ink, 750, Align::Center}); c.text(l.playing ? ro::kBellStop : ro::kBellPlay, {p.x, p.y + 21, p.w, 18}, {12.5f, with_alpha(t.ink, .9f), 550, Align::Center}); }
+  RectF p{14, 196, kBellW - 28, 44}; c.fill(p, 14, with_alpha((t.glass << 8) | 0xFF, l.hot ? .96f : .84f)); c.stroke(p, 14, with_alpha(garden(t) ? 0xE58BB2FF : 0xF6C65AFF, l.hot ? .95f : .6f), 1.2f); c.text(garden(t) ? ro::kGardenSong : ro::kSong, {p.x, p.y + 4, p.w, 19}, {13.5f, t.ink, 750, Align::Center}); c.text(l.playing ? ro::kBellStop : ro::kBellPlay, {p.x, p.y + 21, p.w, 18}, {12.5f, with_alpha(t.ink, .9f), 550, Align::Center}); }
+// Tema Flori: în locul clopoțelului, o floare agățată de o rămurică, cu fundă de satin. Aceleași bucăți, același legănat.
+static void satin(Canvas& c) {
+  static const Stop pink[] = {{0.f, 0xFFC4DBFF}, {.5f, 0xF48BB6FF}, {1.f, 0xD95A92FF}}, deep[] = {{0.f, 0xC94F88FF}, {1.f, 0x9B356BFF}}; leaf(c, {-6, 6}, 150, .66f); leaf(c, {6, 6}, 30, .66f); leaf(c, {-5, 2}, 196, .52f); leaf(c, {5, 2}, -16, .52f);
+  c.shape("M-3 3C-10 20 -26 28 -27 44L-17 39L-12 49C-10 32 2 22 6 8Z", pink, 0, 48); c.shape("M3 3C10 20 26 28 27 44L17 39L12 49C10 32 -2 22 -6 8Z", pink, 0, 48);
+  for (float k : {-1.f, 1.f}) { c.shape(k < 0 ? "M0 0C-9 -20 -40 -27 -44 -6C-46 14 -16 14 0 0Z" : "M0 0C9 -20 40 -27 44 -6C46 14 16 14 0 0Z", pink, -22, 12); c.shape(k < 0 ? "M-8 -1C-16 -12 -33 -14 -35 -5C-35 5 -18 6 -8 -1Z" : "M8 -1C16 -12 33 -14 35 -5C35 5 18 6 8 -1Z", deep, -12, 6); c.shape(k < 0 ? "M-11 -13Q-26 -22 -38 -13" : "M11 -13Q26 -22 38 -13", 0, 0xFFFFFFB0, 1.8f); } static const Stop pearl[] = {{0.f, 0xFFFFFFFF}, {.6f, 0xFFE3EFFF}, {1.f, 0xE2A8C4FF}}; c.ball({0, 0}, 8, pearl, {-.35f, -.4f}, 1.25f); }
+static void vine(Canvas& c) { c.shape("M0 0C7 14 -7 30 0 46Q3 54 0 62", 0, 0x4E9A5BFF, 3.4f); c.shape("M-1 0C6 14 -8 30 -1 46", 0, 0xB6E3B4A0, 1.1f); for (auto [y, d] : {std::pair{12.f, 28.f}, {26.f, 152.f}, {41.f, 20.f}}) leaf(c, {0, y}, d, .40f); }
+static void blossom(Canvas& c, const BellLook& l) {
+  Pt m{0, 52}; auto ring = [&](int n, float turn, float in, float L, float w, const Stop (&s)[2]) { for (int i = 0; i < n; ++i) { float d = turn + 360.f / float(n) * float(i); c.push(m, 1, d); c.shape(std::format("M0 {}C{} {} {} {} 0 {}C{} {} {} {} 0 {}Z", -in, -w, -in - L * .28f, -w * .9f, -in - L * .90f, -in - L, w * .9f, -in - L * .90f, w, -in - L * .28f, -in), s, -in - L, -in); c.line({0, -in - 4}, {0, -in - L * .62f}, 0xFFFFFF70, 1.2f); c.pop(); } };
+  static const Stop rose[] = {{0.f, 0xF27FB2FF}, {1.f, 0xFFD6E6FF}}, lilac[] = {{0.f, 0xB59AF2FF}, {1.f, 0xEDE3FFFF}}, blush[] = {{0.f, 0xFFA9CBFF}, {1.f, 0xFFF1F6FF}}; ring(9, 0, 9, 49, 17, rose); ring(9, 20, 9, 40, 14, lilac); ring(12, 8, 9, 27, 9, blush);
+  c.circle(m, 20.5f, l.hot ? 0xFFFFFFFF : 0xFFF8FBFF); c.ring(m, 20.5f, 0xF2B544FF, 2.2f); for (int i = 0; i < 16; ++i) { float a = kPi2 * float(i) / 16; c.circle({m.x + 24 * std::cos(a), m.y + 24 * std::sin(a)}, 1.7f, 0xF7C95CFF); } constexpr uint32_t ink = 0xB02E6CFF; if (l.playing) { c.fill({-8, 43, 6, 18}, 3, ink); c.fill({2, 43, 6, 18}, 3, ink); } else c.shape("M-6 42Q-6 40 -4 41L10 50.5Q12 52 10 53.5L-4 63Q-6 64 -6 62Z", ink); }
+static void pendant(Canvas& c, float deg) { static const Stop pearl[] = {{0.f, 0xFFFFFFFF}, {.6f, 0xFFDCEBFF}, {1.f, 0xD98FB4FF}}; c.push({0, 8}, 1, deg); c.line({0, 60}, {0, 98}, 0xE9A9C6FF, 1.6f); c.ball({0, 93}, 3.2f, pearl, {-.35f, -.4f}, 1.25f); c.shape("M0 97C6 104 6 112 0 112C-6 112 -6 104 0 97Z", pearl, 97, 112); c.pop(); }
 static constexpr float kMid = kBellW / 2, kHang = kKnot + 10, kLate = .55f, kLast = 1.4f, kSway[] = {2.2f, 9, 9};  // panglica, clopotul și limba lui: cât se leagănă și cu cât întârzie una după alta
 void draw_bell(Canvas& c, const Theme& t, const BellLook& l, BellPart q) {
   float a = std::clamp(l.swing, 0.f, 1.f), x = kPi2 * l.time / kTurn; auto at = [&](int i, float late) { return a * kSway[i] * std::sin(x - late); }; bool all = q == BellPart::All;
-  if (q == BellPart::Note) { c.glyph(0xEC4F, {0, 0, 28, 28}, 18, 0xFFE7A0FF); return; } if ((all || q == BellPart::Base) && l.playing) c.glow({kMid, 118}, 76, with_alpha(0xFFD25AFF, .36f));
+  if (q == BellPart::Note) { c.glyph(0xEC4F, {0, 0, 28, 28}, 18, garden(t) ? 0xD9578FFF : 0xFFE7A0FF); return; } if ((all || q == BellPart::Base) && l.playing) c.glow({kMid, 118}, 76, garden(t) ? 0xFFFFFFB0 : with_alpha(0xFFD25AFF, .36f));
   if (q == BellPart::Base) { c.fill({kMid - 56, 40, 112, 60}, 20, 0x00000001); c.fill({kMid - 62, 90, 124, 90}, 30, 0x00000001); }
-  c.push({kMid, 0}, 1, at(0, 0)); if (all || q == BellPart::Ribbon) ribbon(c); c.push({0, kHang}, 1, at(1, kLate)); if (all || q == BellPart::Tongue) tongue(c, at(2, kLast)); if (all || q == BellPart::Body) bell(c, l); c.pop(); if (all || q == BellPart::Bow) { c.push({0, kKnot}, .92f); bow(c); c.pop(); } c.pop();
-  if (all && l.playing) for (int i = 0; i < 4; ++i) { float z = l.time / 2.6f + i * .25f; z -= std::floor(z); c.glyph(0xEC4F, {kMid + (i % 2 ? 72.f : -72.f) - 14, 150 - z * 104, 28, 28}, 18, with_alpha(0xFFE7A0FF, std::min(1.f, z * 5) * std::min(1.f, (1 - z) * 3))); }
+  c.push({kMid, 0}, 1, at(0, 0)); if (all || q == BellPart::Ribbon) garden(t) ? vine(c) : ribbon(c); c.push({0, kHang}, 1, at(1, kLate)); if (all || q == BellPart::Tongue) garden(t) ? pendant(c, at(2, kLast)) : tongue(c, at(2, kLast)); if (all || q == BellPart::Body) garden(t) ? blossom(c, l) : bell(c, l); c.pop(); if (all || q == BellPart::Bow) { c.push({0, kKnot}, garden(t) ? .80f : .92f); garden(t) ? satin(c) : bow(c); c.pop(); } c.pop();
+  if (all && l.playing) for (int i = 0; i < 4; ++i) { float z = l.time / 2.6f + i * .25f; z -= std::floor(z); c.glyph(0xEC4F, {kMid + (i % 2 ? 72.f : -72.f) - 14, 150 - z * 104, 28, 28}, 18, with_alpha(garden(t) ? 0xD9578FFF : 0xFFE7A0FF, std::min(1.f, z * 5) * std::min(1.f, (1 - z) * 3))); }
   if ((all || q == BellPart::Base) && l.label) label(c, t, l);
 }
 // Legănatul: bucățile se desenează o singură dată, iar mișcarea o face placa video după o formulă. Programul doarme cât cântă clopoțelul.
