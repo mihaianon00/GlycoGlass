@@ -88,7 +88,7 @@ static constexpr UINT kSnap = WM_APP + 1, kTested = WM_APP + 2, kOpen = WM_APP +
   const Settings& view() const { return set.windows ? win_ : set; }  // în modul Windows nimic de-al nostru nu e pornit, dar alegerile rămân
   const Settings& now_set() const { return ed ? ed->settings() : view(); }
   void go(int k) const { PostMessageW(h, kGo, WPARAM(k), 0); }
-  RectI desk() const { float s = scale_at({0, 0}); auto a = work_area_at({0, 0}); return {int(a.x / s), int(a.y / s), int(a.w / s), int(a.h / s)}; }
+  RectI desk() const { float s = scale_at({0, 0}); auto a = demo && !opt.taskbar ? work_area_at({0, 0}) : Dock::area(set); return {int(a.x / s), int(a.y / s), int(a.w / s), int(a.h / s)}; }
   void show() {
     if (!ed && !fr) { bool a = !set.hud_ready || !set.panels_ready; adopt_hud(set, desk()); adopt_panels(set, desk()); bool b = fit_layout(set, today(), desk()), c = fit_screen(set, desk()); if (a || b || c) save_settings(opt.dir, set); }
     if (set.windows) win_ = as_windows(set); auto& s = now_set(); while (ws.size() > s.widgets.size()) ws.pop_back(); while (ws.size() < s.widgets.size()) ws.push_back(std::make_unique<WidgetWindow>(ws.size(), &ev));
@@ -119,7 +119,7 @@ static constexpr UINT kSnap = WM_APP + 1, kTested = WM_APP + 2, kOpen = WM_APP +
   void song() { if (alarm_on()) return; box.toggle(opt.silent ? 0 : now_set().fx.volume); song_shown(); }
   void song_shown() { bool on = box.playing(); if (!on) carol_on_ = false; bell(); for (auto& x : ws) x->song(on, box.part()); if (on) SetTimer(h, 6, 500, nullptr); else KillTimer(h, 6); }
   void wallpaper(bool leaving = false) {  // un proces scurt desenează poza și schimbă fundalul; demo nu atinge fundalul adevărat
-    if (demo) return; if (wall_busy && !leaving) { wall_again = true; return; } auto want = leaving ? std::string() : wall_key(view(), theme_of(set).id), now = wall_now(opt.dir); if (want == now && (want.empty() ? !wall_saved(opt.dir) : wall_saved(opt.dir))) return; wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    if (demo) return; if (wall_busy && !leaving) { wall_again = true; return; } auto want = leaving ? std::string() : wall_key(view(), theme_of(set).id, desk()), now = wall_now(opt.dir); if (want == now && (want.empty() ? !wall_saved(opt.dir) : wall_saved(opt.dir))) return; wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
     auto c = L"\"" + std::wstring(exe) + L"\" --fundal " + (want.empty() ? L"scoate" : wide(want)) + L" \"" + opt.dir.wstring() + L"\""; STARTUPINFOW si{sizeof si}; PROCESS_INFORMATION pi{}; if (!CreateProcessW(nullptr, c.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) return; CloseHandle(pi.hThread); if (leaving) { CloseHandle(pi.hProcess); return; }
     wall_busy = true; std::thread([this, p = pi.hProcess] { WaitForSingleObject(p, 60'000); CloseHandle(p); wall_busy = false; PostMessageW(h, WM_TIMER, 1, 0); }).detach();
   }
@@ -284,8 +284,9 @@ static constexpr UINT kSnap = WM_APP + 1, kTested = WM_APP + 2, kOpen = WM_APP +
     if (!sure && wifi_needs_ask(live.sys, k, on)) { ctl.ask_wifi = true; notch->close(); if (centre) control_again(); else { auto m = monitor_at({0, 0}); auto r = dock->bar().rect(); if (r.w <= 0) r = {m.x + m.w / 2, m.y + m.h, 0, 0}; control(dock->bar().hwnd() ? dock->bar().inner({LONG(r.x + r.w / 2), LONG(r.y + r.h / 2)}) : POINT{r.x, r.y}); } return; }
     (k == RadioKey::Wifi ? live.radio.wifi : live.radio.bluetooth) = on; push(); if (opt.mock()) return; radios([this, k, on] { if (!ask_radio(k, on)) PostMessageW(h, kRadio, 9, 9); });
   }
-  void notices(bool now = false) {  // se citesc numai dacă se vede bara sau centrul și numai când Windows are ceva nou
-    if (opt.mock()) return; if (!now_set().bar.notices || !now_set().bar.on) { live.notices = nullptr; return; } if (fr || !dock || (!now && !dock->bar().shown())) return; auto s = notices_stamp(); int64_t t = int64_t(GetTickCount64()); if (!now && (s == notice_stamp || t - notice_at < 30'000)) return; if (notice_busy.exchange(true)) return; notice_stamp = s; notice_at = t;
+  void notices(bool now = false) {  // se citesc numai dacă se vede bara, centrul sau cadranul și numai când Windows are ceva nou
+    if (opt.mock()) return; if (!now_set().bar.notices || !now_set().bar.on) { live.notices = nullptr; notice_stamp = 0; notice_at = -30'000; return; }  // la întoarcerea din modul Windows se citesc din nou, nu rămâne „Oprit”
+    if (fr || !dock) return; auto& w = dock->watch(); bool seen = dock->bar().shown() || (!ws.empty() && !w.full_screen() && !w.filled(work_area_at({0, 0}))); auto s = notices_stamp(); int64_t t = int64_t(GetTickCount64()); if (!now && !notices_due(seen, s != notice_stamp, t - notice_at)) return; if (notice_busy.exchange(true)) return; notice_stamp = s; notice_at = t;
     std::thread([this] { auto* p = new std::optional<Notices>(ask_notices()); notice_busy = false; if (!PostMessageW(h, kNotices, 0, LPARAM(p))) delete p; }).detach(); }
   void drop(std::vector<uint32_t> ids) { auto v = std::make_shared<Notices>(*live.notices); std::erase_if(*v, [&](auto& n) { return std::find(ids.begin(), ids.end(), n.id) != ids.end(); }); live.notices = v; push(); if (!opt.mock()) std::thread([ids] { ask_drop(ids); }).detach(); }
   ControlData centre_data() const { return {live, set, ctl}; }

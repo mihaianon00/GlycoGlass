@@ -49,7 +49,7 @@ The program is **not digitally signed yet**, so Windows may show “Windows prot
 
 ## How much it uses
 
-Made and tested on Windows 11. It is built to run on Windows 10 too (1809 or later), but it has not been tried on a real Windows 10 computer yet.
+Made on Windows 11 and also tried on a real Windows 10 (22H2, the last version, in a virtual computer): installing, updating, all seven themes, the bars, the alarm, restart and uninstalling. Sound, sleep, Wi-Fi and Bluetooth could not be tried there. It should run from version 1809 on.
 
 Measured on 23 December 2026 on a Windows 11 laptop with a 3072×1920 screen, with made-up data and effects off. Private memory, used only by the program.
 

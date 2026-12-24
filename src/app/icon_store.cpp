@@ -11,7 +11,7 @@
 #include <fstream>
 #include <thread>
 namespace fs = std::filesystem; using Clock = fs::file_time_type::clock;
-struct Head { char tag[4]; int32_t w, h; }; static constexpr char kTag[4] = {'D', 'L', 'I', '1'};
+struct Head { char tag[4]; int32_t w, h; }; static constexpr char kTag[4] = {'D', 'L', 'I', '2'};  // 2: iconițele de pe un pătrat de o culoare sunt aduse la mărimea celorlalte
 fs::path IconStore::file(const std::wstring& key, int px) const { uint64_t n = 14695981039346656037ull; for (wchar_t c : key) { n ^= uint64_t(c); n *= 1099511628211ull; } return dir_ / std::format(L"{:016x}-{}.icn", n, px); }  // numele programului nu ajunge în numele fișierului
 Picture IconStore::get(const std::wstring& key, const std::wstring& source, int px) const {
   auto f = file(key, px); std::error_code e; auto t = fs::last_write_time(f, e); if (e || Clock::now() - t > std::chrono::hours(24 * 7)) return {};

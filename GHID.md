@@ -31,7 +31,7 @@ GlycoGlass pune glicemia ta în mijlocul ecranului, într-un laptop care arată 
 
 Programul e scris în **C++**, nativ pentru Windows, fără biblioteci externe; de aceea e mic și pornește repede.
 
-Îți trebuie: un laptop sau calculator cu Windows 11 și, pentru glicemie, o pagină Nightscout. Programul e făcut să pornească și pe Windows 10 (versiunea 1809 sau mai nouă), dar încă nu a fost încercat pe un calculator cu Windows 10 adevărat. Merge pe orice mărime de ecran, de la laptop mic la monitor lat sau curbat. Fără Nightscout merge tot restul.
+Îți trebuie: un laptop sau calculator cu Windows 11 sau Windows 10 și, pentru glicemie, o pagină Nightscout. Pe Windows 10 a fost încercat pe versiunea 22H2, ultima; de la 1809 în sus ar trebui să meargă la fel. Merge pe orice mărime de ecran, de la laptop mic la monitor lat sau curbat. Fără Nightscout merge tot restul.
 
 ## 2. Instalarea
 

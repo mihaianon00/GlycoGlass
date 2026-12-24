@@ -29,7 +29,10 @@ Dock::Dock(const RunOptions& o, DockEvents e) : opt_(o), store_(o.dir / L"iconit
 Dock::~Dock() { close(); }
 void Dock::close() { if (std::exchange(closing_, true)) return; preview_.close(); menu_.close(); taskbar_.restore(); watch_.reset(); sink_.destroy(); for (auto h : helpers_) CloseHandle(h); helpers_.clear(); }
 void Dock::tray() {  // bara Windows: ascunsă numai cât avem noi bara pe ecran
-  bool may = opt_.demo.empty() || opt_.taskbar; if (!may || !set_.bar.on || !set_.bar.hide_taskbar) { taskbar_.restore(); return; } auto m = monitor_at({0, 0}); if (TopBar::reserves(set_)) m = without_bar(BarSide::Top, m, int(kTopH * scale_at({0, 0}))); if (set_.bar.hide == BarHide::Never) m = without_bar(set_.bar.side, m, int((kBarH + BarWindow::margin(set_) + 6) * scale_at({0, 0}))); taskbar_.hide(m);
+  bool may = opt_.demo.empty() || opt_.taskbar; if (!may || !set_.bar.on || !set_.bar.hide_taskbar) { taskbar_.restore(); return; } taskbar_.hide(area(set_));
+}
+RectI Dock::area(const Settings& s) {  // locul liber al temei, cu bara Windows ascunsă; cunoscut și înainte să fie ascunsă, ca panourile să nu se mute după pornire
+  auto m = monitor_at({0, 0}); if (!s.bar.on || !s.bar.hide_taskbar) return work_area_at({0, 0}); if (TopBar::reserves(s)) m = without_bar(BarSide::Top, m, int(kTopH * scale_at({0, 0}))); if (s.bar.hide == BarHide::Never) m = without_bar(s.bar.side, m, int((kBarH + BarWindow::margin(s) + 6) * scale_at({0, 0}))); return m;
 }
 void Dock::set(const Settings& s, bool editing) {
   bool pins = s.bar.pins != set_.bar.pins || !shown_once_, first = !shown_once_; set_ = s; editing_ = editing; shown_once_ = true; tray(); bar_.set(s, taskbar_.hidden_by_us());
@@ -93,7 +96,7 @@ void Dock::cell_menu(Cell c, POINT p) {
   if (!a.windows.empty()) { r.push_back({L"", nullptr, 0, false, true}); r.push_back({a.windows.size() > 1 ? ro::kCloseAll : ro::kCloseWindow, [w = a.windows] { for (auto h : w) PostMessageW(h, WM_CLOSE, 0, 0); }, 0xE8BB, false, false, true}); } if (editing_) { std::erase_if(r, [](auto& x) { return x.text == ro::kPin || x.text == ro::kUnpin; }); } pop(p, std::move(r));
 }
 void Dock::bar_menu(POINT p) {
-  std::vector<MenuRow> r; if (!editing_) { r.push_back({ro::kEditBar, [this] { ev_.edit(); }, 0xE70F}); if (ev_.gallery) r.push_back({ro::kPickTheme, ev_.gallery, 0xE790}); if (ev_.to_windows) r.push_back({ro::kToWindows, ev_.to_windows, 0xE7F4}); } r.push_back({ro::kTrayShow, [this] { peek(); }, 0xE70E}); if (!taskbar_.hidden_by_us()) r.pop_back(); if (!editing_) r.push_back({ro::kHideFigures, [this] { ev_.change([](Settings& s) { s.bar.discreet ^= true; }); }, 0xED1A, set_.bar.discreet}); r.push_back({ro::kTaskManager, [] { launch_app(L"taskmgr.exe"); }, 0xE9D9}); r.push_back({ro::kWinSettings, [] { open_uri(L"ms-settings:"); }, 0xE713});
+  std::vector<MenuRow> r; if (!editing_) { r.push_back({ro::kEditBar, [this] { ev_.edit(); }, 0xE70F}); if (ev_.gallery) r.push_back({ro::kPickTheme, ev_.gallery, 0xE790}); if (ev_.to_windows) r.push_back({ro::kToWindows, ev_.to_windows, 0xE7F4}); } r.push_back({ro::kTrayShow, [this] { peek(); }, 0xE70E}); if (!taskbar_.hidden_by_us()) r.pop_back(); if (!editing_) r.push_back({ro::kHideFigures, [this] { ev_.change([](Settings& s) { s.bar.discreet ^= true; }); }, 0xE7B3, set_.bar.discreet}); r.push_back({ro::kTaskManager, [] { launch_app(L"taskmgr.exe"); }, 0xE9D9}); r.push_back({ro::kWinSettings, [] { open_uri(L"ms-settings:"); }, 0xE713});
   r.push_back({L"", nullptr, 0, false, true}); r.push_back({ro::kExit, [this] { ev_.quit(); }, 0xE711, false, false, true}); pop(p, std::move(r));
 }
 void Dock::item(BarItem i, int part) {

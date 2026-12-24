@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "app/sign.h"
+#include "core/settings.h"
 #include "ui/palette.h"
 #include "app/christmas.h"
 #include "app/glass.h"
@@ -54,3 +55,6 @@ void write_name(std::vector<uint32_t>& px, int W, int H, const std::string& id) 
   else if (L->kind == Ink::Glass) { Pt m{ex + 19, my + 2}; c.glow(m, 26, with_alpha(L->b << 8 | 255, .30f)); c.ring(m, 14, 0xFFFFFF50, 3.4f); c.arc(m, 14, .64f, .52f, L->b << 8 | 255, 3.4f); c.shape("M0 0", 0); c.push({m.x, m.y + 1}, .5f); c.shape("M0 -11C5 -3 9 1 9 6C9 11 5 14 0 14C-5 14 -9 11 -9 6C-9 1 -5 -3 0 -11Z", 0xFFFFFFF0); c.pop(); }
   auto v = c.pixels(); for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) px[size_t(Y + y) * W + X + x] = v[size_t(y) * w + x] | 0xFF000000;
 }
+RectF name_place(float h) { float k = h / 960; return {60 * k, 72 * k, 410 * k, 62 * k}; }
+bool name_fits(const std::string& id, Therapy t, RectI a) {
+  auto n = name_place(float(a.h)); for (auto& w : make_layout(layout_key(find_theme(id)), t, a)) if (w.id != "hud" && n.x < float(w.rc.x + w.rc.w) && float(w.rc.x) < n.x + n.w && n.y < float(w.rc.y + w.rc.h) && float(w.rc.y) < n.y + n.h) return false; return true; }

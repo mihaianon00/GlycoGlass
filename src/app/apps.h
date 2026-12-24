@@ -2,6 +2,7 @@
 #pragma once
 #include "core/geometry.h"
 #include "core/settings.h"
+#include <functional>
 #include <windows.h>
 #include <filesystem>
 #include <span>
@@ -30,3 +31,4 @@ void show_window(HWND);
 struct Picture { int w = 0, h = 0; std::vector<uint32_t> px; bool empty() const { return px.empty(); } };  // BGRA premultiplicat
 Picture app_icon(const std::wstring& target, HWND window, int px);
 Picture picture_of(HBITMAP); Picture without_frame(Picture);  // scoate iconița de 48 din rama goală pusă de Windows
+Picture plate_fit(Picture, const std::function<Picture(int)>& bigger);  // pe Windows 10 iconițele Microsoft stau pe un pătrat de o culoare, cu semnul foarte mic sau lipit de margine: îl aducem la mărimea celorlalte

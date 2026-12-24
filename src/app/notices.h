@@ -12,6 +12,7 @@ inline constexpr size_t kMostNotices = 40;
 std::optional<Notices> read_notices();  // cele mai noi primele; gol = Windows nu dă voie. Încet: de pe alt fir
 void drop_notices(const std::vector<uint32_t>&);
 std::string pack_notices(const std::optional<Notices>&); std::optional<Notices> unpack_notices(const std::string&);  // între ajutor și program, direct din memorie în memorie
+constexpr bool notices_due(bool seen, bool changed, int64_t since_ms) { return seen && changed && since_ms >= 30'000; }  // seen: omul vede bara, centrul sau cadranul de pe birou
 uint64_t notices_stamp();               // se schimbă când apare ceva nou; ieftin, nu citește nimic
 std::map<std::wstring, int> count_by_app(const Notices&);
 std::wstring badge_text(int);           // „9+” peste nouă

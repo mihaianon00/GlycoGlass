@@ -32,7 +32,7 @@ std::span<const Backdrop> backdrops() { static const Backdrop v[] = {{"curent", 
 const Backdrop* find_backdrop(const std::string& id) { for (auto& b : backdrops()) if (id == b.id) return &b; return nullptr; }
 std::string backdrop_for(const Settings& s, const std::string& theme) { if (!s.look.backdrop) return {}; if (find_backdrop(s.look.picture)) return s.look.picture; return theme == "craciun" ? "iarna" : theme == "spatial" || theme == "flori" || theme == "jungla" || theme == "copii" || theme == "jucatori" ? theme : "curent"; }
 static constexpr char kNamed[] = "+GlycoGlass-1";  // cifra crește când schimbăm desenul numelui
-std::string wall_key(const Settings& s, const std::string& theme) { auto b = backdrop_for(s, theme); if (b.empty()) return b; if (s.look.name) b += kNamed; if (auto p = palette_id(palette_of(s)); !p.empty()) b += "~" + p; return b; }
+std::string wall_key(const Settings& s, const std::string& theme, RectI screen) { auto b = backdrop_for(s, theme); if (b.empty()) return b; if (s.look.name && name_fits(theme, s.therapy, screen)) b += kNamed; if (auto p = palette_id(palette_of(s)); !p.empty()) b += "~" + p; return b; }
 std::string key_backdrop(const std::string& k) { return k.substr(0, k.find_first_of("+~")); }
 std::vector<uint32_t> draw_wall(const std::string& k, int W, int H) { auto was = palette_now(); auto t = k.find('~'); use_palette(t == k.npos ? Palette{} : palette_from(k.substr(t + 1))); auto id = key_backdrop(k); auto v = draw_backdrop(id, W, H); if (k.find('+') != k.npos) write_name(v, W, H, id); use_palette(was); return v; }
 std::vector<uint32_t> draw_backdrop(const std::string& id, int W, int H) {

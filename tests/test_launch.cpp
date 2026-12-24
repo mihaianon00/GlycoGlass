@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "check.h"
+#include <fstream>
+#include <filesystem>
 #include "core/language.h"
 #include "core/launch_model.h"
 static std::vector<LaunchApp> some() { std::vector<LaunchApp> v; for (auto [n, t] : {std::pair{L"Știri", L"a!stiri"}, {L"Google Chrome", L"Chrome"}, {L"WhatsApp", L"wa!App"}, {L"Visual Studio Code", L"code"}, {L"Calculator", L"calc!App"}, {L"Ceas", L"clock!App"}}) v.push_back({n, t, category_of(n, t)}); sort_apps(v); v[0].pinned = true; return v; }
@@ -19,3 +21,5 @@ TEST(launch_view_keys) { auto v = many(100); CHECK(!v.selected()); v.move(1, 0);
 TEST(launch_real_list) { auto v = installed_apps(); printf("  %zu programe\n", v.size()); CHECK(v.size() > 10); bool files = false; for (auto& a : v) { CHECK(!a.name.empty() && !a.target.empty()); files |= a.target == kOurFiles; } CHECK(files); }
 TEST(launch_picture) { wchar_t d[300]; if (!GetEnvironmentVariableW(L"DL_SHOTS", d, 300)) return; auto v = many(60); v.icon(L"t0", own_icon("fisiere")); v.icon(L"t1", own_icon("setari")); v.icon(L"t2", own_icon("glicemie")); Canvas c(1536, 960, 1, find_theme("").font); c.fill({0, 0, 1536, 960}, 0, 0x14304AFF); v.hover(v.at(238, 230)); v.draw(c, find_theme("")); CHECK(save_png(std::filesystem::path(d) / "lansator.png", c.pixels(), 1536, 960)); v.type(L"12,5*(3+4)"); Canvas q(1536, 960, 1, find_theme("").font); q.fill({0, 0, 1536, 960}, 0, 0x14304AFF); v.draw(q, find_theme("")); save_png(std::filesystem::path(d) / "lansator-calcul.png", q.pixels(), 1536, 960); }
 TEST(launch_adds_what_is_missing) { std::vector<LaunchApp> v{{L"Știri", L"shell:AppsFolder\\a"}, {L"Joc", L"shell:AppsFolder\\b"}}; add_missing(v, {{L"stiri", L"C:\\d\\stiri.lnk"}, {L"Unealtă", L"C:\\d\\u.cmd"}, {L"UNEALTA", L"C:\\p\\u.lnk"}, {L"", L"C:\\x.lnk"}, {L"gol", L""}}); CHECK(v.size() == 3 && v[2].target == L"C:\\d\\u.cmd"); auto r = read_apps(save_apps(v)); CHECK(r.size() == 3); CHECK(read_apps("Ajutor\thttp://x.ro\nSite\tC:\\d\\site.url\n").size() == 1); }
+TEST(launch_asks_for_icons_after_the_window_exists) {  // văzut pe un Windows 10 adevărat: cu lista de programe știută dinainte și iconițele încă neaduse, rămâneau litere în locul lor
+  std::ifstream f(std::filesystem::path(SRC_DIR) / "src" / "app" / "launcher.cpp", std::ios::binary); std::string x((std::istreambuf_iterator<char>(f)), {}); auto made = x.find("w.create(launcher_title("), first = x.find("give(read_apps("); CHECK(made != x.npos && first != x.npos && made < first); }

@@ -61,8 +61,9 @@ struct Launcher {
   static POINT here() { POINT p; GetCursorPos(&p); return p; }
   explicit Launcher(const RunOptions& o) : opt(o), set(load_settings(o.dir)), th((wear_colors(set), theme_of(set))), mon(monitor_at({0, 0})), s(scale_at({0, 0})), v(mon.w / s, mon.h / s), store(o.dir / L"iconite"), px(icon_step(int(kTile * s))) {
     int bw = std::max(64, mon.w / 8), bh = std::max(40, mon.h / 8); auto small = wallpaper_view(mon, bw, bh); soften(small, bw, bh, std::max(3, bw / 42)); Canvas b(mon.w, mon.h, 1, th.font); b.picture(small.data(), bw, bh, {0, 0, float(mon.w), float(mon.h)}); b.fill({0, 0, float(mon.w), float(mon.h)}, 0, th.bright ? 0x3A1830A8 : 0x06101E78); back = b.pixels(); for (auto& p : back) p |= 0xFF000000;
-    std::ifstream f(o.dir / L"programe.txt", std::ios::binary); std::stringstream t; t << f.rdbuf(); { Recent r(o.dir / L"recente.txt"); r.load(); if (set.look.recent) v.recent(r.items()); } give(read_apps(t.str()));
-    w.create(launcher_title(!o.demo.empty()).c_str(), 0, mon, [this](HWND h, UINT m, WPARAM a, LPARAM b2) { return msg(h, m, a, b2); }); std::thread([h = w.hwnd(), d = o.dir] { auto* p = new std::vector<LaunchApp>(); safely([&] { *p = installed_apps(); }); if (!p->empty()) { std::ofstream q(d / L"programe.txt", std::ios::binary | std::ios::trunc); q << save_apps(*p); } if (!PostMessageW(h, kList, 0, LPARAM(p))) delete p; }).detach();
+    std::ifstream f(o.dir / L"programe.txt", std::ios::binary); std::stringstream t; t << f.rdbuf(); { Recent r(o.dir / L"recente.txt"); r.load(); if (set.look.recent) v.recent(r.items()); }
+    w.create(launcher_title(!o.demo.empty()).c_str(), 0, mon, [this](HWND h, UINT m, WPARAM a, LPARAM b2) { return msg(h, m, a, b2); }); give(read_apps(t.str()));  // după ce există fereastra: ceasul care aduce iconițele îi aparține ei
+    std::thread([h = w.hwnd(), d = o.dir] { auto* p = new std::vector<LaunchApp>(); safely([&] { *p = installed_apps(); }); if (!p->empty()) { std::ofstream q(d / L"programe.txt", std::ios::binary | std::ios::trunc); q << save_apps(*p); } if (!PostMessageW(h, kList, 0, LPARAM(p))) delete p; }).detach();
     draw(1); w.show(true); SetForegroundWindow(w.hwnd()); SetFocus(w.hwnd()); SetTimer(w.hwnd(), kFade, 15, nullptr); SetTimer(w.hwnd(), kBlink, 530, nullptr);
   }
   ~Launcher() { for (auto h : helpers) CloseHandle(h); }

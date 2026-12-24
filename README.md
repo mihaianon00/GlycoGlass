@@ -49,7 +49,7 @@ Programul **nu este încă semnat digital**, așa că Windows poate arăta „Wi
 
 ## Cât consumă
 
-Făcut și încercat pe Windows 11. E construit să meargă și pe Windows 10 (1809 sau mai nou), dar acolo nu a fost încă încercat pe un calculator adevărat.
+Făcut pe Windows 11 și încercat și pe un Windows 10 adevărat (22H2, ultima versiune, într-un calculator virtual): instalarea, actualizarea, toate cele șapte teme, barele, alarma, repornirea și dezinstalarea. Sunetul, repausul, Wi-Fi și Bluetooth nu s-au putut încerca acolo. Ar trebui să meargă de la versiunea 1809 în sus.
 
 Măsurat pe 23 decembrie 2026, pe un laptop cu Windows 11, ecran 3072×1920, cu date inventate și efectele oprite. Cifrele sunt memorie privată, adică folosită numai de program.
 

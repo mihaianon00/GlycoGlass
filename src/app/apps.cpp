@@ -94,8 +94,22 @@ Picture without_frame(Picture p) {
   for (int y = 0; y < n; ++y) for (int x = 0; x < n; ++x) { if (p.px[size_t(y) * n + x] >> 24 < 9) continue; if (x >= a && y >= a && x < a + in && y < a + in) ++body; else if (std::min({x, y, n - 1 - x, n - 1 - y}) < band) ++frame; else return p; }
   if (!frame || !body) return p; Picture q{in, in, {}}; for (int y = 0; y < in; ++y) q.px.insert(q.px.end(), p.px.begin() + (size_t(y) + a) * n + a, p.px.begin() + (size_t(y) + a) * n + a + in); return q;
 }
+struct Plate { bool on = false; RectI ink; uint32_t ground = 0; };
+static Plate plate_of(const Picture& p) {
+  Plate r; int n = p.w; if (n != p.h || n < 24) return r; auto off = [&](uint32_t q) { int d = 0; for (int k : {0, 8, 16}) d = std::max(d, std::abs(int(q >> k & 255) - int(p.px[0] >> k & 255))); return d; };
+  for (int i : {0, n - 1, n * (n - 1), n * n - 1}) if (p.px[size_t(i)] >> 24 < 250 || off(p.px[size_t(i)]) > 12) return r;
+  int x0 = n, y0 = n, x1 = -1, y1 = -1; for (int y = 0; y < n; ++y) for (int x = 0; x < n; ++x) { auto q = p.px[size_t(y) * n + x]; if (q >> 24 < 250) return r; if (off(q) <= 36) continue; x0 = std::min(x0, x); x1 = std::max(x1, x); y0 = std::min(y0, y); y1 = std::max(y1, y); }
+  if (x1 - x0 < 3 || y1 - y0 < 3) return r; r.on = true; r.ink = {x0, y0, x1 - x0 + 1, y1 - y0 + 1}; r.ground = p.px[0]; return r;
+}
+Picture plate_fit(Picture p, const std::function<Picture(int)>& bigger) {
+  auto a = plate_of(p); if (!a.on) return p; int side = std::max(a.ink.w, a.ink.h); bool less = side < p.w * .45f, more = side > p.w * .86f; if (!less && !more) return p;
+  if (less) if (auto q = bigger(256); q.w > p.w) if (auto b = plate_of(q); b.on && std::max(b.ink.w, b.ink.h) < q.w * .45f) { p = std::move(q); a = b; side = std::max(a.ink.w, a.ink.h); }  // mărim din poza mare, ca semnul să rămână clar
+  int n = std::max(8, int(side / (less ? .56f : .66f) + .5f)), fx = a.ink.x + a.ink.w / 2 - n / 2, fy = a.ink.y + a.ink.h / 2 - n / 2; Picture o{n, n, std::vector<uint32_t>(size_t(n) * n, a.ground)};
+  for (int y = 0; y < n; ++y) for (int x = 0; x < n; ++x) if (int sx = x + fx, sy = y + fy; sx >= 0 && sy >= 0 && sx < p.w && sy < p.h) o.px[size_t(y) * n + x] = p.px[size_t(sy) * p.w + sx]; return o;
+}
 static Picture from_icon(HICON i) { ICONINFO f{}; if (!i || !GetIconInfo(i, &f)) return {}; auto p = picture_of(f.hbmColor); if (f.hbmColor) DeleteObject(f.hbmColor); if (f.hbmMask) DeleteObject(f.hbmMask); return p; }
 Picture app_icon(const std::wstring& t, HWND h, int px) {
-  com();  if (!t.empty()) { com_ptr<IShellItemImageFactory> f; HBITMAP b = nullptr; if (SUCCEEDED(SHCreateItemFromParsingName(t.c_str(), nullptr, IID_PPV_ARGS(f.put()))) && SUCCEEDED(f->GetImage({px, px}, SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK, &b))) { auto p = without_frame(picture_of(b)); DeleteObject(b); if (!p.empty()) return p; } }
+  com();  if (!t.empty()) { com_ptr<IShellItemImageFactory> f; auto at = [&](int n) { HBITMAP b = nullptr; Picture p; if (SUCCEEDED(f->GetImage({n, n}, SIIGBF_ICONONLY | SIIGBF_BIGGERSIZEOK, &b))) { p = picture_of(b); DeleteObject(b); } return p; };
+    if (SUCCEEDED(SHCreateItemFromParsingName(t.c_str(), nullptr, IID_PPV_ARGS(f.put())))) if (auto p = plate_fit(without_frame(at(px)), at); !p.empty()) return p; }
   if (h) { DWORD_PTR r = 0; if (!SendMessageTimeoutW(h, WM_GETICON, ICON_BIG, 0, SMTO_ABORTIFHUNG, 100, &r) || !r) r = GetClassLongPtrW(h, GCLP_HICON); return from_icon(HICON(r)); } return {};
 }

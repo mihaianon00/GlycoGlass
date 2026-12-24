@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "check.h"
+#include <filesystem>
+#include <fstream>
 #include "app/bar_view.h"
 #include "app/control_view.h"
 #include "core/strings_ro.h"
@@ -27,3 +29,6 @@ TEST(control_badges) { auto m = count_by_app({{1, L"", L"wa"}, {2, L"", L"wa"}, 
 TEST(control_cell_in_bar) { Snapshot s; Live l; l.snap = &s; Settings set; auto has = [&] { auto p = plan_bar(set, {}, l, 1536); for (auto& c : p.cells) if (c.kind == CellKind::Control) return true; return false; }; CHECK(has()); set.bar.control = false; CHECK(!has()); }
 TEST(control_pictures) { CtlRig r; r.save("centru.png"); r.st.ask_wifi = true; r.save("centru-wifi.png"); CHECK(true); }
 TEST(control_notices_travel_whole) { Notices v{{5, L"Știri", L"a!b", L"Titlu\tcu tab", L"rând\nnou", 123456789012}, {6, L"", L"", L"x", L"", 1}}; auto q = unpack_notices(pack_notices(v)); CHECK(q.has_value()); if (q && q->size() == 2) { CHECK((*q)[0].app == L"Știri" && (*q)[0].ms == 123456789012); CHECK((*q)[0].title == L"Titlu cu tab" && (*q)[0].text == L"rând nou"); CHECK((*q)[1].text.empty()); } else CHECK(false); CHECK(!unpack_notices(pack_notices({}))); CHECK(!unpack_notices("")); CHECK(unpack_notices("da\n1\t2\tabc\n\n\t\t\t\t\t\n")->size() == 1); }
+TEST(control_notices_follow_the_desktop_too) {  // cu barele ascunse, „Mesaje” de pe cadran rămânea cu numărul vechi, iar după modul Windows scria „Oprit”
+  CHECK(notices_due(true, true, 30'000)); CHECK(!notices_due(false, true, 90'000)); CHECK(!notices_due(true, false, 90'000)); CHECK(!notices_due(true, true, 29'999));
+  std::ifstream f(std::filesystem::path(SRC_DIR) / "src" / "app" / "main.cpp", std::ios::binary); std::string x((std::istreambuf_iterator<char>(f)), {}); auto at = x.find("void notices(bool now"); CHECK(at != x.npos); auto body = x.substr(at, 1200); CHECK(body.find("notice_stamp = 0") != body.npos); CHECK(body.find("!ws.empty()") != body.npos); }

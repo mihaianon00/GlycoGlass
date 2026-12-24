@@ -16,7 +16,7 @@ struct DockEvents { std::function<void()> assistant;
 // Leagă bara de ferestre, de bara Windows, de meniuri și de miniaturi.
 class Dock {
  public:
-  Dock(const RunOptions&, DockEvents); ~Dock(); Dock(const Dock&) = delete;
+  Dock(const RunOptions&, DockEvents); ~Dock(); static RectI area(const Settings&); Dock(const Dock&) = delete;
   void set(const Settings&, bool editing); void live(const Live&); void display_changed(); void keep() { if (!peeking_ && taskbar_.hidden_by_us()) tray(); } void close(); void hold(bool on) { bar_.hold(on); } void check_assistant();
   DesktopWatch& watch() { return *watch_; } BarWindow& bar() { return bar_; } const std::vector<BarApp>& apps() const { return apps_; } std::wstring front_name() const { for (auto& a : apps_) if (a.active) return a.name; return {}; } bool assistant_ok() const { return assistant_ok_; } void open_assistant(); static bool open_uri(const wchar_t*); void start(const std::wstring& target);  // pornește programul sau îl aduce în față
  private:
