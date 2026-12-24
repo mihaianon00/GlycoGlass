@@ -30,7 +30,7 @@ static const wchar_t* trend_word(const Snapshot& s) {
   return t <= Trend::SingleUp ? ro::kRisingFast : t == Trend::FortyFiveUp ? ro::kRising : t == Trend::Flat ? ro::kSteady : t == Trend::FortyFiveDown ? ro::kFallingSlow : ro::kFallingWord;
 }
 PieceText piece_text(PieceKind k, const Snapshot& s, const Settings& set, int64_t now) {
-  PieceText p{L"", piece_name(k)}; const Reading* r = s.last24h.empty() ? nullptr : &s.last24h.back(); auto f = r ? freshness(r->t_ms, now) : Freshness::Stale; bool stale = f == Freshness::Stale; auto& e = s.extras;
+  PieceText p{L"", piece_name(k)}; const Reading* r = s.last24h.empty() ? nullptr : &s.last24h.back(); auto f = freshness_of(s, now); bool stale = f == Freshness::Stale; auto& e = s.extras;
   auto unit = [&](const std::optional<double>& v, int dec, const wchar_t* u, const wchar_t* none, bool needs_fresh) { return v && !(needs_fresh && stale) ? number_ro(*v, dec) + u : std::wstring(none); };
   auto age = [&](const std::optional<int64_t>& v, const wchar_t* none) { return v ? minutes_text(now - *v) : std::wstring(none); };
   switch (k) {
@@ -62,6 +62,7 @@ std::wstring banner_text(const Widget& w, const Snapshot& s, const Settings& set
   auto it = std::find_if(set.widgets.begin(), set.widgets.end(), [](auto& x) { return std::any_of(x.pieces.begin(), x.pieces.end(), [](auto& p) { return p.kind == Value || p.kind == Ring || p.kind == Hud; }); }); if (it == set.widgets.end()) it = set.widgets.begin();
   if (it == set.widgets.end() || it->id != w.id) return {};
   std::vector<std::wstring> v; if (l.guard_lost) v.push_back(ro::kNoGuard); if (s.demo) v.push_back(ro::kDemo);
+  if (!l.guard_lost && s.clock == ClockState::Doubt) v.push_back(ro::kClockDoubt); else if (!l.guard_lost && s.clock == ClockState::Fixed) v.push_back(ro::kClockWrong + minutes_text(std::llabs(s.clock_off)));
   if (!set.alarms.very_low.on) v.push_back(ro::kAlarmOff); else if (!set.alarms.very_low.sound) v.push_back(ro::kAlarmMute); if (set.hide_stale_warning) v.push_back(ro::kStaleOff);
   if (!l.guard_lost && !s.demo) { if (s.source == FetchStatus::SecretRejected || s.source == FetchStatus::Denied) v.push_back(ro::kKeyBad); else if (s.source == FetchStatus::BadResponse) v.push_back(ro::kBad); else if (s.source == FetchStatus::Offline && s.fresh != Freshness::Fresh) v.push_back(ro::kOffline); }
   std::wstring r; for (auto& x : v) r += (r.empty() ? L"" : L" · ") + x; return r;
@@ -74,8 +75,8 @@ static uint32_t state_color(int v, const Settings& s, const Theme& t) { return v
 Glance glance(const Snapshot& s, const Settings& set, const Theme& t, bool lost, bool hidden, int64_t now) {
   Glance g; g.color = t.ink; if (lost) g.warn = ro::kNoAlarms; else if (!set.alarms.very_low.on) g.warn = ro::kNoAlarms; else if (s.source == FetchStatus::SecretRejected || s.source == FetchStatus::Denied) g.warn = ro::kKeyBad;
   if (s.last24h.empty()) { g.none = true; g.value = ro::kNoData; return g; } if (hidden) { g.value = ro::kHidden; return g; }
-  auto& r = s.last24h.back(); auto f = freshness(r.t_ms, now); g.value = format_value(r.mgdl, set.mmol); g.struck = f == Freshness::Stale; g.old = f != Freshness::Fresh; g.color = state_color(r.mgdl, set, t); g.age = minutes_text(now - r.t_ms);
-  if (g.struck) { g.color = with_alpha(t.ink, .8f); if (g.warn.empty()) g.warn = ro::kNoData; return g; } if (g.old && g.warn.empty() && !set.hide_stale_warning) g.warn = ro::kOldWord; if (s.delta) g.delta = delta_text(*s.delta, set.mmol); g.trend = r.trend == Trend::Unknown ? -1 : int(r.trend); return g;
+  auto& r = s.last24h.back(); auto f = freshness_of(s, now); g.value = format_value(r.mgdl, set.mmol); g.struck = f == Freshness::Stale; g.old = f != Freshness::Fresh; g.color = state_color(r.mgdl, set, t); g.age = minutes_text(now - r.t_ms);
+  if (g.struck) { g.color = with_alpha(t.ink, .8f); if (g.warn.empty()) g.warn = s.clock == ClockState::Doubt ? ro::kClockWord : ro::kNoData; return g; } if (g.old && g.warn.empty() && !set.hide_stale_warning) g.warn = ro::kOldWord; if (g.warn.empty() && s.clock == ClockState::Fixed) g.warn = ro::kClockWord; if (s.delta) g.delta = delta_text(*s.delta, set.mmol); g.soon = L"15′: " + (s.predict ? format_value(*s.predict, set.mmol) : std::wstring(L"–")); g.soon_color = !s.predict || (*s.predict >= set.target_lo && *s.predict <= set.target_hi) ? t.ink : state_color(*s.predict, set, t); g.trend = r.trend == Trend::Unknown ? -1 : int(r.trend); return g;
 }
 static void draw_graph(Canvas& c, RectF r, const Piece& p, const Snapshot& s, const Settings& set, const Theme& t, int64_t now) {
   double hours = option(p, "hours", 4, 1, 24); float width = float(option(p, "line", 2.6, 1, 6)); int64_t t0 = now - int64_t(hours * 60) * kMinute, t1 = now + int64_t(hours * 60 * .09) * kMinute + 12 * kMinute; int lo = set.target_lo - 15, hi = set.target_hi + 15;
@@ -92,7 +93,7 @@ static void draw_graph(Canvas& c, RectF r, const Piece& p, const Snapshot& s, co
   }
   c.path(v, col, width);
   if (prev) {
-    Pt q{X(prev->t_ms), Y(prev->mgdl)}; if (freshness(prev->t_ms, now) != Freshness::Stale) { if (s.predict) for (int i = 1; i <= 5; ++i) { int64_t m = prev->t_ms + i * 3 * kMinute; float y = q.y + (Y(std::clamp(*s.predict, lo, hi)) - q.y) * i / 5.f; float x = X(m); if (x - q.x > 5) c.ring({x, y}, 2.2f, with_alpha(t.ink, .75f - i * .1f), 1.1f); } c.circle(q, width + 3.2f, 0xFFFFFFFF); c.circle(q, width + 1.4f, state_color(prev->mgdl, set, t)); }
+    Pt q{X(prev->t_ms), Y(prev->mgdl)}; if (freshness_of(s, now) != Freshness::Stale) { if (s.predict) for (int i = 1; i <= 5; ++i) { int64_t m = prev->t_ms + i * (now + 15 * kMinute - prev->t_ms) / 5; float y = q.y + (Y(std::clamp(*s.predict, lo, hi)) - q.y) * i / 5.f; float x = X(m); if (x - q.x > 5) c.ring({x, y}, 2.2f, with_alpha(t.ink, .75f - i * .1f), 1.1f); } c.circle(q, width + 3.2f, 0xFFFFFFFF); c.circle(q, width + 1.4f, state_color(prev->mgdl, set, t)); }
   }
   c.unclip();
 }

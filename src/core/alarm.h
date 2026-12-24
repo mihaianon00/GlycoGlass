@@ -20,13 +20,14 @@ const AlarmRule* rule_for(const AlarmConfig&, AlarmKind);
 class AlarmEngine {
  public:
   explicit AlarmEngine(AlarmConfig c) : cfg_(c) {}
-  AlarmState tick(std::span<const Reading> h, int64_t now_ms);
+  AlarmState tick(std::span<const Reading> h, int64_t now_ms, bool trusted = true);  // trusted = false: nu știm cât de vechi sunt valorile
   void snooze(int64_t now_ms, int minutes = 0);  // 0 = cât scrie în reguli; foarte scăzută: cel mult 15
   void set_config(AlarmConfig c) { cfg_ = c; }
+  void clock_moved(int64_t by_ms);  // ceasul a fost potrivit: amânările și sunetul își păstrează durata adevărată
   void hold_no_data(int64_t until_ms);  // după pornire sau trezire: întâi încearcă să citească
 
  private:
-  AlarmKind decide(std::span<const Reading> h, int64_t now_ms) const;
+  AlarmKind decide(std::span<const Reading> h, int64_t now_ms, bool trusted) const;
   AlarmConfig cfg_;
   AlarmState st_;
   int64_t first_tick_ = -1, no_data_after_ = 0, snooze_until_ = 0;

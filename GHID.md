@@ -27,7 +27,7 @@ Tot ce poate face programul, pe înțelesul oricui. Pozele au date inventate.
 
 GlycoGlass pune glicemia ta în mijlocul ecranului, într-un laptop care arată frumos și curat. O citește din pagina ta Nightscout, te anunță când scade sau crește și îți pune la îndemână un buton de ajutor.
 
-> **Nu este aparat medical și nu îți spune ce doză să iei.** Lasă pornite alarmele senzorului, ale telefonului și ale pompei. Cu laptopul închis, adormit sau fără internet, programul nu te poate anunța. Mai multe în [NORME.md](NORME.md).
+> **Program experimental. Nu este dispozitiv medical și nu îți spune ce doză să iei.** Vine fără garanții, pe propria răspundere. Citește [avertizarea](AVERTIZARE.md). Lasă pornite alarmele senzorului, ale telefonului și ale pompei. Cu laptopul închis, adormit sau fără internet, programul nu te poate anunța. Mai multe în [NORME.md](NORME.md).
 
 Programul e scris în **C++**, nativ pentru Windows, fără biblioteci externe; de aceea e mic și pornește repede.
 
@@ -58,6 +58,10 @@ Sus, în dreapta, alegi **română** sau **engleză**. Programul te întreabă c
 
 ![Bine ai venit](img/pornire-1.jpg)
 
+**Avertizarea.** Șase puncte de citit: program experimental, nu e dispozitiv medical, nu lua decizii medicale după el, nu te baza pe alarmele lui, pe propria răspundere, fără legătură cu producătorii. Fără acordul tău, programul nu merge mai departe. O găsești oricând în **Setări → Date → Avertizare**.
+
+![Avertizarea](img/avertizare.jpg)
+
 **Cum iei insulina.** Stilouri, pompă sau fără insulină. Ecranul se aranjează după răspuns.
 
 ![Cum iei insulina](img/pornire-2.jpg)
@@ -70,7 +74,7 @@ Sus, în dreapta, alegi **română** sau **engleză**. Programul te întreabă c
 
 ![Cifrele și ținta](img/pornire-4.jpg)
 
-**Când te anunț.** Alarmele obișnuite sunt deja puse. Le poți asculta și schimba. Aici confirmi că ai înțeles că programul nu e aparat medical.
+**Când te anunț.** Alarmele obișnuite sunt deja puse. Le poți asculta și schimba.
 
 ![Alarmele](img/pornire-5.jpg)
 
@@ -114,7 +118,7 @@ Fiecare temă poate purta alte culori: **ale temei, calde, reci, moderne** (cu s
 
 ![Culorile](img/culori.jpg)
 
-Tot din Teme alegi fundalul, efectele (fiecare se oprește separat) și dacă numele apare pe ecran. Efectele se opresc singure la alarmă și pe ecran complet; pe baterie merg mai încet și le poți opri de tot. Din **Iconițe** alegi unul din cele 12 seturi de iconițe sau le lași pe cele originale.
+Tot din Teme alegi fundalul, efectele (fiecare se oprește separat) și dacă numele apare pe ecran. Fundalul ales rămâne numai la tema în care l-ai ales; celelalte și-l păstrează pe al lor. Apasă din nou pe el și revine cel al temei. Efectele se opresc singure la alarmă și pe ecran complet; pe baterie merg mai încet și le poți opri de tot. Din **Iconițe** alegi unul din cele 12 seturi de iconițe sau le lași pe cele originale.
 
 ### Spațial
 
@@ -153,7 +157,9 @@ La Copii, Flori, Crăciun și Jucători, bara de sus și notch-ul poartă haina 
 
 Apare un cartonaș peste orice fereastră. „Foarte scăzută” sună imediat; celelalte sună dacă nu răspunzi în 2 minute. Alarma arată și sună **la fel în toate temele**. O poți amâna; cea foarte scăzută, cel mult 15 minute. Dacă vrei să oprești de tot „Foarte scăzută”, programul te întreabă încă o dată.
 
-La glicemie mică te ajută cu pașii cunoscuți: 15 g de carbohidrați rapizi, așteaptă 15 minute, verifică din nou. Dacă nu are o valoare nouă, nu îți spune niciodată „gata”.
+La glicemie mică te ajută cu pașii cunoscuți: 15 g de carbohidrați rapizi, așteaptă 15 minute, verifică din nou. „Gata” apare numai după o valoare măsurată la sfârșitul celor 15 minute și numai cu alarma stinsă; altfel scrie „Aștept o valoare nouă”.
+
+**Estimarea „15′”** arată unde ar ajunge glicemia peste 15 minute dacă ar merge la fel ca până acum. E un calcul simplu, experimental: nu știe de mâncare, insulină sau mișcare. Când valoarea e veche, când cifrele sunt împrăștiate sau când tocmai s-a schimbat sensul, scrie „–” în loc să ghicească.
 
 ## 7. Butonul Ajutor
 
@@ -173,6 +179,8 @@ Butonul roșu e în toate temele; la Copii e unul mare. Merge și cu `Ctrl + Alt
 - **Notificare (ntfy)**: gratuit, fără cont. Omul tău instalează aplicația ntfy și scanează codul de pe ecran.
 - **Telegram**: prin botul tău. Programul îți arată numele persoanei găsite; verifică să fie cea bună.
 - **Serviciul meu**: orice adresă a ta care primește mesaje.
+
+Dacă pornești și **„Trimite și când nu răspund la alarmă”**: la o glicemie mică la care nu răspunde nimeni, pleacă cel mult trei mesaje, la câte un sfert de oră. Dacă unul nu ajunge, programul încearcă din nou după un minut, apoi mai rar. Mesajul „a trecut” pleacă numai când alarma s-a stins și au venit două valori bune, noi, la cel puțin 4 minute una de alta. Funcția e experimentală: mesajul poate întârzia sau poate să nu ajungă.
 
 ![Cui se trimite](img/ajutor-setari.jpg)
 
@@ -263,7 +271,7 @@ Tac la alarmă, când glicemia e mică, în joc și pe tot ecranul. Între două
 
 - **Barele** de sus și de jos apar împreună când duci mouse-ul la marginea de sus sau de jos și se ascund imediat ce îl iei. La pornire se arată singure 5 secunde. Dacă le vrei altfel, alege din **Setări → Bară → Când stă bara la vedere**: „Mereu”, „Când nu e acoperită” sau „Numai la mouse”. Bara poate sta pe orice latură.
 - **Oprirea calculatorului**: butonul ⏻ din colțul din dreapta sus, lângă ceas. De acolo îl pui în repaus, îl repornești, îl oprești, îl blochezi sau ieși din cont, fără să treci prin Windows. Înainte de repornire și oprire te întreabă o dată. Cât calculatorul doarme sau e oprit, alarmele de pe el nu merg: lasă-le pornite pe cele ale telefonului.
-- **Notch-ul** de sus arată ora, bateria și muzica. Vii cu mouse-ul și se deschide: Acum, Raft (ții fișiere la îndemână), Copiate, Azi, Control.
+- **Notch-ul** de sus arată glicemia, estimarea peste 15 minute („15′: 130”), ora, bateria și muzica. Ce apare alegi din **Setări → Notch**. Vii cu mouse-ul și se deschide: Acum, Raft (ții fișiere la îndemână), Copiate, Azi, Control. Când o pagină ocupă tot ecranul, se micșorează și rămân glicemia, estimarea, bateria și ceasul. La un calculator de birou, bateria nu apare nicăieri.
 
 ![Notch-ul](img/notch.jpg)
 
@@ -318,6 +326,7 @@ Tasta Windows și `Alt + Tab` rămân ale Windows-ului.
 
 - **Nu apare glicemia.** Apasă pe mijlocul inelului sau intră în Setări → Date → Încearcă. Mesajul spune ce nu e bine: internetul, adresa sau cheia.
 - **„Fără date”.** Verifică senzorul, telefonul și pagina Nightscout.
+- **„Ceas greșit”.** Ora laptopului diferă de cea a serverului Nightscout. Programul corectează singur vechimea valorilor, dar potrivește ora din Windows: Setări → Oră și limbă → Sincronizează acum.
 - **Alarma nu se aude.** Verifică volumul laptopului și căștile. Programul scrie „Fără sunet” dacă boxele sunt oprite.
 - **Am legat laptopul la alt monitor.** Panourile se așază singure pentru ecranul nou. Când revii la cel vechi, revin exact cum erau.
 - **Nu văd barele.** Du mouse-ul până la marginea de sus sau de jos a ecranului și ține-l o clipă acolo.

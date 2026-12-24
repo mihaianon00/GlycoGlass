@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "core/runtime.h"
+#include <atomic>
 #include "core/app_name.h"
 #include "core/pipe_name.h"
 #include <shellapi.h>
 #include <shlobj.h>
 #include <vector>
 namespace fs = std::filesystem;
-int64_t utc_now_ms() { FILETIME f; GetSystemTimeAsFileTime(&f); return int64_t((uint64_t(f.dwHighDateTime) << 32 | f.dwLowDateTime) / 10'000) - 11'644'473'600'000; }
+static std::atomic<int64_t> g_clock_off{0}; void set_clock_off(int64_t ms) { g_clock_off = ms; } int64_t utc_now_ms() { return laptop_now_ms() + g_clock_off; }
+int64_t laptop_now_ms() { FILETIME f; GetSystemTimeAsFileTime(&f); return int64_t((uint64_t(f.dwHighDateTime) << 32 | f.dwLowDateTime) / 10'000) - 11'644'473'600'000; }
 RunOptions read_options() {
   RunOptions o; int n = 0; LPWSTR* a = CommandLineToArgvW(GetCommandLineW(), &n);
-  for (int i = 1; i < n; ++i) { std::wstring s = a[i]; if (s == L"--demo" && i + 1 < n) { for (auto c : std::wstring(a[++i])) o.demo += char(c); } else if (s == L"--dir" && i + 1 < n) o.dir = a[++i]; else if (s == L"--fara-sunet") o.silent = true; else if (s == L"--singur") o.alone = true; else if (s == L"--prima-pornire") o.first = true; else if (s == L"--editeaza") o.edit = true; else if (s == L"--ascunde-bara-windows") o.taskbar = true; else if (s == L"--sistem-real") o.system = true; else if (s == L"--ecran" && i + 1 < n) for (auto c : std::wstring(a[++i])) o.screen += char(c); }
+  for (int i = 1; i < n; ++i) { std::wstring s = a[i]; if (s == L"--demo" && i + 1 < n) { for (auto c : std::wstring(a[++i])) o.demo += char(c); } else if (s == L"--dir" && i + 1 < n) o.dir = a[++i]; else if (s == L"--fara-sunet") o.silent = true; else if (s == L"--singur") o.alone = true; else if (s == L"--prima-pornire") o.first = true; else if (s == L"--editeaza") o.edit = true; else if (s == L"--ascunde-bara-windows") o.taskbar = true; else if (s == L"--sistem-real") o.system = true; else if (s == L"--fara-baterie") o.desktop = true; else if (s == L"--ecran" && i + 1 < n) for (auto c : std::wstring(a[++i])) o.screen += char(c); }
   LocalFree(a);
   if (o.dir.empty()) { PWSTR p = nullptr; if (o.demo.empty() && SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &p))) o.dir = fs::path(p) / kStoreName; else o.dir = fs::temp_directory_path() / (std::wstring(kStoreName) + L"-demo"); CoTaskMemFree(p); }
   return o;

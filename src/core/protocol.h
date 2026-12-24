@@ -10,8 +10,9 @@
 struct Command { enum Kind { Snooze, TookCarbs, ReloadSettings, Quit, ForgetHistory } kind; };
 struct Snapshot {
   std::vector<Reading> last24h; Freshness fresh = Freshness::Stale; std::optional<int> delta, predict; Extras extras;
-  FetchStatus source = FetchStatus::Offline; AlarmState alarm; std::optional<LowView> low; bool demo = false;
+  FetchStatus source = FetchStatus::Offline; AlarmState alarm; std::optional<LowView> low; bool demo = false; ClockState clock = ClockState::Good; int64_t clock_off = 0;  // cât se adaugă la ceasul laptopului
 };
+inline Freshness freshness_of(const Snapshot& s, int64_t now_ms) { return s.last24h.empty() || s.clock == ClockState::Doubt ? Freshness::Stale : freshness(s.last24h.back().t_ms, now_ms); }  // singurul fel în care se judecă vechimea ultimei valori
 inline constexpr size_t kMaxMessage = 256 * 1024;
 
 std::string encode(const Snapshot&);

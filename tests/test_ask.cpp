@@ -7,9 +7,9 @@
 #include "core/json.h"
 #include "core/strings_ro.h"
 static bool has(const std::string& a, const std::string& b) { return a.find(b) != a.npos; }
-TEST(ask_free_pages) { if (speak_english()) return;
+TEST(ask_free_pages) { if (speak_english()) SKIP();
   auto g = ask_page(AskBy::Google, "ce e insulina activă?", false); CHECK(g == "https://www.google.com/search?udm=50&hl=ro&q=ce%20e%20insulina%20activ%C4%83%3F"); CHECK(ask_page(AskBy::Search, "", false) == "https://www.google.com/?hl=ro"); CHECK(has(ask_page(AskBy::Search, "a&b", true), "safe=active&q=a%26b")); CHECK(ask_page(AskBy::Duck, "ceva", false) == "https://duck.ai/"); CHECK(ask_page(AskBy::Key, "x", false).empty() && ask_page(AskBy::Unset, "x", false).empty()); }
-TEST(ask_call_local_and_cloud) { if (speak_english()) return;
+TEST(ask_call_local_and_cloud) { if (speak_english()) SKIP();
   AssistantSettings a; std::vector<ChatLine> l{{true, "Salut"}}; CHECK(!api_call(a, "", l)); a.model = "gemma3"; auto c = api_call(a, "", l); CHECK(c && c->url == "http://localhost:11434/v1/chat/completions"); CHECK(!has(c->headers, "Authorization")); auto o = *js::object(c->body); CHECK(*js::str(o, L"model") == "gemma3"); auto m = *js::arr(o, L"messages"); CHECK(m.Size() == 2); CHECK(has(*js::str(m.GetObjectAt(0), L"content"), "Nu calcula, nu recomanda")); CHECK(*js::str(m.GetObjectAt(1), L"content") == "Salut");
   a.api = "https://api.exemplu.ro/v1/"; c = api_call(a, "cheie", l); CHECK(c && c->url == "https://api.exemplu.ro/v1/chat/completions" && has(c->headers, "Authorization: Bearer cheie") && !has(c->body, "cheie")); a.api = "http://api.exemplu.ro/v1"; CHECK(!api_call(a, "cheie", l)); a.api = "https://u:p@x.ro/v1"; CHECK(!api_call(a, "", l)); a.api = "https://api.exemplu.ro/v1"; CHECK(!api_call(a, "a\r\nb: c", l));
   a.kind = ApiKind::Anthropic; a.api = "https://api.anthropic.com/v1"; a.model = "claude-opus-5-6"; c = api_call(a, "cheie", l); CHECK(c && c->url == "https://api.anthropic.com/v1/messages" && has(c->headers, "x-api-key: cheie") && has(c->headers, "anthropic-version: 2026-10-21")); o = *js::object(c->body); CHECK(js::str(o, L"system") && js::num(o, L"max_tokens") && !js::num(o, L"temperature")); CHECK(js::arr(o, L"messages")->Size() == 1);

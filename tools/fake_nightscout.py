@@ -4,7 +4,7 @@ python fake_nightscout.py --port 0 --scenario steady ; scenariul poate fi și pr
 import argparse, json, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, unquote
-NAMES = ["steady", "falling", "very_low", "old", "one_minute", "denied", "wrong_secret_public", "html", "no_extras", "hang", "redirect", "echo"]
+NAMES = ["steady", "falling", "very_low", "old", "one_minute", "denied", "wrong_secret_public", "html", "no_extras", "hang", "redirect", "echo", "slow_extras", "clock_ahead", "kept", "half", "messy"]
 ap = argparse.ArgumentParser(); ap.add_argument("--port", type=int, default=0); ap.add_argument("--scenario", default="steady", choices=NAMES); A = ap.parse_args()
 def values(s, now):
     step, n, age = (60, 300, 0) if s == "one_minute" else (300, 288, 5400 if s == "old" else 0)
@@ -16,6 +16,8 @@ class H(BaseHTTPRequestHandler):
         b = body.encode(); self.send_response(code); self.send_header("Content-Type", ct); self.send_header("Content-Length", str(len(b)))
         for k, v in extra: self.send_header(k, v)
         self.end_headers(); self.wfile.write(b)
+    ahead = 0
+    def date_time_string(self, timestamp=None): return super().date_time_string(time.time() + self.ahead if timestamp is None else timestamp)
     LAST = {}
     def do_POST(self):  # mesajele de ajutor din probe: le ținem minte și le arătăm la /ultimul
         n = int(self.headers.get('Content-Length', 0)); b = self.rfile.read(n); type(self).LAST = {'path': self.path, 'body': b.decode('utf-8'), 'auth': self.headers.get('Authorization', '')}
@@ -31,6 +33,12 @@ class H(BaseHTTPRequestHandler):
         if parts and parts[0] in NAMES: s = parts.pop(0)
         path = "/".join(parts); q = parse_qs(u.query); now = time.time(); key = self.headers.get("api-secret") or q.get("token", [None])[0]
         if s == "hang": time.sleep(3); return
+        if s == "clock_ahead": self.ahead = 3600
+        if s == "slow_extras" and "entries" not in path: time.sleep(3)
+        if s == "half":   # legătura se rupe la jumătatea răspunsului
+            b = json.dumps(values(s, now)).encode(); self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b[: len(b) // 2]); self.close_connection = True; return
+        if s == "messy" and "entries" in path:   # valori imposibile, dubluri, o dată din viitor
+            t = int(now * 1000); return self.send(200, json.dumps([{"date": t, "sgv": 120}, {"date": t, "sgv": 121}, {"date": t - 300000, "sgv": 5000}, {"date": t - 600000, "sgv": -4}, {"date": t - 900000, "sgv": "abc"}, {"date": "ieri", "sgv": 100}, {"sgv": 100}, None, 7, {"date": t - 1200000, "sgv": 118}, {"date": t + 315360000000, "sgv": 100}]))
         if s == "html": return self.send(200, "<html>Eroare</html>", "text/html")
         if s == "redirect": return self.send(302, "", extra=[("Location", "http://localhost:9/furat")])
         if s == "denied" or (s == "wrong_secret_public" and key): return self.send(401, '{"status":401}')
@@ -38,7 +46,7 @@ class H(BaseHTTPRequestHandler):
             c = 100 if self.headers.get("api-secret") == "682a6ced5216931e964a3f4e602fda7bd9be45db" else 101 if q.get("token") else 103 if self.headers.get("api-secret") else 102
             return self.send(200, json.dumps([{"date": int(now * 1000), "sgv": c}]))
         if path == "api/v1/entries/sgv.json":
-            since = int(q.get("find[date][$gte]", ["0"])[0]); return self.send(200, json.dumps([e for e in values(s, now) if e["date"] >= since][: int(q.get("count", ["10"])[0])]))
+            since = int(q.get("find[date][$gte]", ["0"])[0]); return self.send(200, json.dumps([e for e in values(s, now) if e["date"] >= since][: int(q.get("count", ["10"])[0])]), extra=[("Age", "600")] if s == "kept" else ())
         if s == "no_extras": return self.send(404, "{}")
         ms = lambda d: int((now - d * 86400) * 1000)
         if path.startswith("api/v2/properties"):

@@ -14,14 +14,14 @@ const AlarmRule* rule_for(const AlarmConfig& c, AlarmKind k) {
 }
 static int family(AlarmKind k) { return k == None ? 0 : k <= VeryHigh ? 1 : k == NoData ? 2 : 3; }
 
-AlarmKind AlarmEngine::decide(std::span<const Reading> h, int64_t now) const {
+AlarmKind AlarmEngine::decide(std::span<const Reading> h, int64_t now, bool trusted) const {
   const auto& c = cfg_;
   bool may_no_data = c.no_data.on && now >= no_data_after_;
   int64_t limit = c.no_data.threshold * kMinute;
   if (h.empty()) return may_no_data && now - first_tick_ >= limit ? NoData : None;
   int64_t age = now - h.back().t_ms;
-  if (freshness(h.back().t_ms, now) == Freshness::Stale) {
-    if (may_no_data && (age < 0 || age >= limit)) return NoData;
+  if (!trusted || freshness(h.back().t_ms, now) == Freshness::Stale) {
+    if (may_no_data && (!trusted || age < 0 || age >= limit)) return NoData;
     return family(st_.kind) == 3 ? st_.kind : None;  // o glicemie scăzută nu dispare doar pentru că nu mai vin date
   }
   int v = h.back().mgdl; auto was = st_.kind;
@@ -37,9 +37,9 @@ AlarmKind AlarmEngine::decide(std::span<const Reading> h, int64_t now) const {
   if (c.high.on && (v > c.high.threshold || ((was == High || was == VeryHigh) && v > c.high.threshold - 5))) return High;
   return None;
 }
-AlarmState AlarmEngine::tick(std::span<const Reading> h, int64_t now) {
+AlarmState AlarmEngine::tick(std::span<const Reading> h, int64_t now, bool trusted) {
   if (first_tick_ < 0) first_tick_ = now;
-  auto k = decide(h, now);
+  auto k = decide(h, now, trusted);
   if (k != st_.kind) {
     bool same = (family(k) == family(st_.kind) || (k == NoData && family(st_.kind) == 3)) && !st_.snoozed;  // dacă se înrăutățește sau pică senzorul în timpul unei glicemii mici, sunetul nu o ia de la capăt
     st_.kind = k; if (!same) st_.since_ms = now;
@@ -55,4 +55,5 @@ void AlarmEngine::snooze(int64_t now, int minutes) {
   if (st_.kind == VeryLow) m = std::min(m, 15);
   snooze_until_ = now + m * kMinute; snooze_kind_ = st_.kind; st_.snoozed = true;
 }
+void AlarmEngine::clock_moved(int64_t d) { st_.since_ms += d; if (first_tick_ >= 0) first_tick_ += d; if (no_data_after_) no_data_after_ += d; if (snooze_until_) snooze_until_ += d; }
 void AlarmEngine::hold_no_data(int64_t until) { no_data_after_ = until; st_ = {}; }

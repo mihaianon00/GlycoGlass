@@ -30,7 +30,7 @@ const std::vector<Look>& looks() {
 }  // namespace
 std::span<const Backdrop> backdrops() { static const Backdrop v[] = {{"curent", ro::kBackCurent}, {"amurg", ro::kBackAmurg}, {"iarna", ro::kBackIarna}, {"matase", ro::kBackMatase}, {"flori", ro::kBackFlori}, {"jungla", ro::kBackJungla}, {"copii", ro::kBackKids}, {"jucatori", ro::kBackGame}, {"cockpit", ro::kBackCockpit}, {"spatial", ro::kBackSpatial}}; return v; }
 const Backdrop* find_backdrop(const std::string& id) { for (auto& b : backdrops()) if (id == b.id) return &b; return nullptr; }
-std::string backdrop_for(const Settings& s, const std::string& theme) { if (!s.look.backdrop) return {}; if (find_backdrop(s.look.picture)) return s.look.picture; return theme == "craciun" ? "iarna" : theme == "spatial" || theme == "flori" || theme == "jungla" || theme == "copii" || theme == "jucatori" ? theme : "curent"; }
+std::string backdrop_for(const Settings& s, const std::string& theme) { if (!s.look.backdrop) return {}; auto& p = picture_of(s, theme); if (p == "windows") return {}; if (find_backdrop(p)) return p; return theme == "craciun" ? "iarna" : theme == "spatial" || theme == "flori" || theme == "jungla" || theme == "copii" || theme == "jucatori" ? theme : "curent"; }
 static constexpr char kNamed[] = "+GlycoGlass-1";  // cifra crește când schimbăm desenul numelui
 std::string wall_key(const Settings& s, const std::string& theme, RectI screen) { auto b = backdrop_for(s, theme); if (b.empty()) return b; if (s.look.name && name_fits(theme, s.therapy, screen)) b += kNamed; if (auto p = palette_id(palette_of(s)); !p.empty()) b += "~" + p; return b; }
 std::string key_backdrop(const std::string& k) { return k.substr(0, k.find_first_of("+~")); }

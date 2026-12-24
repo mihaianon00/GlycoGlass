@@ -4,14 +4,18 @@
 
 <p align="center"><b>Glicemia ta, în mijlocul unui laptop frumos.</b><br>Bară, notch, teme și widgeturi pentru Windows, gândite pentru oameni cu diabet: adulți, copii, jucători și cei care au grijă de ei.</p>
 
-<p align="center"><a href="README.en.md"><b>English</b></a> · <a href="GHID.md"><b>Ghidul complet</b></a> · <a href="GlycoGlass-prezentare.pdf"><b>Prezentarea</b></a> · <a href="CONFIDENTIALITATE.md">Datele tale</a> · <a href="NORME.md">Norme medicale</a> · <a href="LICENSE">Licența</a></p>
+<p align="center"><a href="README.en.md"><b>English</b></a> · <a href="GHID.md"><b>Ghidul complet</b></a> · <a href="GlycoGlass-prezentare.pdf"><b>Prezentarea</b></a> · <a href="CONFIDENTIALITATE.md">Datele tale</a> · <a href="AVERTIZARE.md"><b>Avertizare</b></a> · <a href="NORME.md">Norme medicale</a> · <a href="LICENSE">Licența</a></p>
 
-> [!IMPORTANT]
-> **GlycoGlass nu este dispozitiv medical**, nu are marcaj CE și nu recomandă doze. Lasă pornite alarmele senzorului, ale telefonului și ale pompei. Cu laptopul închis, adormit sau fără internet, programul nu te poate anunța. Citește [NORME.md](NORME.md) înainte să te bazezi pe el.
+> [!WARNING]
+> **Program experimental. Nu este dispozitiv medical.** Nu are marcaj CE, vine fără nicio garanție și îl folosești pe propria răspundere.
+>
+> **Nu lua decizii medicale după el**: nici doze, nici tratament, nici diagnostic. Valorile, estimarea și alarmele pot fi greșite, pot întârzia sau pot lipsi. Verifică în aplicația oficială a senzorului sau cu glucometrul și lasă pornite alarmele senzorului, ale telefonului și ale pompei.
+>
+> Citește [avertizarea întreagă](AVERTIZARE.md).
 
 ## Ce face
 
-- **Glicemia mereu la vedere**, din Nightscout: valoare, săgeată, grafic, timp în țintă, insulină activă, ultima doză, vârsta senzorului.
+- **Glicemia mereu la vedere**, din Nightscout: valoare, săgeată, grafic, o estimare pentru peste 15 minute, timp în țintă, insulină activă, ultima doză, vârsta senzorului.
 - **Șase alarme** care arată și sună la fel în toate temele, peste orice fereastră.
 - **Buton de ajutor** în fiecare temă: mesaj către omul tău cu glicemia, ora, insulina activă, carbohidrații și locul; WhatsApp, telefon și drumul scurt spre 112.
 - **Șapte teme** cu iconițele, fundalul, barele și panourile lor, plus culori calde, reci, moderne, blânde sau alese de tine. La **Crăciun** ninge și cântă un colind, pe care îl pornești și îl oprești de pe un clopoțel auriu.
@@ -86,7 +90,7 @@ C++20 nativ, fără biblioteci externe. Trebuie Visual Studio 2022 Build Tools, 
 
 ## Licența
 
-[GNU GPL v3.0](LICENSE). Îl poți folosi, studia, modifica și da mai departe; cine îl dă modificat mai departe îl ține tot deschis. Vine **fără nicio garanție**, cum scrie în licență.
+[GNU GPL v3.0](LICENSE). Îl poți folosi, studia, modifica și da mai departe; cine îl dă modificat mai departe îl ține tot deschis. Vine **fără nicio garanție**, cum scrie în licență și în [avertizare](AVERTIZARE.md).
 
 Copyright (C) 2026 autorii GlycoGlass.
 

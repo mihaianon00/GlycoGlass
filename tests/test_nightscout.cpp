@@ -46,3 +46,13 @@ TEST(ns_normalize) {
 }
 TEST(ns_extras_missing_or_broken) { CHECK(parse_properties("{}") == Extras{}); CHECK(parse_properties("x") == Extras{}); CHECK(!parse_properties(R"({"iob":{},"sage":{"Sensor Start":{"found":false,"treatmentDate":5}}})").sensor_ms); Extras e; parse_last_dose("[]", e); CHECK(!e.last_dose_u); }
 TEST(secret_round_trip) { auto s = L"test-automat"; CHECK(save_secret("cheie-de-test-123", s)); CHECK(load_secret(s) == "cheie-de-test-123"); delete_secret(s); CHECK(!load_secret(s)); }
+TEST(ns_glucose_does_not_wait_for_the_rest) {  // glicemia ajunge imediat; insulina activă și restul pot întârzia oricât
+  srv(); Way w; auto t = GetTickCount64(); auto r = fetch_glucose(srv().url("slow_extras"), "", 0, 10'000, w); auto d = GetTickCount64() - t; CHECK(r.status == FetchStatus::Ok && r.readings.size() == 288); CHECK(d < 1500); CHECK(w.open);
+  t = GetTickCount64(); auto e = fetch_extras(w, 0, 500); d = GetTickCount64() - t; CHECK(!e); CHECK(d < 2000); std::printf("  glicemia nu a asteptat; restul a renuntat dupa %llu ms\n", d);
+  Way ok; fetch_glucose(srv().url("steady"), "", 0, 10'000, ok); auto x = fetch_extras(ok, 0, 5000); CHECK(x && x->iob_u == 2.1); CHECK(!fetch_extras(Way{}, 0, 100));
+}
+TEST(ns_server_time) {
+  auto wall = [] { return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::system_clock::now().time_since_epoch()).count(); };
+  auto a = get("steady"); CHECK(a.server_ms && std::llabs(a.server_ms - wall()) < 5000 && a.server_tick); auto b = get("clock_ahead"); CHECK(std::llabs(b.server_ms - wall() - 3'600'000) < 5000); CHECK(get("kept").server_ms == 0);  // un răspuns ținut minte pe drum are ora veche
+}
+TEST(ns_broken_answers) { auto h = get("half"); CHECK(h.status != FetchStatus::Ok && h.readings.empty()); auto m = get("messy"); CHECK(m.status == FetchStatus::Ok); int bad = 0, now_n = 0; for (auto& r : m.readings) { bad += r.mgdl < 13 || r.mgdl > 600; now_n += r.mgdl == 120 || r.mgdl == 121; } CHECK(!bad); CHECK(now_n == 1); }

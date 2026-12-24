@@ -10,7 +10,7 @@ class Editor {
     std::function<void(const Settings&)> preview, finish; std::function<void()> cancel, refresh, listen_stop; std::function<void(float)> listen; std::function<void(std::string)> test;
     std::function<bool(const std::string&)> save_key; std::function<bool()> has_key; std::function<void(const std::string&)> export_to; std::function<std::optional<std::string>()> import_from;
     std::function<bool()> autostart; std::function<void(bool)> set_autostart;
-    std::function<void()> song; std::function<bool()> song_on, wall_ok; std::function<std::wstring()> fx_note; std::function<RectI()> area; std::function<void()> setup, data, tips, stars; std::function<void(bool english)> language;  // temele: melodia, dacă fundalul se poate schimba, de ce nu se văd efectele, ecranul
+    std::function<void()> song; std::function<bool()> song_on, wall_ok; std::function<std::wstring()> fx_note; std::function<RectI()> area; std::function<void()> setup, data, tips, stars, terms; std::function<void(bool english)> language;  // temele: melodia, dacă fundalul se poate schimba, de ce nu se văd efectele, ecranul
   };
   Editor(Settings s, size_t widget, Deps d, int tab = 0) : before_(s), cur_(std::move(s)), sel_(widget), tab_(tab), d_(std::move(d)) {}
   void build(Ui&); void tested(const FetchResult&);

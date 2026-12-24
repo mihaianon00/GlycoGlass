@@ -27,12 +27,15 @@ Am citit textul regulamentului (UE) 2017/745 (MDR), așa cum e citat în ghidul 
 - **Pentru tine, acasă:** programul e un proiect personal, folosit pe răspunderea ta.
 - **Pentru publicare:** înainte ca depozitul să devină public sau instalatorul să fie oferit altora, trebuie întrebat un specialist în MDR sau Agenția Națională a Medicamentului și a Dispozitivelor Medicale (ANMDMR). Întrebarea exactă: un program gratuit, cu cod deschis, fără activitate comercială, este „pus la dispoziție pe piață”?
 - Nu am găsit un răspuns oficial la această întrebare și nu îl ghicim.
+- xDrip+ și Juggluco există de mulți ani, cu avertizări asemănătoare cu [a noastră](AVERTIZARE.md). Nu am găsit însă nicio încadrare oficială pentru ele, deci existența lor nu dovedește că un astfel de program e în regulă.
 
 ## Ce am făcut deja, în spiritul normelor
 
 | Risc | Ce face programul |
 |---|---|
-| Valoare veche luată drept nouă | avertizare la 10 minute, tăiată la 15, alarmă „Fără date” |
+| Valoare veche luată drept nouă | avertizare la 10 minute, tăiată la 15, alarmă „Fără date”; vechimea se judecă după ora serverului, nu după ceasul laptopului, iar o valoare cu dată din viitor e ignorată |
+| Mesaj de ajutor trimis aiurea | cel mult trei chemări la o glicemie mică; „a trecut” pleacă numai cu alarma stinsă și cu două valori noi, bune, la cel puțin 4 minute una de alta |
+| Estimare greșită | dispare când valoarea e veche, când cifrele sunt împrăștiate sau când tocmai s-a schimbat sensul |
 | Alarmă care nu se aude | arată și sună la fel în toate temele, peste orice fereastră; un al doilea program îl păzește pe primul și îl repornește |
 | Alarmă oprită din greșeală | oprirea alarmei „Foarte scăzută” cere confirmare |
 | Culoarea nu se distinge | starea are mereu și text sau săgeată; paletele de culori nu ating culorile glicemiei și ale alarmelor |

@@ -27,7 +27,7 @@ CardText card_text(const Snapshot& s, const Settings& set, SoundResult snd, int6
   c.title = title_of(k);
   auto age = r ? minutes_text(now - r->t_ms) : L"";
   if (k == NoData) {
-    c.detail = std::wstring(why(s.source)) + L" ";
+    c.detail = std::wstring(s.clock == ClockState::Doubt ? ro::kClockDoubt : why(s.source)) + L" ";
     if (!r) c.detail += ro::kNever; else c.detail += hidden ? fill(ro::kReadAgo, age) : ro::kLastValue + c.value + L", " + fill(ro::kAgo, age);
     c.value.clear();
   } else if (r) {

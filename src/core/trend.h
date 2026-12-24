@@ -6,6 +6,8 @@
 
 std::optional<int> delta5(std::span<const Reading> h);                            // față de citirea de acum ~5 minute
 std::optional<double> slope_per_min(std::span<const Reading> h, int window_min);  // cele mai mici pătrate, min. 3 citiri
-std::optional<int> predict15(std::span<const Reading> h);  // dreapta pe ultimele 20 min; limitat la 20..500
+// Estimarea pentru ora now_ms + 15 minute; limitată la 20..500. Valorile noi cântăresc mai mult, iar cele de 25 de minute nimic, deci nu sare
+// când o valoare iese din calcul. Tace când nu se poate avea încredere: valoare de peste 10 minute, valori împrăștiate, sau tocmai s-a schimbat sensul.
+std::optional<int> predict15(std::span<const Reading> h, int64_t now_ms);
 struct DayStats { int in_range_pct, above_pct, below_pct, mean; };
 std::optional<DayStats> day_stats(std::span<const Reading> h, int lo, int hi);

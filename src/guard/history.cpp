@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "guard/history.h"
+#include "core/fetch_types.h"
+#include "core/runtime.h"
 #include <algorithm>
 #include <chrono>
 #include <format>
@@ -12,10 +14,12 @@ static void tidy(std::vector<Reading>& v) {
   std::stable_sort(v.begin(), v.end(), [](auto& a, auto& b) { return a.t_ms < b.t_ms; });
   v.erase(std::unique(v.begin(), v.end(), [](auto& a, auto& b) { return a.t_ms == b.t_ms; }), v.end());
 }
-History::History(fs::path d) : dir_(std::move(d)) {
-  std::error_code e; fs::create_directories(dir_, e); std::vector<fs::path> f; for (auto& x : fs::directory_iterator(dir_, e)) if (x.path().extension() == ".csv") f.push_back(x.path());
+static int64_t limit(int64_t now) { return (now ? now : utc_now_ms()) + kFuture; }
+History::History(fs::path d, int64_t now) : dir_(std::move(d)) {
+  const int64_t end = limit(now); auto newest = month_of(end);
+  std::error_code e; fs::create_directories(dir_, e); std::vector<fs::path> f; for (auto& x : fs::directory_iterator(dir_, e)) if (x.path().extension() == ".csv" && x.path().stem().string() <= newest) f.push_back(x.path());
   std::sort(f.begin(), f.end()); for (size_t i = f.size() > 2 ? f.size() - 2 : 0; i < f.size(); ++i) { auto v = read_file(f[i]); mem_.insert(mem_.end(), v.begin(), v.end()); }
-  tidy(mem_); trim();
+  std::erase_if(mem_, [&](auto& r) { return r.t_ms > end; }); tidy(mem_); trim();
 }
 std::vector<Reading> History::read_file(const fs::path& p) const {
   std::vector<Reading> r; std::ifstream f(p); std::string l;
@@ -27,9 +31,9 @@ void History::trim() {
   if (mem_.empty()) return; int64_t from = mem_.back().t_ms - 26 * 3'600'000ll;
   mem_.erase(mem_.begin(), std::lower_bound(mem_.begin(), mem_.end(), from, [](auto& r, int64_t t) { return r.t_ms < t; })); mem_.shrink_to_fit();
 }
-void History::add(std::span<const Reading> in) {
-  std::map<std::string, std::vector<Reading>> by;
-  for (auto& r : in) { bool known = std::binary_search(mem_.begin(), mem_.end(), r, [](auto& a, auto& b) { return a.t_ms < b.t_ms; }); if (!known) by[month_of(r.t_ms)].push_back(r); }
+void History::add(std::span<const Reading> in, int64_t now) {
+  std::map<std::string, std::vector<Reading>> by; const int64_t end = limit(now);
+  for (auto& r : in) { if (r.t_ms > end) continue; bool known = std::binary_search(mem_.begin(), mem_.end(), r, [](auto& a, auto& b) { return a.t_ms < b.t_ms; }); if (!known) by[month_of(r.t_ms)].push_back(r); }
   if (by.empty()) return; { std::error_code e; fs::create_directories(dir_, e); }
   int64_t mem_from = mem_.empty() ? INT64_MAX : mem_.front().t_ms;
   for (auto& [m, v] : by) {
@@ -41,7 +45,7 @@ void History::add(std::span<const Reading> in) {
     mem_.insert(mem_.end(), v.begin(), v.end());
   }
   tidy(mem_); trim();
-  auto oldest = month_of(mem_.back().t_ms - 90 * kDay); std::error_code e; std::vector<fs::path> del;
+  auto oldest = month_of(std::min(mem_.back().t_ms, end) - 90 * kDay); std::error_code e; std::vector<fs::path> del;
   for (auto& x : fs::directory_iterator(dir_, e)) if (x.path().extension() == ".csv" && x.path().stem().string() < oldest) del.push_back(x.path());
   for (auto& x : del) fs::remove(x, e);
 }

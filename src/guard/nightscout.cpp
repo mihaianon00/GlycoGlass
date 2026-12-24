@@ -50,7 +50,8 @@ void parse_carbs(std::string_view t, int64_t now, Extras& e) {  // ultima masă 
   auto a = js::array(t); if (!a) return; double sum = 0; for (auto const& v : *a) { if (v.ValueType() != js::JsonValueType::Object) continue; auto o = v.GetObject(); auto g = js::num(o, L"carbs"); auto c = js::str(o, L"created_at"); if (!g || *g <= 0 || !c) continue; auto ms = iso_time(*c); if (!ms || *ms > now + 5 * 60'000) continue; if (!e.carbs_ms || *ms > *e.carbs_ms) { e.carbs_g = g; e.carbs_ms = ms; } if (now - *ms <= 4 * 3'600'000ll) sum += *g; } if (sum > 0) e.carbs_4h = sum;
 }
 static bool is_token(const std::string& k) { if (k.size() < 18 || k[k.size() - 17] != '-') return false; return k.find_first_not_of("0123456789abcdef", k.size() - 16) == k.npos; }  // „nume-0123456789abcdef”: cheie de citire; altfel e parola site-ului
-FetchResult fetch(const std::string& raw, std::string_view secret, int64_t since, int tmo) {
+FetchResult fetch_glucose(const std::string& raw, std::string_view secret, int64_t since, int tmo, Way& way) {
+  way = {};
   FetchResult r; auto url = normalize_url(raw); if (url.empty()) { r.status = FetchStatus::BadResponse; return r; }
   std::string key(secret), query, header;
   if (is_token(key)) query = "&token=" + std::string(winrt::to_string(winrt::Windows::Foundation::Uri::EscapeComponent(winrt::to_hstring(key)))); else if (!key.empty()) header = "api-secret: " + sha1_hex(key);
@@ -60,9 +61,15 @@ FetchResult fetch(const std::string& raw, std::string_view secret, int64_t since
   if (a.code == 0) { http_other_way(); return r; }
   if (a.code == 401 || a.code == 403) { r.status = FetchStatus::Denied; return r; }
   if (a.code != 200 || !js::array(a.body)) { r.status = FetchStatus::BadResponse; return r; }
-  r.status = rejected ? FetchStatus::SecretRejected : FetchStatus::Ok; r.readings = parse_sgv(a.body);
-  // Datele suplimentare nu au voie să strice sau să întârzie mult glicemia.
-  auto p = http_get(url + "/api/v2/properties/iob,cob,basal,pump,sage,cage,iage" + (query.empty() ? "" : "?" + query.substr(1)), header, tmo / 2); if (p.code == 200) r.extras = parse_properties(p.body);
-  if (p.code) { auto t = http_get(url + "/api/v1/treatments.json?find%5Binsulin%5D%5B%24gt%5D=0&count=1" + query, header, tmo / 2); if (t.code == 200) parse_last_dose(t.body, r.extras); if (t.code) { auto m = http_get(url + "/api/v1/treatments.json?find%5Bcarbs%5D%5B%24gt%5D=0&count=12" + query, header, tmo / 2); if (m.code == 200) parse_carbs(m.body, utc_now_ms(), r.extras); } }
-  return r;
+  r.status = rejected ? FetchStatus::SecretRejected : FetchStatus::Ok; r.readings = parse_sgv(a.body); r.server_ms = a.date_ms; r.server_tick = a.tick; way = {url, query, header, true}; return r;
+}
+// Datele suplimentare vin după ce glicemia a fost deja dată mai departe: nu au voie s-o strice și nici s-o întârzie.
+std::optional<Extras> fetch_extras(const Way& w, int64_t now, int tmo) {
+  if (!w.open) return {}; const auto &url = w.url, &query = w.query, &header = w.header; Extras e;
+  auto p = http_get(url + "/api/v2/properties/iob,cob,basal,pump,sage,cage,iage" + (query.empty() ? "" : "?" + query.substr(1)), header, tmo); if (p.code == 0) return {}; if (p.code == 200) e = parse_properties(p.body);
+  auto t = http_get(url + "/api/v1/treatments.json?find%5Binsulin%5D%5B%24gt%5D=0&count=1" + query, header, tmo); if (t.code == 200) parse_last_dose(t.body, e); if (!t.code) return e;
+  auto m = http_get(url + "/api/v1/treatments.json?find%5Bcarbs%5D%5B%24gt%5D=0&count=12" + query, header, tmo); if (m.code == 200) parse_carbs(m.body, now, e); return e;
+}
+FetchResult fetch(const std::string& url, std::string_view secret, int64_t since, int tmo) {
+  Way w; auto r = fetch_glucose(url, secret, since, tmo, w); if (auto e = fetch_extras(w, r.server_ms ? r.server_ms : utc_now_ms(), tmo / 2)) r.extras = *e; return r;
 }

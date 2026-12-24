@@ -42,7 +42,9 @@ Reply http_send(const wchar_t* verb, const std::string& url, const std::string& 
   auto wait = [&](BOOL started) { auto now = GetTickCount64(); return started && now < end && WaitForSingleObject(op.step, DWORD(end - now)) == WAIT_OBJECT_0 && !op.failed; };
   auto run = [&] {
     if (!wait(WinHttpSendRequest(q, hw.empty() ? nullptr : hw.c_str(), DWORD(-1), data.empty() ? nullptr : const_cast<char*>(data.data()), DWORD(data.size()), DWORD(data.size()), ctx)) || !wait(WinHttpReceiveResponse(q, nullptr))) return;
-    DWORD code = 0, n = sizeof code; WinHttpQueryHeaders(q, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, nullptr, &code, &n, nullptr); std::string body;
+    DWORD code = 0, n = sizeof code; WinHttpQueryHeaders(q, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, nullptr, &code, &n, nullptr); std::string body; r.tick = GetTickCount64();
+    SYSTEMTIME day{}; n = sizeof day; wchar_t age[24]{}; DWORD an = sizeof age - 2; bool kept = WinHttpQueryHeaders(q, WINHTTP_QUERY_CUSTOM, L"Age", age, &an, nullptr) && _wtoi(age) > 0;
+    if (FILETIME f{}; !kept && WinHttpQueryHeaders(q, WINHTTP_QUERY_DATE | WINHTTP_QUERY_FLAG_SYSTEMTIME, nullptr, &day, &n, nullptr) && SystemTimeToFileTime(&day, &f)) r.date_ms = int64_t((uint64_t(f.dwHighDateTime) << 32 | f.dwLowDateTime) / 10'000) - 11'644'473'600'000;
     for (;;) { if (body.size() > 4'000'000 || !wait(WinHttpReadData(q, b, sizeof b, nullptr))) return; DWORD got = op.got; if (!got) break; body.append(b, got); }
     r.code = int(code); r.body = std::move(body);
   };

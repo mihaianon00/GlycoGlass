@@ -13,5 +13,5 @@ RectF content_area(const Widget&, bool banner);
 void draw_piece(Canvas&, RectF, const Piece&, const Snapshot&, const Settings&, const Theme&, Look, int64_t now_ms);
 void draw_widget(Canvas&, const Widget&, const Snapshot&, const Settings&, const Theme&, Look, int64_t now_ms);
 int64_t day_start_ms(int64_t now_ms);  // miezul nopții, ora locală
-struct Glance { std::wstring value, delta, age, warn; bool struck = false, old = false, none = false; uint32_t color = 0; int trend = -1; };  // glicemia pe scurt, pentru bară și notch; warn: ce e în neregulă
+struct Glance { std::wstring value, delta, age, warn, soon; bool struck = false, old = false, none = false; uint32_t color = 0, soon_color = 0; int trend = -1; };  // glicemia pe scurt, pentru bară și notch; warn: ce e în neregulă
 Glance glance(const Snapshot&, const Settings&, const Theme&, bool guard_lost, bool hidden, int64_t now_ms);

@@ -7,6 +7,7 @@
 #include "core/safely.h"
 #include "core/strings_ro.h"
 #include "core/taskbar.h"
+#include "core/true_clock.h"
 #include "guard/alarm_window.h"
 #include "guard/engine.h"
 #include "guard/help_send.h"
@@ -22,8 +23,8 @@ static constexpr UINT kSnap = WM_APP + 1;
 struct Shown { Snapshot s; Settings set; SoundResult snd; int64_t now; };
 struct Guard {
   RunOptions opt; std::filesystem::path dir; Settings set; bool demo; int64_t start = utc_now_ms(); HWND ui = nullptr;
-  std::mutex m; Engine engine; std::vector<Command> todo; bool resumed = false; HelpWatch help;
-  HANDLE wake = CreateEventW(nullptr, FALSE, FALSE, nullptr), ask = CreateEventW(nullptr, FALSE, FALSE, nullptr); std::atomic<bool> quit{false}; int64_t since = 0; std::string url;
+  std::mutex m; Engine engine; std::vector<Command> todo; bool resumed = false; HelpWatch help; TrueClock clock;
+  HANDLE wake = CreateEventW(nullptr, FALSE, FALSE, nullptr), ask = CreateEventW(nullptr, FALSE, FALSE, nullptr); std::atomic<bool> quit{false}; int64_t since = 0; std::string url; std::shared_ptr<std::atomic<int>> told = std::make_shared<std::atomic<int>>(0);  // ce s-a ales de ultimul mesaj de ajutor: 1 a ajuns, 2 nu
   explicit Guard(RunOptions o) : opt(std::move(o)), dir(opt.dir), set(load_settings(dir)), demo(!opt.demo.empty()), engine(set, History(history_dir(opt)), nullptr) {}
   static std::filesystem::path history_dir(const RunOptions& o) {  // demo începe mereu de la zero și nu atinge istoricul adevărat
     if (o.demo.empty()) return o.dir / L"istoric";
@@ -35,26 +36,30 @@ struct Guard {
     (void)winrt_init();
     while (WaitForSingleObject(ask, INFINITE) == WAIT_OBJECT_0 && !quit) {
       int64_t from; std::string u; { std::lock_guard l(m); from = since; u = url; }
-      FetchResult r; if (demo) r = demo_fetch(opt.demo, start, from, utc_now_ms()); else if (!safely([&] { auto k = load_secret(); r = fetch(u, k.value_or(""), from); if (k) SecureZeroMemory(k->data(), k->size()); })) r = {FetchStatus::BadResponse};  // orice ar trimite serverul, paznicul rămâne pornit
-      { std::lock_guard l(m); engine.finish_fetch(r, utc_now_ms()); } SetEvent(wake);
+      FetchResult r; Way way; if (demo) r = demo_fetch(opt.demo, start, from, utc_now_ms()); else if (!safely([&] { auto k = load_secret(); r = fetch_glucose(u, k.value_or(""), from, 10'000, way); if (k) SecureZeroMemory(k->data(), k->size()); })) r = {FetchStatus::BadResponse};  // orice ar trimite serverul, paznicul rămâne pornit
+      { std::lock_guard l(m); if (r.server_ms) { clock.heard(r.server_ms, r.server_tick); set_clock_off(clock.offset(laptop_now_ms(), GetTickCount64())); } engine.finish_fetch(r, utc_now_ms()); if (demo) engine.set_extras(r.extras); } SetEvent(wake);
+      if (std::optional<Extras> e; way.open && safely([&] { e = fetch_extras(way, utc_now_ms(), 5'000); }) && e) { { std::lock_guard l(m); if (u == url) engine.set_extras(*e); } SetEvent(wake); }  // alarma nu a așteptat după ele
+      SecureZeroMemory(way.query.data(), way.query.size()); SecureZeroMemory(way.header.data(), way.header.size());
     }
   }
   static HRESULT winrt_init() { return CoInitializeEx(nullptr, COINIT_MULTITHREADED); }
 
   void brain_loop(PipeServer& pipe) {
-    (void)winrt_init(); int64_t last = utc_now_ms(), sent = 0, app_check = last + 2000; std::string before; RestartBudget budget; bool gave_up = false, app_seen = false; Taskbar tray(demo ? 2 : 1); WindowsIcons icons(demo ? 2 : 1), dex(demo ? 2 : 1, dexmate_window, kDexMark); TaskbarWatch watch; int64_t tray_check = last;
+    (void)winrt_init(); int64_t last = utc_now_ms(), sent = 0; uint64_t beat = GetTickCount64(); int64_t app_check = last + 2000; std::string before; RestartBudget budget; bool gave_up = false, app_seen = false; Taskbar tray(demo ? 2 : 1); WindowsIcons icons(demo ? 2 : 1), dex(demo ? 2 : 1, dexmate_window, kDexMark); TaskbarWatch watch; int64_t tray_check = last;
     auto rescue = [&] { bool hid = tray.hidden_by_us() || icons.hidden_by_us() || dex.hidden_by_us(); HWND a = hid ? FindWindowW(kAppWindow, demo ? L"demo" : L"") : nullptr; if (watch.should_restore(hid, running(Part::App, opt), a && IsHungAppWindow(a))) { tray.restore(); icons.restore(); dex.restore(); if (!demo) plain_windows(); } };  // app.exe a căzut sau s-a blocat
     rescue();
     while (!quit) {
-      int64_t now = utc_now_ms(); Shown v; bool on;
+      Shown v; bool on; int64_t now; const uint64_t tick = GetTickCount64();
       {
-        std::lock_guard l(m);
-        if (resumed || now - last > 90'000 || now < last - 5'000) { resumed = false; engine.on_resume(now); }  // și ceasul care sare înseamnă trezire
+        std::lock_guard l(m); const int64_t off = clock.offset(laptop_now_ms(), tick); set_clock_off(off); now = utc_now_ms();
+        const int64_t slept = int64_t(tick - beat), moved = now - last - slept; beat = tick;  // cronometrul merge și în somn, deci deosebim somnul de un ceas mutat
+        if (resumed || slept > 90'000) { resumed = false; engine.on_resume(now); } else if (moved > 5'000 || moved < -5'000) engine.clock_moved(moved, now);
         for (auto c : todo) { if (c.kind == Command::Quit) quit = true; else if (c.kind == Command::ReloadSettings) { set = load_settings(dir); engine.reload(set); } else engine.apply(c, now); } todo.clear();
         on = active(); if (on) { if (auto f = engine.begin_fetch(now)) { since = *f; url = set.ns_url; SetEvent(ask); } v.s = engine.step(now); }
-        v.s.demo = demo; v.set = set;
+        v.s.demo = demo; v.set = set; v.s.clock_off = off; if (off && v.s.clock == ClockState::Good) v.s.clock = ClockState::Fixed;
       }
-      { std::optional<int> fresh; if (!v.s.last24h.empty() && now - v.s.last24h.back().t_ms < 15 * 60'000) fresh = v.s.last24h.back().mgdl; if (auto act = help.step(v.s.alarm, fresh, v.set, now); act != HelpWatch::Act::None && !demo) std::thread([s = v.set, q = v.s, act, d = dir] { auto why = act == HelpWatch::Act::Send ? HelpWhy::NoAnswer : HelpWhy::Clear; safely([&] { auto t = utc_now_ms(); save_help(d, {t, why, send_help(s, q, why, t)}); }); }).detach(); }
+      if (int r = told->exchange(0)) help.answer(r == 1, int64_t(tick));
+      if (auto act = help.step(help_sight(v.s, now), v.set, int64_t(tick)); act != HelpWatch::Act::None) { if (demo) help.answer(true, int64_t(tick)); else std::thread([s = v.set, q = v.s, act, d = dir, told = told] { auto why = act == HelpWatch::Act::Send ? HelpWhy::NoAnswer : HelpWhy::Clear; auto r = HelpResult::NoNet; safely([&] { auto t = utc_now_ms(); r = send_help(s, q, why, t); save_help(d, {t, why, r}); }); *told = r == HelpResult::Sent ? 1 : 2; }).detach(); }
       last = now; v.now = now; if (quit) break;
       auto* rule = rule_for(v.set.alarms, v.s.alarm.kind); v.snd = SoundResult::Playing;
       if (rule && rule->sound && !v.s.alarm.snoozed && v.s.alarm.stage >= 3 && !opt.silent) v.snd = play_alarm(v.s.alarm.kind, v.set.alarms.volume); else stop_alarm();

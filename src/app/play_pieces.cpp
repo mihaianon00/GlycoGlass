@@ -21,7 +21,7 @@ void draw_monkey(Canvas& c, Pt at, float s, bool hang, bool happy) {
   if (happy) c.shape("M-15 -4Q0 17 15 -4Q0 1 -15 -4Z", 0xB5423CFF, 0x6B2F1CFF, 2.5f); else c.ellipse({0, 3}, 4.5f, 5.5f, 0x6B2F1CFF); c.pop();
 }
 std::wstring zone_text(const Snapshot& s, const Settings& set, Look l, int64_t now, int& st) {
-  st = 2; if (s.last24h.empty() || l.guard_lost || freshness(s.last24h.back().t_ms, now) == Freshness::Stale) return ro::kZoneNone; if (l.hidden) return ro::kHidden; int v = s.last24h.back().mgdl; st = v < set.target_lo ? -1 : v > set.target_hi ? 1 : 0; return st < 0 ? ro::kZoneLow : st > 0 ? ro::kZoneHigh : ro::kZoneIn;
+  st = 2; if (l.guard_lost || freshness_of(s, now) == Freshness::Stale) return ro::kZoneNone; if (l.hidden) return ro::kHidden; int v = s.last24h.back().mgdl; st = v < set.target_lo ? -1 : v > set.target_hi ? 1 : 0; return st < 0 ? ro::kZoneLow : st > 0 ? ro::kZoneHigh : ro::kZoneIn;
 }
 MomoSay momo_say(const Snapshot& s, const Settings& set, const DayState& d, Look l, int64_t now, int turn) {
   int m = hour_min(now), st; zone_text(s, set, l, now, st); MomoSay r; r.hello = turn % 3 == 1 ? ro::kMomoAgain : m < 11 * 60 ? ro::kMomoMorning : m < 18 * 60 ? ro::kMomoDay : ro::kMomoEvening; if (st == 2) return {r.hello, ro::kMomoNoData, false}; if (!l.hidden && st < 0) return {ro::kMomoLow, ro::kMomoLowLine, false}; if (!l.hidden && st > 0) return {r.hello, ro::kMomoHighLine, false};

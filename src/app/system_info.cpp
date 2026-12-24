@@ -7,6 +7,7 @@
 #include <mmdeviceapi.h>
 #include <netlistmgr.h>
 #include <pdh.h>
+#include <powrprof.h>
 #include <pdhmsg.h>
 #include <wbemidl.h>
 #include <winrt/base.h>
@@ -15,6 +16,7 @@
 #include <map>
 #include <memory>
 #include <thread>
+#pragma comment(lib, "powrprof.lib")
 #pragma comment(lib, "iphlpapi")
 #pragma comment(lib, "wbemuuid")
 #pragma comment(lib, "oleaut32")
@@ -41,8 +43,14 @@ static void read_net(SysInfo& s) {
   ULONG z = 16'384; std::vector<uint8_t> b(z); auto* a = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(b.data()); ULONG f = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER | GAA_FLAG_SKIP_UNICAST; ULONG r = GetAdaptersAddresses(AF_UNSPEC, f, nullptr, a, &z); if (r == ERROR_BUFFER_OVERFLOW) { b.resize(z); a = reinterpret_cast<IP_ADAPTER_ADDRESSES*>(b.data()); r = GetAdaptersAddresses(AF_UNSPEC, f, nullptr, a, &z); }
   if (r == ERROR_SUCCESS) for (; a; a = a->Next) if (a->IfType == IF_TYPE_IEEE80211 && a->OperStatus == IfOperStatusUp) s.wifi = true;
 }
+static std::optional<bool> g_battery; void pretend_battery(std::optional<bool> b) { g_battery = b; }
+int battery_shown(const PowerFacts& p) { return p.flag & 128 || !p.present || p.ups || p.percent > 100 ? -1 : p.percent; }
+static int battery_now(bool* plugged = nullptr) {
+  SYSTEM_POWER_STATUS p{}; if (!GetSystemPowerStatus(&p) || p.BatteryFlag & 128) return -1; SYSTEM_POWER_CAPABILITIES c{}; bool ok = GetPwrCapabilities(&c); if (plugged) *plugged = p.ACLineStatus == 1;
+  return battery_shown({p.BatteryFlag, p.BatteryLifePercent, !ok || c.SystemBatteriesPresent, ok && c.BatteriesAreShortTerm}); }
+bool has_battery() { return g_battery ? *g_battery : battery_now() >= 0; }
 void SystemInfo::read(SysInfo& s, const SysNeeds& n) {
-  int64_t t = int64_t(GetTickCount64()); if (n.battery) { SYSTEM_POWER_STATUS p{}; bool ok = GetSystemPowerStatus(&p) && !(p.BatteryFlag & 128) && p.BatteryLifePercent <= 100; s.battery = ok ? p.BatteryLifePercent : -1; s.charging = ok && p.ACLineStatus == 1; }
+  int64_t t = int64_t(GetTickCount64()); if (n.battery) { bool plugged = false; s.battery = g_battery && !*g_battery ? -1 : battery_now(&plugged); s.charging = s.battery >= 0 && plugged; }
   if (n.cpu) { FILETIME i, k, u; auto v = [](FILETIME f) { return uint64_t(f.dwHighDateTime) << 32 | f.dwLowDateTime; }; if (GetSystemTimes(&i, &k, &u)) if (int c = cpu_.step(v(i), v(k) + v(u)); c >= 0) s.cpu = c; MEMORYSTATUSEX m{sizeof m}; if (GlobalMemoryStatusEx(&m)) { s.mem = int(m.dwMemoryLoad); s.mem_gb = float(double(m.ullTotalPhys - m.ullAvailPhys) / 1073741824.); if (s.mem_all <= 0) s.mem_all = float(double(m.ullTotalPhys) / 1073741824.); } }
   if (n.disk && (s.disk_gb < 0 || t - disk_at_ > 60'000)) { disk_at_ = t; wchar_t w[MAX_PATH]; ULARGE_INTEGER f{}, all{}; if (GetWindowsDirectoryW(w, MAX_PATH)) { w[3] = 0; if (GetDiskFreeSpaceExW(w, &f, &all, nullptr)) { s.disk_gb = int64_t(f.QuadPart >> 30); s.disk_all = int64_t(all.QuadPart >> 30); } } }
   if (n.volume) { float v = 0; BOOL q = FALSE; auto* e = c_->volume(); if (e && SUCCEEDED(e->GetMasterVolumeLevelScalar(&v))) { e->GetMute(&q); s.volume = int(v * 100 + .5f); s.muted = q; } else { c_->v = nullptr; s.volume = -1; } }

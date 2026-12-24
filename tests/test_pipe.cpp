@@ -30,3 +30,20 @@ TEST(pipe_client_reconnects) {
   auto nm = name(); std::atomic<int> n{0}; auto s = std::make_unique<PipeServer>(nm, [](Command) {}); PipeClient c(nm); c.on_snapshot([&](const Snapshot&) { ++n; }); s->broadcast(encode(sample())); CHECK(wait_for([&] { return n == 1; }));
   s.reset(); CHECK(wait_for([&] { return !c.connected(); })); s = std::make_unique<PipeServer>(nm, [](Command) {}); s->broadcast(encode(sample())); CHECK(wait_for([&] { return n >= 2; }));
 }
+static HANDLE stuck(const std::wstring& n) { HANDLE h = INVALID_HANDLE_VALUE; wait_for([&] { h = CreateFileW(n.c_str(), GENERIC_READ | GENERIC_WRITE, 0, nullptr, OPEN_EXISTING, 0, nullptr); return h != INVALID_HANDLE_VALUE; }); return h; }  // se leagă și nu citește niciodată
+static double clock_ms() { LARGE_INTEGER f, c; QueryPerformanceFrequency(&f); QueryPerformanceCounter(&c); return 1000. * double(c.QuadPart) / double(f.QuadPart); }
+static std::string whole_day() { Snapshot s; for (int i = 0; i < 1440; ++i) s.last24h.push_back({1'790'000'000'000 + i * 60'000ll, 100 + i % 90, Trend::Flat}); return encode(s); }
+TEST(pipe_blocked_clients_never_hold_the_alarm) {
+  auto day = whole_day(); for (int n : {1, 7, 8}) { auto nm = name(); PipeServer s(nm, [](Command) {}); std::vector<HANDLE> c; for (int i = 0; i < n; ++i) c.push_back(stuck(nm)); double worst = 0; for (int k = 0; k < 60; ++k) { double a = clock_ms(); s.broadcast(day); worst = std::max(worst, clock_ms() - a); Sleep(5); } std::printf("  %d clienti blocati: cea mai lunga trimitere %.2f ms\n", n, worst); CHECK(worst < 50); for (auto h : c) CloseHandle(h); }
+}
+TEST(pipe_good_client_next_to_blocked_ones) {
+  auto nm = name(); PipeServer s(nm, [](Command) {}); std::vector<HANDLE> bad; for (int i = 0; i < 6; ++i) bad.push_back(stuck(nm)); std::atomic<int> got{0}, last{0}; PipeClient good(nm); good.on_snapshot([&](const Snapshot& x) { ++got; last = x.delta.value_or(0); });
+  CHECK(wait_for([&] { return good.connected(); })); for (int k = 1; k <= 20; ++k) { Snapshot q; q.delta = k; s.broadcast(encode(q)); Sleep(30); } CHECK(wait_for([&] { return last == 20; })); CHECK(got >= 15); for (auto h : bad) CloseHandle(h);
+}
+TEST(pipe_blocked_client_is_let_go) { auto nm = name(); PipeServer s(nm, [](Command) {}); auto day = whole_day(); std::vector<HANDLE> c; for (int i = 0; i < 8; ++i) c.push_back(stuck(nm)); for (int k = 0; k < 4; ++k) { s.broadcast(day); Sleep(30); } std::atomic<int> n{0}; PipeClient late(nm); late.on_snapshot([&](const Snapshot&) { ++n; }); CHECK(wait_for([&] { return n > 0; }, 8000)); for (auto h : c) CloseHandle(h); }  // toate locurile erau ocupate de clienți blocați
+TEST(pipe_slow_client_gets_the_latest) {
+  auto nm = name(); PipeServer s(nm, [](Command) {}); HANDLE h = stuck(nm); auto day = whole_day(); double worst = 0; for (int k = 0; k < 10; ++k) { double a = clock_ms(); s.broadcast(day); worst = std::max(worst, clock_ms() - a); } Snapshot q; q.delta = 77; s.broadcast(encode(q)); CHECK(worst < 50);
+  LineReader r; int seen = 0; char b[65536]; DWORD n; for (int k = 0; k < 400 && seen != 77; ++k) { DWORD can = 0; if (!PeekNamedPipe(h, nullptr, 0, nullptr, &can, nullptr)) break; if (!can) { Sleep(10); continue; } if (!ReadFile(h, b, sizeof b, &n, nullptr)) break; r.feed({b, n}, [&](const std::string& l) { if (auto x = decode_snapshot(l)) seen = x->delta.value_or(0); }); } CHECK(seen == 77); CloseHandle(h);
+}
+TEST(pipe_codec_clock) { Snapshot s; s.clock = ClockState::Fixed; s.clock_off = -3'600'000; auto d = decode_snapshot(encode(s)); CHECK(d && d->clock == ClockState::Fixed && d->clock_off == -3'600'000); }
+TEST(pipe_server_stops_with_blocked_clients) { auto a = GetTickCount64(); { auto nm = name(); PipeServer s(nm, [](Command) {}); HANDLE h = stuck(nm); s.broadcast(whole_day()); Sleep(30); (void)h; } CHECK(GetTickCount64() - a < 3000); }

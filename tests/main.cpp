@@ -22,6 +22,6 @@ int main(int argc, char** argv) {
     try { t.fn(); } catch (const std::exception& e) { ++g_failed; std::printf("  EXCEPTIE %s\n", e.what()); } catch (...) { ++g_failed; std::printf("  EXCEPTIE\n"); }
     if (g_failed != before) { ++bad; std::printf("PICA %s\n", t.name); }
   }
-  std::printf("%d teste, %d picate\n", n, bad);
+  std::printf("%d teste, %d picate, %d sarite\n", n, bad, g_skipped);
   return n == 0 || bad ? 1 : 0;
 }

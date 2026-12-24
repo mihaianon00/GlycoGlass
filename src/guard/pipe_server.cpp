@@ -7,48 +7,52 @@
 #include <list>
 #include <mutex>
 #include <thread>
+#include <utility>
 
+// Fiecare client are firul lui, care citește comenzile și scrie. Trimiterea lasă doar ultimul mesaj într-un loc al clientului:
+// un client blocat își ține pe loc numai firul lui, niciodată alarmele, iar după o secundă fără să citească e deconectat.
+using Line = std::shared_ptr<const std::string>;
 struct Client {
-  HANDLE h, ev; std::mutex w; std::atomic<bool> done{false}; std::thread t;
-  Client(HANDLE p) : h(p), ev(CreateEventW(nullptr, TRUE, FALSE, nullptr)) {}
-  ~Client() { if (t.joinable()) t.join(); CloseHandle(h); CloseHandle(ev); }
-  void write(const std::string& s) {  // un client blocat nu are voie să țină pe loc alarmele
-    std::lock_guard l(w); if (done) return; OVERLAPPED o{}; o.hEvent = ev; DWORD n; ResetEvent(ev);
-    if (!WriteFile(h, s.data(), DWORD(s.size()), nullptr, &o) && GetLastError() != ERROR_IO_PENDING) { done = true; return; }
-    if (WaitForSingleObject(ev, 1000) != WAIT_OBJECT_0) { CancelIoEx(h, &o); GetOverlappedResult(h, &o, &n, TRUE); done = true; DisconnectNamedPipe(h); return; }
-    if (!GetOverlappedResult(h, &o, &n, FALSE)) done = true;
-  }
+  HANDLE h, fresh = CreateEventW(nullptr, FALSE, FALSE, nullptr); std::mutex m; Line next; std::atomic<bool> done{false}; std::thread t;
+  Client(HANDLE p) : h(p) {}
+  ~Client() { if (t.joinable()) t.join(); CloseHandle(h); CloseHandle(fresh); }
+  void put(Line l) { { std::lock_guard g(m); next = std::move(l); } SetEvent(fresh); }
+  Line take() { std::lock_guard g(m); return std::exchange(next, nullptr); }
 };
 struct PipeServer::Impl {
   std::wstring name; std::function<void(Command)> cb; HANDLE stop = CreateEventW(nullptr, TRUE, FALSE, nullptr), first = INVALID_HANDLE_VALUE;
-  std::mutex m; std::list<std::shared_ptr<Client>> clients; std::string last; std::thread acc;
+  std::mutex m; std::list<std::shared_ptr<Client>> clients; Line last; std::thread acc;
   HANDLE make(bool is_first) {
     auto sd = L"D:P(A;;GA;;;" + current_sid() + L")"; SECURITY_ATTRIBUTES sa{sizeof sa}; if (!ConvertStringSecurityDescriptorToSecurityDescriptorW(sd.c_str(), SDDL_REVISION_1, &sa.lpSecurityDescriptor, nullptr)) return INVALID_HANDLE_VALUE;
     HANDLE h = CreateNamedPipeW(name.c_str(), PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED | (is_first ? FILE_FLAG_FIRST_PIPE_INSTANCE : 0), PIPE_TYPE_BYTE | PIPE_REJECT_REMOTE_CLIENTS, 8, 65536, 65536, 0, &sa); LocalFree(sa.lpSecurityDescriptor); return h;
   }
   void serve(Client* c) {
-    HANDLE ev = CreateEventW(nullptr, TRUE, FALSE, nullptr); char b[4096]; LineReader r;
-    while (!c->done) {
-      OVERLAPPED o{}; o.hEvent = ev; ResetEvent(ev); DWORD n = 0;
-      if (!ReadFile(c->h, b, sizeof b, nullptr, &o) && GetLastError() != ERROR_IO_PENDING) break;
-      HANDLE w[] = {stop, ev}; if (WaitForMultipleObjects(2, w, FALSE, INFINITE) == WAIT_OBJECT_0) { CancelIoEx(c->h, &o); GetOverlappedResult(c->h, &o, &n, TRUE); break; }
-      if (!GetOverlappedResult(c->h, &o, &n, FALSE) || !n) break;
-      r.feed({b, n}, [&](const std::string& l) { if (auto k = decode_command(l)) cb(*k); });
+    HANDLE in = CreateEventW(nullptr, TRUE, FALSE, nullptr), out = CreateEventW(nullptr, TRUE, FALSE, nullptr); char b[4096]; LineReader r; OVERLAPPED ro{}, wo{}; Line line; ULONGLONG until = 0; DWORD n = 0; bool reading = false;
+    for (;;) {
+      if (!reading) { ro = {}; ro.hEvent = in; ResetEvent(in); if (!ReadFile(c->h, b, sizeof b, nullptr, &ro) && GetLastError() != ERROR_IO_PENDING) break; reading = true; }
+      if (!line && (line = c->take())) { wo = {}; wo.hEvent = out; ResetEvent(out); until = GetTickCount64() + 1000; if (!WriteFile(c->h, line->data(), DWORD(line->size()), nullptr, &wo) && GetLastError() != ERROR_IO_PENDING) { line = nullptr; break; } }
+      HANDLE w[] = {stop, in, line ? out : c->fresh}; auto now = GetTickCount64(); DWORD k = WaitForMultipleObjects(3, w, FALSE, !line ? INFINITE : now < until ? DWORD(until - now) : 0);
+      if (k == WAIT_OBJECT_0 + 1) { reading = false; if (!GetOverlappedResult(c->h, &ro, &n, FALSE) || !n) break; r.feed({b, n}, [&](const std::string& l) { if (auto q = decode_command(l)) cb(*q); }); }
+      else if (k == WAIT_OBJECT_0 + 2) { if (line) { bool ok = GetOverlappedResult(c->h, &wo, &n, FALSE); line = nullptr; if (!ok) break; } }
+      else break;  // oprire, sau clientul nu a citit la timp
     }
-    CloseHandle(ev); c->done = true; DisconnectNamedPipe(c->h);
+    CancelIoEx(c->h, nullptr); if (reading) GetOverlappedResult(c->h, &ro, &n, TRUE); if (line) GetOverlappedResult(c->h, &wo, &n, TRUE);
+    CloseHandle(in); CloseHandle(out); DisconnectNamedPipe(c->h); c->done = true;
+  }
+  void sweep(std::shared_ptr<Client> add = nullptr) {  // eliberează locurile celor plecați sau deconectați; firele lor se închid în afara lacătului
+    std::list<std::shared_ptr<Client>> gone; std::lock_guard l(m); for (auto i = clients.begin(); i != clients.end();) { auto k = i++; if ((*k)->done) gone.splice(gone.end(), clients, k); }
+    if (add) { if (last) add->put(last); clients.push_back(std::move(add)); }
   }
   void accept() {
     HANDLE h = first, ev = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     for (;;) {
-      if (h == INVALID_HANDLE_VALUE) { if (WaitForSingleObject(stop, 500) == WAIT_OBJECT_0) break; h = make(false); continue; }
+      if (h == INVALID_HANDLE_VALUE) { if (WaitForSingleObject(stop, 500) == WAIT_OBJECT_0) break; sweep(); h = make(false); continue; }
       OVERLAPPED o{}; o.hEvent = ev; ResetEvent(ev); bool ok = ConnectNamedPipe(h, &o); DWORD e = ok ? 0 : GetLastError(), n;
       if (e == ERROR_IO_PENDING) { HANDLE w[] = {stop, ev}; if (WaitForMultipleObjects(2, w, FALSE, INFINITE) == WAIT_OBJECT_0) { CancelIoEx(h, &o); GetOverlappedResult(h, &o, &n, TRUE); CloseHandle(h); break; } ok = GetOverlappedResult(h, &o, &n, FALSE); }
       else ok = ok || e == ERROR_PIPE_CONNECTED;
       if (WaitForSingleObject(stop, 0) == WAIT_OBJECT_0) { CloseHandle(h); break; }
       if (!ok) { CloseHandle(h); h = make(false); continue; }
-      auto c = std::make_shared<Client>(h); std::string hello;
-      { std::lock_guard l(m); clients.remove_if([](auto& x) { return x->done.load(); }); clients.push_back(c); hello = last; }
-      if (!hello.empty()) c->write(hello);
+      auto c = std::make_shared<Client>(h); sweep(c);
       c->t = std::thread([this, k = c.get()] { serve(k); });  // Client așteaptă firul înainte să dispară
       h = make(false);
     }
@@ -62,7 +66,4 @@ PipeServer::PipeServer(std::wstring n, std::function<void(Command)> cb) : p_(std
 }
 PipeServer::~PipeServer() { SetEvent(p_->stop); if (p_->acc.joinable()) p_->acc.join(); p_->clients.clear(); CloseHandle(p_->stop); }
 bool PipeServer::ok() const { return p_->first != INVALID_HANDLE_VALUE; }
-void PipeServer::broadcast(const std::string& s) {
-  std::list<std::shared_ptr<Client>> c; { std::lock_guard l(p_->m); p_->last = s + "\n"; c = p_->clients; }
-  for (auto& x : c) x->write(s + "\n");
-}
+void PipeServer::broadcast(const std::string& s) { auto l = std::make_shared<const std::string>(s + "\n"); std::lock_guard g(p_->m); p_->last = l; for (auto& x : p_->clients) x->put(l); }

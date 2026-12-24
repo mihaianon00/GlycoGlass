@@ -31,9 +31,15 @@ std::optional<int> delta5(std::span<const Reading> h) {
 std::optional<double> slope_per_min(std::span<const Reading> h, int window_min) {
   auto l = fit(tail(h, window_min)); if (!l) return {}; return l->slope;
 }
-std::optional<int> predict15(std::span<const Reading> h) {
-  auto l = fit(tail(h, 20)); if (!l) return {};
-  return int(std::lround(std::clamp(l->at_last + 15 * l->slope, 20.0, 500.0)));
+std::optional<int> predict15(std::span<const Reading> all, int64_t now) {
+  constexpr double kWindow = 25, kNoise = 8, kTurn = 2; auto h = tail(all, int(kWindow)); if (h.size() < 3) return {};
+  double age = double(now - h.back().t_ms) / kMinute; if (age >= 10 || age < -2) return {};
+  double sw = 0, sx = 0, sy = 0, sxx = 0, sxy = 0, err = 0; int used = 0; auto each = [&](auto f) { for (auto& r : h) { double x = double(r.t_ms - h.back().t_ms) / kMinute, w = 1 + x / kWindow; if (w > 0) f(x, double(r.mgdl), w); } };
+  each([&](double x, double y, double w) { ++used; sw += w; sx += w * x; sy += w * y; sxx += w * x * x; sxy += w * x * y; });
+  double d = sw * sxx - sx * sx; if (used < 3 || std::fabs(d) < 1e-9) return {};
+  const double k = (sw * sxy - sx * sy) / d, b = (sy - k * sx) / sw, from = h.back().mgdl; each([&](double x, double y, double w) { err += w * (y - b - k * x) * (y - b - k * x); });
+  if (std::sqrt(err / sw) > kNoise) return {}; if (auto last = delta5(all); last && ((k > 0 && *last < -kTurn) || (k < 0 && *last > kTurn))) return {};
+  return int(std::lround(std::clamp(from + k * (std::max(age, 0.0) + 15), 20.0, 500.0)));
 }
 std::optional<DayStats> day_stats(std::span<const Reading> h, int lo, int hi) {
   if (h.empty()) return {};

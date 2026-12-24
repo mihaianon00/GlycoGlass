@@ -6,8 +6,12 @@
 
 <p align="center"><a href="README.md"><b>Română</b></a> · <a href="GHID.md">Full guide (Romanian)</a> · <a href="CONFIDENTIALITATE.md">Privacy (Romanian)</a> · <a href="LICENSE">Licence</a></p>
 
-> [!IMPORTANT]
-> **GlycoGlass is not a medical device**, has no CE mark and never recommends doses. Keep the alarms of your sensor, phone and pump on. With the laptop closed, asleep or offline, the program cannot warn you.
+> [!WARNING]
+> **Experimental software. Not a medical device.** It has no CE mark, comes with no warranty of any kind, and you use it at your own risk.
+>
+> **Don't make medical decisions from it**: no doses, no treatment, no diagnosis. Values, the estimate and the alarms can be wrong, late or missing. Check your sensor's official app or a glucose meter, and keep the alarms of your sensor, phone and pump on.
+>
+> Read the [full warning](AVERTIZARE.md#english).
 
 ## What it does
 
@@ -87,7 +91,7 @@ Native C++20, no external libraries. You need Visual Studio 2022 Build Tools wit
 
 ## Medical rules, plainly
 
-Under the EU Medical Device Regulation, software that raises alarms from a person's data is likely a medical device. GlycoGlass is not certified as one. It is a personal project, used at your own risk; see [NORME.md](NORME.md) (Romanian).
+Under the EU Medical Device Regulation, software that raises alarms from a person's data is likely a medical device. GlycoGlass is not certified as one. It is a personal project, used at your own risk; see the [full warning](AVERTIZARE.md#english) and [NORME.md](NORME.md) (Romanian).
 
 ## Licence
 
