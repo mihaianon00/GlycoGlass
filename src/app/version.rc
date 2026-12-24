@@ -2,8 +2,8 @@
 #pragma code_page(65001)
 1 ICON "../../res/glycoglass.ico"
 1 VERSIONINFO
-FILEVERSION 0,9,6,0
-PRODUCTVERSION 0,9,6,0
+FILEVERSION 0,9,8,0
+PRODUCTVERSION 0,9,8,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_APP
 BEGIN
@@ -13,8 +13,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "GlycoGlass\0"
       VALUE "ProductName", "GlycoGlass\0"
-      VALUE "FileVersion", "0.9.6\0"
-      VALUE "ProductVersion", "0.9.6\0"
+      VALUE "FileVersion", "0.9.8\0"
+      VALUE "ProductVersion", "0.9.8\0"
     END
   END
   BLOCK "VarFileInfo"
