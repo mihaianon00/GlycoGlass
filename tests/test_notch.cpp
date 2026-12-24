@@ -2,6 +2,8 @@
 #include "check.h"
 #include "helpers.h"
 #include "app/notch_view.h"
+#include "app/theme_view.h"
+#include "core/format_ro.h"
 #include "core/demo.h"
 #include "core/strings_ro.h"
 #include "core/trend.h"
@@ -24,6 +26,9 @@ TEST(notch_buttons_do_their_job) { NotchRig r; r.clips.add(L"unu"); r.shelf.add(
 TEST(notch_scroll_stays_in_range) { NotchRig r; r.st.tab = NotchTab::Copied; for (int i = 0; i < 30; ++i) r.clips.add(L"text " + std::to_wstring(i)); r.st.scroll = 99; r.press(L""); CHECK(r.st.scroll == 9); CHECK(r.press(L"copiat 29")); r.st.scroll = -4; r.press(L""); CHECK(r.st.scroll == 0); }
 TEST(notch_sizes) { NotchRig r; auto f = notch_size(NotchShape::Full, r.data(), L""), s = notch_size(NotchShape::Small, r.data(), L""), o = notch_size(NotchShape::Open, r.data(), L""); CHECK(f.cx > s.cx && f.cy > s.cy); CHECK(o.cx == 900 && o.cy == 402); CHECK(notch_size(NotchShape::Full, r.data(), std::wstring(300, L'x')).cx <= 520); }
 TEST(notch_month) { auto g = month_grid(2026, 12); CHECK(g[0] == 0 && g[1] == 1); CHECK(g[31] == 31 && g[32] == 0); auto f = month_grid(2028, 2); CHECK(*std::max_element(f.begin(), f.end()) == 29); auto m = month_grid(2027, 2); CHECK(m[0] == 1); CHECK(m[27] == 28 && m[28] == 0); for (int y = 2024; y < 2030; ++y) for (int k = 1; k <= 12; ++k) { auto v = month_grid(y, k); SYSTEMTIME t{WORD(y), WORD(k), 0, 1}; FILETIME q; SystemTimeToFileTime(&t, &q); FileTimeToSystemTime(&q, &t); CHECK(v[size_t((t.wDayOfWeek + 6) % 7)] == 1); } }
+TEST(notch_says_the_unit) {  // cerut anume: se vede că e vorba de mg/dL, fără ca bara să crească
+  NotchRig r; auto z = notch_size(NotchShape::Full, r.data(), L""); Canvas m(8, 8, 1, find_theme("").font); for (bool mm : {false, true}) { r.set.mmol = mm; auto q = notch_size(NotchShape::Full, r.data(), L""); CHECK(q.cx == z.cx && q.cy == z.cy); for (int i = 0; i < kThemes; ++i) { Canvas k(8, 8, 1, find_theme(theme_card(i).id).font); CHECK(k.measure(unit_text(mm), {9.5f, 0, 500}) <= 36); } }
+  auto draw = [&](bool mm) { r.set.mmol = mm; Canvas c(z.cx * 2, z.cy * 2, 2, find_theme("").font); Ui u(c, find_theme("")); draw_notch_closed(u, NotchShape::Full, r.data(), L""); return c.pixels(); }; CHECK(draw(false) != draw(true)); }
 TEST(notch_without_data) { NotchRig r; Snapshot e; r.live.snap = &e; r.live.media = {}; r.live.sys = {}; for (int i = 0; i < kNotchTabs; ++i) { r.st.tab = NotchTab(i); r.press(L""); } for (auto s : {NotchShape::Small, NotchShape::Full}) { auto z = notch_size(s, r.data(), L""); Canvas c(z.cx, z.cy, 1, find_theme("").font); Ui u(c, find_theme("")); draw_notch_closed(u, s, r.data(), L""); CHECK(u.hots.empty()); } }
 TEST(notch_pictures) {
   NotchRig r; r.clips.add(L"Lista pentru cumpărături"); r.clips.add(L"#23D3C0"); r.clips.add(L"Întâlnire joi la ora 10"); r.clips.add(L"https://vremea.ro/prognoza"); wchar_t w[MAX_PATH]; GetWindowsDirectoryW(w, MAX_PATH); for (auto p : {L"\\explorer.exe", L"\\win.ini", L"\\notepad.exe"}) { auto f = std::wstring(w) + p; r.shelf.add({f}); r.files[f] = app_icon(f, nullptr, 96); } r.live.timer.toggle(N - at(7)); static const char* n[] = {"notch-acum.png", "notch-raft.png", "notch-copiate.png", "notch-azi.png", "notch-control.png"}; r.st.brightness = 68; for (int i = 0; i < kNotchTabs; ++i) { r.st.tab = NotchTab(i); r.save(n[i]); }

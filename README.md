@@ -30,6 +30,7 @@
 - **Asistent** gratuit (Modul AI de la Google sau Duck.ai) ori cu cheia ta, locală sau din cloud.
 - **Grupurile tale** de diabet, la o apăsare.
 - **Înapoi la Windows** cu `Ctrl + Alt + B`, exact cum era. Și înapoi la GlycoGlass, la fel.
+- **Ghid în program**: 48 de întrebări cu răspunsuri pe înțelesul oricui, cu căutare și cu „Arată-mi”, plus o pagină **Despre**.
 - **Română și engleză**, din Setări sau de la prima pornire.
 - **Scris în C++** (C++20), nativ pentru Windows, fără biblioteci externe.
 - **Ușor**: sub 30 MB de memorie, în orice temă. [Cifrele, mai jos](#cât-consumă).
@@ -81,7 +82,7 @@ E mic pentru că e scris nativ, în C++, fără browser și fără biblioteci ad
 
 ## Datele tale rămân la tine
 
-Fără cont, fără statistici, fără reclame, nimic trimis autorilor. Programul vorbește doar cu Nightscout-ul sau cu telefonul tău și, numai dacă alegi tu, cu persoana de ajutor, asistentul și grupurile. Lista completă, legătură cu legătură, e în [CONFIDENTIALITATE.md](CONFIDENTIALITATE.md) și în program, la **Datele mele**. O probă automată cade dacă în cod apare o legătură nouă care nu e declarată.
+Fără cont, fără statistici, fără reclame, nimic trimis autorilor. Programul vorbește doar cu Nightscout-ul sau cu telefonul tău și, numai dacă alegi tu, cu persoana de ajutor, asistentul, grupurile și GitHub, pe care îl întreabă o dată pe zi de o versiune nouă. Lista completă, legătură cu legătură, e în [CONFIDENTIALITATE.md](CONFIDENTIALITATE.md) și în program, la **Datele mele**. O probă automată cade dacă în cod apare o legătură nouă care nu e declarată.
 
 ## Pentru cine vrea să construiască
 

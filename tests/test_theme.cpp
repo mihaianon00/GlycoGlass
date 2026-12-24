@@ -12,7 +12,7 @@ static double lin(double v) { v /= 255; return v <= .04045 ? v / 12.92 : std::po
 static double lum(uint32_t rgb) { return .2126 * lin(rgb >> 16 & 255) + .7152 * lin(rgb >> 8 & 255) + .0722 * lin(rgb & 255); }
 static double contrast(uint32_t a, uint32_t b) { double x = lum(a), y = lum(b); if (x < y) std::swap(x, y); return (x + .05) / (y + .05); }
 TEST(theme_unknown_is_main) { CHECK(find_theme("ceva").id == "sticla"); CHECK(find_theme("").id == "sticla"); CHECK(find_theme("craciun").id == "craciun"); CHECK(!find_theme("sticla").winter); CHECK(find_theme("craciun").winter); }
-TEST(theme_main_look_unchanged) { auto t = find_theme("sticla"); CHECK(t.ok == 0x5CF0D8FF && t.high == 0xFFC65AFF && t.low == 0xFF6B78FF && t.radius == 30 && t.tint == 0 && t.light == 110); }
+TEST(theme_main_look_unchanged) { auto t = find_theme("sticla"); CHECK(t.ok == 0x4CE36AFF && t.high == 0xFFC65AFF && t.low == 0xFF6B78FF && t.radius == 30 && t.tint == 0 && t.light == 110); }
 TEST(theme_holidays_only_when_accepted) {
   Settings s; CHECK(active_theme(s, {2026, 12, 23}) == "sticla"); s.fx.holidays = true; CHECK(active_theme(s, {2026, 12, 1}) == "craciun"); CHECK(active_theme(s, {2026, 12, 26}) == "craciun");
   CHECK(active_theme(s, {2026, 11, 30}) == "sticla"); CHECK(active_theme(s, {2026, 12, 27}) == "sticla"); s.theme = "craciun"; CHECK(active_theme(s, {2026, 7, 1}) == "craciun"); }

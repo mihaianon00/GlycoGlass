@@ -13,7 +13,7 @@
 #include <cmath>
 #include <format>
 #include <utility>
-static constexpr UINT_PTR kSpin = 21; static constexpr uint32_t kMint = 0x5CF0D8FF;
+static constexpr UINT_PTR kSpin = 21; static constexpr uint32_t kMint = 0x86B6FFFF;
 RectI WidgetWindow::px() const { int p = pad(); return {int((wd_.rc.x - p) * s_), int((wd_.rc.y - top()) * s_), int((wd_.rc.w + 2 * p) * s_), int((wd_.rc.h + p + top()) * s_)}; }
 float WidgetWindow::tilt() const { return editing_ || cap_ ? 0 : space_tilt(wd_, theme_of(set_)); }
 void WidgetWindow::song(bool on, int part) { if (on == playing_ && part == song_) return; playing_ = on; song_ = part; if (alive() && find_piece(wd_, PieceKind::MusicBox) >= 0) draw(); }

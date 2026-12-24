@@ -7,22 +7,25 @@
 #include <cmath>
 void Ui::add(Hot h) { if (int(hots.size()) == focus) { auto r = h.r; c.stroke({r.x - 3, r.y - 3, r.w + 6, r.h + 6}, 12, 0xFFFFFFFF, 1.6f); } hots.push_back(std::move(h)); }
 void Ui::text(const std::wstring& s, RectF r, float size, int weight, uint32_t col, Align h, bool wrap) { c.text(s, r, {size, col ? col : t.ink, weight, h, wrap ? Align::Left : Align::Center, false, wrap}); }
+static void lit(Canvas& c, RectF r, float q, uint32_t a, uint32_t b) {  // culoarea comenzilor: puțin mai luminoasă sus
+  using P = std::pair<float, uint32_t>; const P v[] = {{0.f, a}, {1.f, b}}; const float k = q * .5523f, x0 = r.x, y0 = r.y, x1 = r.x + r.w, y1 = r.y + r.h; c.shape(std::format("M{0} {2}H{1}C{3} {2} {4} {5} {4} {6}V{7}C{4} {8} {3} {9} {1} {9}H{0}C{10} {9} {11} {8} {11} {7}V{6}C{11} {5} {10} {2} {0} {2}Z", x0 + q, x1 - q, y0, x1 - q + k, x1, y0 + q - k, y0 + q, y1 - q, y1 - q + k, y1, x0 + q - k, x0), v, y0, y1);
+}
 void Ui::button(RectF r, const std::wstring& s, bool primary, std::function<void()> f) {
   float a = f ? 1.f : .4f; bool h0 = f && hot(); if (t.id == "flori") {  // butoane ca niște petale: roz spre liliac, rotunde de tot
     float q = r.h / 2; auto box = std::format("M{0} {1}H{2}C{3} {1} {3} {4} {2} {4}H{0}C{5} {4} {5} {1} {0} {1}Z", r.x + q, r.y, r.x + r.w - q, r.x + r.w + q * .33f, r.y + r.h, r.x - q * .33f); using P = std::pair<float, uint32_t>;
     const P on[] = {{0.f, with_alpha(h0 ? 0xE0508EFF : 0xCF3F7EFF, a)}, {1.f, with_alpha(h0 ? 0x9A62DEFF : 0x8A50CFFF, a)}}, off[] = {{0.f, with_alpha(h0 ? 0xFFE6F0FF : 0xFFF6FAFF, a)}, {1.f, with_alpha(h0 ? 0xF3DDFBFF : 0xFBE4F0FF, a)}}; c.shape(box, primary ? on : off, r.y, r.y + r.h); c.shape(box, 0, with_alpha(primary ? 0xFFFFFF90 : 0xE79AC0FF, a), 1.2f);
     TextStyle st{std::min(15.f, r.h * .4f), with_alpha(primary ? 0xFFFFFFFF : t.ink, a), 700, Align::Center}; while (st.size > 9 && c.measure(s, st) > r.w - 14) st.size *= .95f; c.text(s, r, st); if (f) { Hot h; h.name = s; h.r = r; h.click = std::move(f); add(std::move(h)); } return; }
-  c.fill(r, std::min(14.f, r.h / 2.6f), with_alpha(primary ? t.ok : with_alpha(t.ink, h0 ? .26f : .16f), a)); if (primary && h0) c.fill(r, std::min(14.f, r.h / 2.6f), 0xFFFFFF2E); TextStyle st{std::min(15.f, r.h * .4f), with_alpha(primary ? t.on : t.ink, a), 700, Align::Center}; while (st.size > 9 && c.measure(s, st) > r.w - 12) st.size *= .95f; c.text(s, r, st);
+  float rad = std::min(14.f, r.h / 2.6f); if (primary) { lit(c, r, rad, with_alpha(t.pick, a), with_alpha(t.pick2, a)); if (h0) c.fill(r, rad, 0xFFFFFF22); } else c.fill(r, rad, with_alpha(with_alpha(t.ink, h0 ? .26f : .16f), a)); TextStyle st{std::min(15.f, r.h * .4f), with_alpha(primary ? t.on_pick : t.ink, a), 700, Align::Center}; while (st.size > 9 && c.measure(s, st) > r.w - 12) st.size *= .95f; c.text(s, r, st);
   if (f) { Hot h; h.name = s; h.r = r; h.click = std::move(f); add(std::move(h)); }
 }
 void Ui::choice(RectF r, const std::wstring& s, bool on, std::function<void()> f) { button(r, s, on, std::move(f)); }
 void Ui::area(RectF r, const std::wstring& n, std::function<void()> f) { Hot h; h.name = n; h.r = r; h.click = std::move(f); add(std::move(h)); }
 void Ui::toggle(RectF r, const std::wstring& s, bool on, std::function<void(bool)> f, const std::wstring& name) {
-  RectF k{r.x + r.w - 40, r.y + (r.h - 23) / 2, 40, 23}; c.text(s, {r.x, r.y, r.w - 48, r.h}, {14.5f, t.ink, 500}); c.fill(k, 11.5f, on ? t.id == "flori" ? 0xCF3F7EFF : t.ok : with_alpha(t.ink, .28f)); float x = on ? k.x + 28.5f : k.x + 11.5f, y = k.y + 11.5f; c.circle({x, y}, 8.6f, on ? t.on : 0xFFFFFFFF);
+  RectF k{r.x + r.w - 40, r.y + (r.h - 23) / 2, 40, 23}; c.text(s, {r.x, r.y, r.w - 48, r.h}, {14.5f, t.ink, 500}); if (on) { uint32_t rose = 0xCF3F7EFF; bool f0 = t.id == "flori"; lit(c, k, 11.5f, f0 ? rose : t.pick, f0 ? rose : t.pick2); } else c.fill(k, 11.5f, with_alpha(t.ink, .28f)); float x = on ? k.x + 28.5f : k.x + 11.5f, y = k.y + 11.5f; c.circle({x, y}, 8.6f, on ? t.on_pick : 0xFFFFFFFF);
   Hot h; h.name = name.empty() ? s : name; h.r = r; h.click = [f = std::move(f), on] { f(!on); }; add(std::move(h));
 }
 void Ui::slider(RectF r, const std::wstring& s, const std::wstring& shown, double v, double lo, double hi, double step, std::function<void(double, bool)> f) {
-  c.text(s, {r.x, r.y, r.w - 60, 22}, {14, t.ink, 500}); c.text(shown, {r.x + r.w - 120, r.y, 120, 22}, {14, t.ink, 700, Align::Right}); float y = r.y + 33, k = float((std::clamp(v, lo, hi) - lo) / (hi - lo)); c.fill({r.x, y - 3, r.w, 6}, 3, with_alpha(t.ink, .22f)); c.fill({r.x, y - 3, std::max(6.f, r.w * k), 6}, 3, t.id == "flori" ? 0xCF3F7EFF : t.ok); c.circle({r.x + r.w * k, y}, 8, 0xFFFFFFFF);
+  c.text(s, {r.x, r.y, r.w - 60, 22}, {14, t.ink, 500}); c.text(shown, {r.x + r.w - 120, r.y, 120, 22}, {14, t.ink, 700, Align::Right}); float y = r.y + 33, k = float((std::clamp(v, lo, hi) - lo) / (hi - lo)); c.fill({r.x, y - 3, r.w, 6}, 3, with_alpha(t.ink, .22f)); c.fill({r.x, y - 3, std::max(6.f, r.w * k), 6}, 3, t.id == "flori" ? 0xCF3F7EFF : t.pick); c.circle({r.x + r.w * k, y}, 8, 0xFFFFFFFF);
   Hot h; h.name = s; h.r = {r.x, r.y + 20, r.w, 26}; h.kind = Slide; h.slide = std::move(f); h.lo = lo; h.hi = hi; h.step = step; h.val = v; add(std::move(h));
 }
 void Ui::field(RectF r, const std::wstring& label, const std::string& v, bool pass, const std::wstring& hint, std::function<void(std::string)> f) {

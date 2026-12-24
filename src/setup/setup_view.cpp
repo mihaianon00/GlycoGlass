@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "setup/setup_view.h"
 #include "app/backdrop.h"
+#include "app/sign.h"
 #include "app/theme_view.h"
 #include "core/safely.h"
 #include "core/strings_ro.h"
@@ -8,7 +9,7 @@
 #include <objbase.h>
 #include <thread>
 void build_setup(Ui& u, SetupView& v) {
-  auto soft = with_alpha(u.t.ink, .80f); auto& c = u.c; Pt m{kInstW / 2, 64}; RectF tile{m.x - 32, 32, 64, 64}; c.fill(tile, 16, 0x16B8A0FF); c.fill({tile.x, tile.y, tile.w, 32}, 16, 0xFFFFFF1C); c.stroke(tile, 16, 0xFFFFFF40, 1); c.arc(m, 18, .625f, .75f, 0xFFFFFFFF, 5); c.circle(m, 5.2f, 0xFFFFFFFF);
+  auto soft = with_alpha(u.t.ink, .80f); auto& c = u.c; draw_logo(c, {kInstW / 2 - 32, 32, 64, 64});
   auto head = [&](const wchar_t* a, const std::wstring& b) { u.text(a, {30, 108, kInstW - 60, 36}, 25, 700, 0, Align::Center); c.text(b, {70, 148, kInstW - 140, 66}, {14.5f, soft, 500, Align::Center, Align::Left, false, true}); }; auto line = [&](float y) { c.line({0, y}, {kInstW, y}, with_alpha(u.t.ink, .14f), 1); }; line(396);
   auto two = [&](const wchar_t* a, std::function<void()> f, const wchar_t* b, std::function<void()> g) { if (a) u.button({30, 414, 130, 36}, a, false, std::move(f)); u.button({kInstW - 30 - 170, 414, 170, 36}, b, true, std::move(g)); };
   if (v.language && (v.step == SetupView::Ask || v.step == SetupView::RemoveAsk)) language_switch(u, {kInstW - 24 - 170, 24, 170, 30}, v.language);

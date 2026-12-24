@@ -4,7 +4,7 @@
 #include "core/strings_ro.h"
 #include <windowsx.h>
 #include <algorithm>
-static constexpr uint32_t kRed = 0xFF6B78FF, kGrey = 0xB9C6D2FF, kOrange = 0xFF9A48FF, kYellow = 0xFFDD5AFF, kMint = 0x5CF0D8FF, kWhite = 0xFFFFFFFF, kSoft = 0xC9D3DDFF;
+static constexpr uint32_t kRed = 0xFF6B78FF, kGrey = 0xB9C6D2FF, kOrange = 0xFF9A48FF, kYellow = 0xFFDD5AFF, kMint = 0x4CE36AFF, kWhite = 0xFFFFFFFF, kSoft = 0xC9D3DDFF;
 static constexpr wchar_t kFont[] = L"Segoe UI Variable Display";
 uint32_t alarm_color(const CardText& c, const Snapshot& s) { return c.red ? kRed : s.alarm.kind == AlarmKind::NoData ? kGrey : s.alarm.kind == AlarmKind::None || c.kind == CardText::Pill ? kMint : c.level >= 2 ? kOrange : kYellow; }
 uint32_t edge_color(const CardText& c, const Snapshot& s) { auto k = alarm_color(c, s); return k == kRed ? 0xFF2C3EFF : k == kOrange ? 0xFF7A12FF : k == kYellow ? 0xFFCB14FF : k; }
@@ -20,7 +20,7 @@ std::vector<RectF> alarm_buttons(const CardText& c) {
 static void mini_graph(Canvas& c, RectF r, const Snapshot& s, const Settings& set, uint32_t col) {
   if (s.last24h.size() < 3) return; int64_t t1 = s.last24h.back().t_ms, t0 = t1 - 90 * kMinute; int lo = set.target_lo, hi = set.target_hi; for (auto& x : s.last24h) if (x.t_ms >= t0) { lo = std::min(lo, x.mgdl); hi = std::max(hi, x.mgdl); }
   auto Y = [&](int v) { return r.y + r.h * float(hi - v) / float(hi - lo); }; auto X = [&](int64_t t) { return r.x + r.w * float(double(t - t0) / double(t1 - t0)); };
-  c.fill({r.x, Y(set.target_hi), r.w, Y(set.target_lo) - Y(set.target_hi)}, 4, 0x5CF0D822); c.line({r.x, Y(set.target_hi)}, {r.x + r.w, Y(set.target_hi)}, 0xFFFFFF44, 1, true); c.line({r.x, Y(set.target_lo)}, {r.x + r.w, Y(set.target_lo)}, 0xFFFFFF44, 1, true);
+  c.fill({r.x, Y(set.target_hi), r.w, Y(set.target_lo) - Y(set.target_hi)}, 4, 0x4CE36A22); c.line({r.x, Y(set.target_hi)}, {r.x + r.w, Y(set.target_hi)}, 0xFFFFFF44, 1, true); c.line({r.x, Y(set.target_lo)}, {r.x + r.w, Y(set.target_lo)}, 0xFFFFFF44, 1, true);
   std::vector<Pt> p; for (auto& x : s.last24h) if (x.t_ms >= t0) { if (!p.empty() && x.t_ms - t1 > 0) break; p.push_back({X(x.t_ms), Y(x.mgdl)}); }
   c.path(p, kMint, 2.6f); c.circle(p.back(), 6, kWhite); c.circle(p.back(), 4, col);
 }

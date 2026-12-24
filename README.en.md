@@ -71,7 +71,7 @@ Opening many panels in a row briefly raises it to 30–42 MB. Moving effects use
 
 ## Your data stays yours
 
-No account, no statistics, no ads, nothing sent to the authors. The program talks only to your own Nightscout or phone and, if you choose so, to the person who helps you, the assistant and your groups. **Settings → Data → My data** shows what is kept, what leaves and where it goes; you can save a copy or delete everything. An automatic test fails if a new, undeclared connection appears in the code.
+No account, no statistics, no ads, nothing sent to the authors. The program talks only to your own Nightscout or phone and, if you choose so, to the person who helps you, the assistant, your groups and GitHub, which it asks once a day about a new version. **Settings → Data → My data** shows what is kept, what leaves and where it goes; you can save a copy or delete everything. An automatic test fails if a new, undeclared connection appears in the code.
 
 ## Shortcuts
 

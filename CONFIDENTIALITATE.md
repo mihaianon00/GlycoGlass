@@ -32,11 +32,13 @@ Textele copiate (Ctrl+C) apar în bara de sus ca să le refolosești. Se țin **
 | **WhatsApp, telefon, 112** | numai când apeși | se deschide aplicația de pe laptop, cu mesajul scris. Tu apeși „Trimite” sau „Sună” | cine alegi tu |
 | **Asistentul din browser** | numai când apeși | întrebarea scrisă de tine | Google sau Duck.ai, cum alegi |
 | **Asistentul cu cheia ta** | numai când apeși | întrebările și răspunsurile din fereastra deschisă. Glicemia nu se adaugă | serviciul a cărui adresă ai scris-o (poate fi un model de pe laptop) |
+| **Versiunea nouă** | o dată pe zi, numai dacă ai pornit „Anunță-mă când apare o versiune nouă” | întrebarea „care e ultima versiune?”, cu numele GlycoGlass. Nimic despre tine sau glicemiile tale. Ca orice pagină deschisă, GitHub vede adresa ta de internet | GitHub, unde e publicat programul. Autorii nu află cine a întrebat |
+| **Pagina proiectului** | numai când apeși, din „Despre” sau din „Ghid” | se deschide pagina în browser | GitHub |
 | **Grupurile** | numai când apeși | se deschide pagina în browser | Facebook sau site-ul grupului |
 
 **Momo**, din tema Copii, și **Iris**, din tema Flori, răspund din texte aflate pe laptop, iar vocea lor e cea din Windows: nu trimit nimic. Nici mementourile nu folosesc internetul.
 
-Altceva nu există. Programul nu caută actualizări, nu raportează erori și nu citește ecranul, tastatura sau fișierele tale ca să le trimită undeva. În cod, proba `my_data_nothing_hidden_leaves` cade dacă cineva adaugă o legătură nouă fără să o declare.
+Altceva nu există. Programul nu descarcă și nu instalează nimic singur, nu raportează erori și nu citește ecranul, tastatura sau fișierele tale ca să le trimită undeva. În cod, proba `my_data_nothing_hidden_leaves` cade dacă cineva adaugă o legătură nouă fără să o declare.
 
 Mesajul automat este **oprit** până când alegi serviciul și apeși „Sunt de acord”. Poți retrage acordul oricând, din același loc.
 

@@ -22,7 +22,7 @@ Frames::Frames() { self_ = this; } Frames::~Frames() { stop(); if (later_) KillT
 static COLORREF bgr(uint32_t rgb) { rgb = toned_rgb(rgb & 0xFFFFFF); return RGB(rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255); }
 static uint32_t plate(const Theme& t) { return t.tint > 0 ? t.glass : 0x101C2A; }
 void Frames::paint(HWND h, bool on) {  // rama: culoarea temei sau, la oprire, cea a Windows
-  COLORREF none = 0xFFFFFFFF, bar = on ? bgr(plate(t_)) : none, ink = on ? bgr(t_.ink >> 8) : none, edge = on ? bgr((t_.neon ? t_.accent : t_.ok) >> 8) : none; DwmSetWindowAttribute(h, 35, &bar, sizeof bar); DwmSetWindowAttribute(h, 36, &ink, sizeof ink); DwmSetWindowAttribute(h, 34, &edge, sizeof edge);
+  COLORREF none = 0xFFFFFFFF, bar = on ? bgr(plate(t_)) : none, ink = on ? bgr(t_.ink >> 8) : none, edge = on ? bgr((t_.neon ? t_.accent : t_.mark) >> 8) : none; DwmSetWindowAttribute(h, 35, &bar, sizeof bar); DwmSetWindowAttribute(h, 36, &ink, sizeof ink); DwmSetWindowAttribute(h, 34, &edge, sizeof edge);
 }
 void Frames::set(const Settings& s, const Theme& t) {
   bool look = t.id != t_.id; t_ = t; bool tint = s.others.tint, was = o_.tint; o_ = s.others; if ((!tint && was) || look) { for (auto h : done_) if (IsWindow(h)) paint(h, tint); if (!tint) done_.clear(); }

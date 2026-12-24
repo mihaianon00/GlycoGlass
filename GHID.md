@@ -44,6 +44,18 @@ Programul e scris în **C++**, nativ pentru Windows, fără biblioteci externe; 
 
 Nu cere parolă de administrator și nu descarcă nimic în plus. Când apare o versiune nouă, deschizi noul fișier peste cea veche: setările și glicemiile rămân.
 
+### Cum afli de o versiune nouă
+
+La sfârșitul configurării, programul te întreabă dacă vrei să te anunțe. Dacă îl aveai deja, te întreabă printr-un cartonaș mic, sus în dreapta. Cu acordul tău, întreabă GitHub **o dată pe zi** care e ultima versiune, iar când apare una nouă îți arată ce s-a schimbat:
+
+![Există o versiune nouă](img/versiune.jpg)
+
+- **Descarcă** ia fișierul în browserul tău. Îl deschizi și apeși „Actualizează”.
+- **Ce e nou** deschide pagina versiunii, cu toată lista și amprenta fișierului.
+- **Mai târziu** îl amână trei zile.
+
+Nu instalează nimic singur, nu trimite date despre tine și nu apare la alarmă, când glicemia e mică, în joc sau pe tot ecranul. Îl pornești și îl oprești din **Setări → Date → Anunță-mă când apare o versiune nouă**.
+
 ### „Windows v-a protejat computerul”
 
 Programul **nu este încă semnat digital**. Urmează să cerem una gratuită, pentru proiecte cu cod deschis. Până atunci, Windows poate arăta o fereastră albastră (SmartScreen), iar un antivirus poate da o alarmă falsă. E ce se întâmplă cu orice program nou și nesemnat.
@@ -106,6 +118,19 @@ Dacă ai pe telefon **xDrip+**, **Glucy / Juggluco** sau **GlucoDataHandler**, a
 O valoare mai veche de 10 minute e marcată. După 15 minute e tăiată cu o linie și vine alarma „Fără date”, ca să nu o iei drept nouă.
 
 Orice ai deschis cu o apăsare se închide cu a doua.
+
+### Ghid și Despre, chiar în program
+
+În stânga barei de sus stau două meniuri, în română și în engleză:
+
+- **Ghid**: 48 de întrebări cu răspunsuri scurte, pe grupe, cu căutare. Butonul **Arată-mi** te duce chiar la locul despre care e vorba. Merge și fără internet. Îl găsești și în meniul din clic dreapta pe birou.
+- **Despre**: versiunea, ce face programul, ce nu poate, licența și datele tale.
+
+![Ghidul din program](img/ghid.jpg)
+
+![Despre](img/despre.jpg)
+
+**Ghid** nu e același lucru cu butonul roșu **Ajutor**: acela cheamă omul tău sau 112.
 
 ## 5. Temele și culorile
 

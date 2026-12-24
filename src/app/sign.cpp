@@ -8,6 +8,7 @@
 #include "ui/canvas.h"
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <windows.h>
 namespace {
 enum class Ink { Glass, Gold, Neon, Soft, Leaf, Candy, Game };
@@ -25,6 +26,11 @@ void smooth(Mask& v, int w, int h, float radius) {  // trei medii la rând, ca u
     for (int x = 0; x < w; ++x) { float s = 0; auto at = [&](int y) { return y < 0 || y >= h ? 0.f : t[size_t(y) * w + x]; }; for (int y = -r; y <= r; ++y) s += at(y); for (int y = 0; y < h; ++y) { v[size_t(y) * w + x] = s * k; s += at(y + r + 1) - at(y - r); } } }
 }
 struct C3 { float v[3]; }; C3 of(uint32_t c) { return {{float(c & 255), float(c >> 8 & 255), float(c >> 16 & 255)}}; } C3 ink(uint32_t c) { return of(toned_rgb(c)); } C3 mix(C3 a, C3 b, float k) { for (int i = 0; i < 3; ++i) a.v[i] += (b.v[i] - a.v[i]) * k; return a; }
+}
+void draw_mark(Canvas& c, Pt m, float k, uint32_t letter) { c.push(m, k); c.shape("M-10 -36H-16Q-36 -36 -36 -15V15Q-36 36 -15 36H15Q36 36 36 15V9H-2", 0, letter, 15); using P = std::pair<float, uint32_t>; const P orb[] = {{0.f, 0xFFD06AFF}, {.55f, 0xFF8A55FF}, {1.f, 0xF2487AFF}}; c.shape("M15 -37.5C25.49 -37.5 34 -28.99 34 -18.5C34 -8.01 25.49 0.5 15 0.5C4.51 0.5 -4 -8.01 -4 -18.5C-4 -28.99 4.51 -37.5 15 -37.5Z", orb, -37.5f, .5f); c.circle({9, -25}, 5.5f, 0xFFF3D0B0); c.pop(); }
+void draw_logo(Canvas& c, RectF r) {
+  float k = r.w / 120, q = 28 * k, s = q * .5523f, x0 = r.x, y0 = r.y, x1 = r.x + r.w, y1 = r.y + r.h; auto d = std::format("M{0} {2}H{1}C{3} {2} {4} {5} {4} {6}V{7}C{4} {8} {3} {9} {1} {9}H{0}C{10} {9} {11} {8} {11} {7}V{6}C{11} {5} {10} {2} {0} {2}Z", x0 + q, x1 - q, y0, x1 - q + s, x1, y0 + q - s, y0 + q, y1 - q, y1 - q + s, y1, x0 + q - s, x0);
+  using P = std::pair<float, uint32_t>; const P bg[] = {{0.f, 0x3148A6FF}, {1.f, 0x1A1040FF}}; c.shape(d, bg, y0, y1); c.shape(d, 0, 0xFFFFFF50, std::max(1.f, 1.6f * k)); draw_mark(c, {r.x + r.w / 2, r.y + r.h / 2}, k * .94f, 0x7AA6FFFF);
 }
 void write_name(std::vector<uint32_t>& px, int W, int H, const std::string& id) {
   const float s = H / 960.f; if (s < .3f || W < 640 * s) return; const NameLook* L = &kLooks[0]; for (auto& x : kLooks) if (id == x.id) L = &x; const int X = int(L->x * s), Y = int(34 * s), w = int(560 * s), h = int(150 * s); constexpr float tx = 26, ty = 22;
@@ -52,7 +58,7 @@ void write_name(std::vector<uint32_t>& px, int W, int H, const std::string& id) 
   else if (id == "jungla") for (int f = 0; f < 3; ++f) { static const uint32_t col[] = {0x7FD65AFF, 0x2FA04AFF, 0xB6EF6AFF}; c.push({ex + 2, my + 8}, .9f - f * .13f, -8 + f * 38.f); c.shape("M0 0C-11 -9 -10 -30 0 -42C10 -30 11 -9 0 0Z", col[f]); c.shape("M0 0V-37M0 -10L-5 -16M0 -10L5 -16M0 -20L-5 -26M0 -20L5 -26", 0, 0xEFFFC070, 1); c.pop(); }
   else if (id == "copii") { for (int f = 0; f < 2; ++f) { c.push({ex + 16 + f * 24.f, my - 12 + f * 15.f}, f ? .85f : 1.45f, f ? 14.f : -12.f); c.shape("M0 -11L3.2 -3.8L11 -3.2L5 1.9L7 9.5L0 5.3L-7 9.5L-5 1.9L-11 -3.2L-3.2 -3.8Z", f ? 0xFF7FA6FF : 0xFFC93AFF, 0xFFFFFFFF, 1.8f); c.pop(); } }
   else if (id == "jucatori") { float y = my + 32, n = end - tx; for (int i = 0; i < 18; ++i) { c.push({tx + n * float(i) / 18, y}); c.shape("M4 0H13L9 6H0Z", i < 13 ? L->a << 8 | 255 : L->b << 8 | 255); c.pop(); } c.push({ex + 12, my + 2}, 1.15f); c.shape("M4 -18L-9 3H-1L-4 18L10 -5H2Z", L->a << 8 | 255, 0x030408FF, 1.4f); c.pop(); }
-  else if (L->kind == Ink::Glass) { Pt m{ex + 19, my + 2}; c.glow(m, 26, with_alpha(L->b << 8 | 255, .30f)); c.ring(m, 14, 0xFFFFFF50, 3.4f); c.arc(m, 14, .64f, .52f, L->b << 8 | 255, 3.4f); c.shape("M0 0", 0); c.push({m.x, m.y + 1}, .5f); c.shape("M0 -11C5 -3 9 1 9 6C9 11 5 14 0 14C-5 14 -9 11 -9 6C-9 1 -5 -3 0 -11Z", 0xFFFFFFF0); c.pop(); }
+  else if (L->kind == Ink::Glass) { Pt m{ex + 19, my + 2}; c.glow(m, 26, with_alpha(L->b << 8 | 255, .30f)); draw_mark(c, m, .40f, L->b << 8 | 255); }
   auto v = c.pixels(); for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) px[size_t(Y + y) * W + X + x] = v[size_t(y) * w + x] | 0xFF000000;
 }
 RectF name_place(float h) { float k = h / 960; return {60 * k, 72 * k, 410 * k, 62 * k}; }

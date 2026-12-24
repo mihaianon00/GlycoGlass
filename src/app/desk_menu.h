@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 // Meniurile din clic dreapta, desenate de noi: pe un widget, pe iconița de lângă ceas și pe locul gol al biroului.
-struct MenuActions { std::function<void()> link, unwell, picture, theme, edit, files, screen, windows_menu, to_windows, leave, discreet, on_top, lock, open, alarms, stop; };
+struct MenuActions { std::function<void()> link, unwell, picture, theme, edit, files, screen, windows_menu, to_windows, leave, discreet, on_top, lock, open, alarms, stop, guide; };
 std::vector<MenuRow> widget_menu(const Widget&, const MenuActions&); std::vector<MenuRow> desk_menu(const MenuActions&); std::vector<MenuRow> tray_rows(const MenuActions&);
 // O fereastră fără desen, sub toate ale noastre și deasupra fundalului: prinde clicul dreapta de pe birou. Merge numai cât iconițele Windows sunt ascunse, altfel le-ar sta în cale. Nu ascultăm mouse-ul din alte ferestre.
 class DeskFloor {

@@ -7,8 +7,8 @@
 #include <format>
 static uint32_t soft(const Theme& t) { return with_alpha(t.ink, .80f); }
 static void words(Ui& u, const std::wstring& s, RectF r, float size = 13.5f, int weight = 500, uint32_t col = 0, Align v = Align::Left) { u.c.text(s, r, {size, col ? col : soft(u.t), weight, Align::Left, v, false, true}); }
-static void box(Ui& u, RectF r, float rad = 14, bool on = false) { bool hot = u.hot(); u.c.fill(r, rad, on ? with_alpha(u.t.ok, .16f) : with_alpha(u.t.ink, hot ? .12f : .075f)); u.c.stroke(r, rad, on ? with_alpha(u.t.ok, .9f) : with_alpha(u.t.ink, .12f), on ? 1.8f : 1.f); }
-static void number(Ui& u, Pt m, int n, bool on = true) { u.c.circle(m, 11, on ? u.t.ok : with_alpha(u.t.ink, .22f)); u.text(std::to_wstring(n), {m.x - 12, m.y - 11, 24, 22}, 12.5f, 800, on ? u.t.on : u.t.ink, Align::Center); }
+static void box(Ui& u, RectF r, float rad = 14, bool on = false) { bool hot = u.hot(); u.c.fill(r, rad, on ? with_alpha(u.t.mark, .16f) : with_alpha(u.t.ink, hot ? .12f : .075f)); u.c.stroke(r, rad, on ? with_alpha(u.t.mark, .9f) : with_alpha(u.t.ink, .12f), on ? 1.8f : 1.f); }
+static void number(Ui& u, Pt m, int n, bool on = true) { u.c.circle(m, 11, on ? u.t.pick : with_alpha(u.t.ink, .22f)); u.text(std::to_wstring(n), {m.x - 12, m.y - 11, 24, 22}, 12.5f, 800, on ? u.t.on_pick : u.t.ink, Align::Center); }
 static float line(Ui& u, int n, const std::wstring& s, RectF r, float h) { number(u, {r.x + 12, r.y + 13}, n); words(u, s, {r.x + 34, r.y + 3, r.w - 34, h - 4}, h > 60 ? 13.f : 13.5f, 550, u.t.ink); return r.y + h; }
 void PhoneGuide::go(Step s) { step_ = s; said_.clear(); big_.clear(); ok_ = false; if (d_.save) d_.save(); if (d_.refresh) d_.refresh(); }
 void PhoneGuide::next() {
@@ -25,12 +25,12 @@ void PhoneGuide::code(const std::wstring& c) { code_ = c; bt_ = Bt::Code; d_.ref
 void PhoneGuide::paired(BtResult r, bool network) { bt_ = r == BtResult::NoRadio ? Bt::NoRadio : r != BtResult::Paired ? Bt::Failed : network ? Bt::Paired : Bt::NoTether; d_.refresh(); }
 void PhoneGuide::build(Ui& u, RectF a) {
   const float w = (a.w - 24) / 4; for (int i = 0; i < 4; ++i) {  // pașii: cei făcuți se pot revedea cu o apăsare
-    RectF r{a.x + float(i) * (w + 8), a.y, w, 32}; bool on = i == step_, past = i < step_ || (i == Find && p_.on); u.c.fill(r, 16, on ? with_alpha(u.t.ok, .24f) : with_alpha(u.t.ink, .07f)); if (on) u.c.stroke(r, 16, with_alpha(u.t.ok, .9f), 1.4f); number(u, {r.x + 18, r.y + 16}, i + 1, on || past); u.text(ro::kGuideStep[i], {r.x + 36, r.y, r.w - 42, 32}, 13.5f, on ? 700 : 550, on ? u.t.ink : soft(u.t));
+    RectF r{a.x + float(i) * (w + 8), a.y, w, 32}; bool on = i == step_, past = i < step_ || (i == Find && p_.on); u.c.fill(r, 16, on ? with_alpha(u.t.mark, .24f) : with_alpha(u.t.ink, .07f)); if (on) u.c.stroke(r, 16, with_alpha(u.t.mark, .9f), 1.4f); number(u, {r.x + 18, r.y + 16}, i + 1, on || past); u.text(ro::kGuideStep[i], {r.x + 36, r.y, r.w - 42, 32}, 13.5f, on ? 700 : 550, on ? u.t.ink : soft(u.t));
     if (i != step_ && (i == App || p_.app >= 0)) u.area(r, ro::kGuideStep[i], [this, i] { go(Step(i)); }); }
   RectF b{a.x, a.y + 42, a.w, a.h - 42}; void (PhoneGuide::* page[])(Ui&, RectF) = {&PhoneGuide::app, &PhoneGuide::server, &PhoneGuide::road, &PhoneGuide::search}; (this->*page[step_])(u, b);
 }
 void PhoneGuide::app(Ui& u, RectF a) {
-  u.text(ro::kGuideApp, {a.x, a.y, a.w, 26}, 16, 700); const float w = (a.w - 14) / 2, h = 104; for (int i = 0; i < 4; ++i) { RectF r{a.x + float(i % 2) * (w + 14), a.y + 36 + float(i / 2) * (h + 12), w, h}; box(u, r, 16, p_.app == i); u.c.glyph(0xE8EA, {r.x + 16, r.y + 14, 34, 34}, 24, p_.app == i ? u.t.ok : u.t.ink); u.text(std::wstring(ro::kPhoneApps[i]), {r.x + 58, r.y + 14, r.w - 70, 30}, 18, 750); words(u, ro::kGuideAppSub[i], {r.x + 58, r.y + 46, r.w - 74, 50}, 13); u.area(r, std::wstring(ro::kPhoneApps[i]), [this, i] { p_.app = i; go(Server); }); }
+  u.text(ro::kGuideApp, {a.x, a.y, a.w, 26}, 16, 700); const float w = (a.w - 14) / 2, h = 104; for (int i = 0; i < 4; ++i) { RectF r{a.x + float(i % 2) * (w + 14), a.y + 36 + float(i / 2) * (h + 12), w, h}; box(u, r, 16, p_.app == i); u.c.glyph(0xE8EA, {r.x + 16, r.y + 14, 34, 34}, 24, p_.app == i ? u.t.mark : u.t.ink); u.text(std::wstring(ro::kPhoneApps[i]), {r.x + 58, r.y + 14, r.w - 70, 30}, 18, 750); words(u, ro::kGuideAppSub[i], {r.x + 58, r.y + 46, r.w - 74, 50}, 13); u.area(r, std::wstring(ro::kPhoneApps[i]), [this, i] { p_.app = i; go(Server); }); }
 }
 // Un telefon desenat, cu comutatoarele exact cum trebuie să rămână: vezi dintr-o privire ce e pornit și ce e oprit.
 static void phone_screen(Ui& u, RectF r, int app) {
@@ -43,7 +43,7 @@ void PhoneGuide::server(Ui& u, RectF a) {
   RectF n{a.x, a.y + 222, w - 14, 74}; box(u, n); words(u, ro::kGuideKeep, {n.x + 14, n.y + 9, n.w - 28, n.h - 14}, 12.6f); words(u, ro::kGuideLike, {a.x + a.w - 214, a.y + 2, 214, 22}, 12.8f, 600); phone_screen(u, {a.x + a.w - 214, a.y + 28, 206, 226}, k);
 }
 void PhoneGuide::road(Ui& u, RectF a) {
-  u.text(ro::kGuideWay, {a.x, a.y, a.w, 26}, 16, 700); const float w = 206; for (int i = 0; i < 4; ++i) { RectF r{a.x, a.y + 34 + float(i) * 66, w, 58}; static const wchar_t g[] = {0xE702, 0xE701, 0xE88A, 0xE88E}; box(u, r, 14, road_ == i); u.c.glyph(g[i], {r.x + 10, r.y + 13, 32, 32}, 21, road_ == i ? u.t.ok : u.t.ink); u.text(ro::kWayName[i], {r.x + 48, r.y + 8, r.w - 54, 22}, 14.5f, 700); u.text(ro::kWaySub[i], {r.x + 48, r.y + 30, r.w - 52, 18}, 11.8f, 500, soft(u.t)); if (road_ != i) u.area(r, ro::kWayName[i], [this, i] { road_ = i; d_.refresh(); }); }
+  u.text(ro::kGuideWay, {a.x, a.y, a.w, 26}, 16, 700); const float w = 206; for (int i = 0; i < 4; ++i) { RectF r{a.x, a.y + 34 + float(i) * 66, w, 58}; static const wchar_t g[] = {0xE702, 0xE701, 0xE88A, 0xE88E}; box(u, r, 14, road_ == i); u.c.glyph(g[i], {r.x + 10, r.y + 13, 32, 32}, 21, road_ == i ? u.t.mark : u.t.ink); u.text(ro::kWayName[i], {r.x + 48, r.y + 8, r.w - 54, 22}, 14.5f, 700); u.text(ro::kWaySub[i], {r.x + 48, r.y + 30, r.w - 52, 18}, 11.8f, 500, soft(u.t)); if (road_ != i) u.area(r, ro::kWayName[i], [this, i] { road_ = i; d_.refresh(); }); }
   RectF p{a.x + w + 14, a.y + 34, a.w - w - 14, 256}; box(u, p); RectF in{p.x + 16, p.y + 12, p.w - 32, p.h - 24}; if (road_ == 0) { bluetooth(u, in); return; }
   float y = in.y; for (int i = 0; i < 3; ++i) y = line(u, i + 1, ro::kWaySteps[road_][i], {in.x, y, in.w, 0}, 52); if (road_ == 2 && d_.open) u.button({in.x, in.y + 164, 170, 34}, ro::kOpenWifi, false, [this] { d_.open(OpenWifi); }); if (road_ > 1) words(u, ro::kWayData, {in.x, in.y + in.h - 34, in.w, 36}, 12);
 }
@@ -55,7 +55,7 @@ void PhoneGuide::bluetooth(Ui& u, RectF a) {
     case Bt::Looking: words(u, ro::kBtLooking, m, 13.5f, 600, u.t.ink, Align::Center); break;
     case Bt::List: if (near_.empty()) { find(); say(ro::kBtNone, u.t.high); break; } u.text(ro::kBtChoose, {m.x, m.y, m.w, 20}, 12.8f, 600); { float x = m.x, n = float(std::min<size_t>(near_.size(), 3)), w = (m.w - 8 * (n - 1)) / n; for (size_t i = 0; i < near_.size() && i < 3; ++i) { u.button({x, m.y + 22, std::min(w, 220.f), 32}, near_[i].name.substr(0, 26), i == 0, [this, at = near_[i].addr] { bt_ = Bt::Waiting; d_.pair(at); d_.refresh(); }); x += std::min(w, 220.f) + 8; } } break;
     case Bt::Waiting: words(u, ro::kBtWait, m, 13.5f, 600, u.t.ink, Align::Center); break;
-    case Bt::Code: u.text(code_, {m.x, m.y + 6, 130, 44}, 30, 800, u.t.ok); words(u, ro::kBtSame, {m.x + 136, m.y, m.w - 136, 20}, 12.8f, 600, u.t.ink); u.button({m.x + 136, m.y + 22, 128, 32}, ro::kBtYes, true, [this] { bt_ = Bt::Waiting; d_.same(true); d_.refresh(); }); u.button({m.x + 272, m.y + 22, 60, 32}, ro::kBtNo, false, [this] { bt_ = Bt::Waiting; d_.same(false); d_.refresh(); }); break;
+    case Bt::Code: u.text(code_, {m.x, m.y + 6, 130, 44}, 30, 800, u.t.mark); words(u, ro::kBtSame, {m.x + 136, m.y, m.w - 136, 20}, 12.8f, 600, u.t.ink); u.button({m.x + 136, m.y + 22, 128, 32}, ro::kBtYes, true, [this] { bt_ = Bt::Waiting; d_.same(true); d_.refresh(); }); u.button({m.x + 272, m.y + 22, 60, 32}, ro::kBtNo, false, [this] { bt_ = Bt::Waiting; d_.same(false); d_.refresh(); }); break;
     case Bt::Paired: find(); say(ro::kBtPaired, u.t.ok); break; case Bt::NoTether: find(); say(ro::kBtTether, u.t.high); break; case Bt::NoRadio: find(); say(ro::kBtNoRadio, u.t.high); break; case Bt::Failed: find(); say(ro::kBtFail, u.t.high); break;
   }
   y = m.y + m.h + 2; line(u, 3, ro::kWaySteps[0][2], {a.x, y, a.w - 156, 0}, 62); if (d_.open) u.button({a.x + a.w - 144, y + 8, 144, 32}, ro::kBtOpen, bt_ == Bt::Paired, [this] { d_.open(OpenBluetooth); }); words(u, ro::kWayData, {a.x, a.y + a.h - 27, a.w, 32}, 11.4f);

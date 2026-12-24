@@ -2,17 +2,18 @@
 #include "core/screen_fit.h"
 #include "core/settings.h"
 using enum PieceKind;
-Theme night(Theme t) { if (t.bright) { t.ink = 0xFFF0F6FF; t.ok = 0x86EBC8FF; t.high = 0xFFC65AFF; t.low = 0xFF8A9AFF; t.accent = 0xFF9CC2FF; t.on = 0x06201CFF; t.bright = false; } return t; }
+Theme night(Theme t) { if (t.bright) { t.ink = 0xFFF0F6FF; t.ok = 0x86EBC8FF; t.high = 0xFFC65AFF; t.low = 0xFF8A9AFF; t.accent = 0xFF9CC2FF; t.on = 0x06201CFF; t.bright = false; t.pick = t.pick2 = t.mark = t.ok; t.on_pick = t.on; } return t; }
 static Theme base_theme(const std::string& id) {
-  if (id == "craciun") return {"craciun", 0xFFFFFFFF, 0x7DF5C3FF, 0xFFD05AFF, 0xFF8A90FF, 0x0B1840FF, 30, L"Segoe UI Variable Display", 0xFFE08AFF, 0x7FB4FFFF, 0x0B1840, .55f, 54, true, false, false, 1};
-  if (id == "spatial") return {"spatial", 0xFFFFFFFF, 0x94F7E2FF, 0xFFDA85FF, 0xFFBAC6FF, 0x2A1B52FF, 30, L"Segoe UI Variable Display", 0xC6B2FFFF, 0x7FE6FFFF, 0x32226A, .72f, 58};
-  if (id == "flori") return {"flori", 0x4A2140FF, 0x0A6E55FF, 0x9A4A00FF, 0xB8143AFF, 0xFFF3F8FF, 30, L"Segoe UI Variable Display", 0xC93A78FF, 0x7A4FD0FF, 0xFFF4F8, .62f, 226, false, false, true, 2, 0xFFFFFFFF};
-  if (id == "jungla") return {"jungla", 0xF4FFE6FF, 0x9DF57AFF, 0xFFD05AFF, 0xFF9A90FF, 0x06231AFF, 28, L"Segoe UI Variable Display", 0xF6DE6AFF, 0x58D6B0FF, 0x06291E, .46f, 62, false, false, false, 3};
-  if (id == "copii") return {"copii", 0x2B2A6BFF, 0x07663DFF, 0x8F3D00FF, 0xAE0F35FF, 0xF4FAFFFF, 34, L"Segoe UI Variable Display", 0x6A3FE0FF, 0xE0457FFF, 0xF2F9FF, .68f, 232, false, false, true, 4, 0xFFFFFFFF};
-  if (id == "jucatori") return {"jucatori", 0xF6F7FBFF, 0x4DFFA0FF, 0xFFC23AFF, 0xFF7A8AFF, 0x0A0B10FF, 2, L"Segoe UI Variable Display", 0xB6FF3BFF, 0x38C6FFFF, 0x0B0C12, .78f, 42, false, true, false, 5};
-  return {"sticla", 0xF4F8FBFF, 0x5CF0D8FF, 0xFFC65AFF, 0xFF6B78FF, 0x0E1E30FF, 30, L"Segoe UI Variable Display"};
+  if (id == "craciun") return {"craciun", 0xFFFFFFFF, 0x5CE97CFF, 0xFFD05AFF, 0xFF8A90FF, 0x0B1840FF, 30, kOurFont, 0xFFE08AFF, 0x7FB4FFFF, 0x0B1840, .55f, 54, true, false, false, 1};
+  if (id == "spatial") return {"spatial", 0xFFFFFFFF, 0x74F08EFF, 0xFFDA85FF, 0xFFBAC6FF, 0x2A1B52FF, 30, kOurFont, 0xC6B2FFFF, 0x7FE6FFFF, 0x32226A, .72f, 58};
+  if (id == "flori") return {"flori", 0x4A2140FF, 0x0A6E55FF, 0x9A4A00FF, 0xB8143AFF, 0xFFF3F8FF, 30, kOurFont, 0xC93A78FF, 0x7A4FD0FF, 0xFFF4F8, .62f, 226, false, false, true, 2, 0xFFFFFFFF};
+  if (id == "jungla") return {"jungla", 0xF4FFE6FF, 0x9DF57AFF, 0xFFD05AFF, 0xFF9A90FF, 0x06231AFF, 28, kOurFont, 0xF6DE6AFF, 0x58D6B0FF, 0x06291E, .46f, 62, false, false, false, 3};
+  if (id == "copii") return {"copii", 0x2B2A6BFF, 0x07663DFF, 0x8F3D00FF, 0xAE0F35FF, 0xF4FAFFFF, 34, kOurFont, 0x6A3FE0FF, 0xE0457FFF, 0xF2F9FF, .68f, 232, false, false, true, 4, 0xFFFFFFFF};
+  if (id == "jucatori") return {"jucatori", 0xF6F7FBFF, 0x4DFFA0FF, 0xFFC23AFF, 0xFF7A8AFF, 0x0A0B10FF, 2, kOurFont, 0xB6FF3BFF, 0x38C6FFFF, 0x0B0C12, .78f, 42, false, true, false, 5};
+  return {"sticla", 0xF4F8FBFF, 0x4CE36AFF, 0xFFC65AFF, 0xFF6B78FF, 0x0E1E30FF, 30, kOurFont};
 }
-Theme find_theme(const std::string& id) { auto t = base_theme(id); t.icons = t.id == "copii" ? "animale" : t.id == "jucatori" ? "led" : t.neon ? "neon" : t.id == "sticla" || t.id == "spatial" ? "sticla" : "hud"; if (t.id == "jucatori") t.second = 0xFF3CC8FF; t.wood = t.id == "copii"; return t; }  // globuri la Crăciun, flori la Flori, frunze la Junglă
+// albastrul e numai la temele unde butoanele erau verde-mentă; celelalte își țin culorile lor
+Theme find_theme(const std::string& id) { auto t = base_theme(id); t.icons = t.id == "copii" ? "animale" : t.id == "jucatori" ? "led" : t.neon ? "neon" : t.id == "sticla" || t.id == "spatial" ? "sticla" : "hud"; if (t.id == "jucatori") t.second = 0xFF3CC8FF; if (t.id != "sticla" && t.id != "spatial" && t.id != "craciun") { t.pick = t.pick2 = t.mark = t.ok; t.on_pick = t.on; } t.wood = t.id == "copii"; if (t.id == "spatial") { t.pick = 0x6E86FFFF; t.pick2 = 0x4B58E6FF; t.mark = 0xAEBBFFFF; } return t; }  // globuri la Crăciun, flori la Flori, frunze la Junglă
 std::vector<Widget> default_layout(Therapy t) {
   Widget g; g.id = "glicemie"; g.rc = {40, 64, 560, 366};
   g.pieces = {{Age, {.05f, .04f, .90f, .09f}, {}}, {Value, {.05f, .14f, .45f, .30f}, {}}, {Delta, {.52f, .15f, .43f, .13f}, {}}, {Predict15, {.52f, .29f, .43f, .13f}, {}}, {Graph, {.05f, .47f, .90f, .49f}, {}}};

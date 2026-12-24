@@ -3,6 +3,7 @@
 #include "app/alarm_rows.h"
 #include "app/pieces.h"
 #include "app/play_pieces.h"
+#include "app/sign.h"
 #include "app/theme_view.h"
 #include "core/help_note.h"
 #include "core/runtime.h"
@@ -28,7 +29,7 @@ Pasted read_address(const std::string& in) {
 static uint32_t soft(const Theme& t) { return with_alpha(t.ink, .78f); }
 static void para(Ui& u, const std::wstring& s, RectF r, float size = 13.5f, Align h = Align::Left, int weight = 500, uint32_t col = 0) { u.c.text(s, r, {size, col ? col : soft(u.t), weight, h, Align::Left, false, true}); }
 static void box(Ui& u, RectF r, float rad = 14) { u.c.fill(r, rad, with_alpha(u.t.ink, .075f)); u.c.stroke(r, rad, with_alpha(u.t.ink, .10f), 1); }
-static void card(Ui& u, RectF r, bool on) { bool hot = u.hot(); u.c.fill(r, 18, on ? with_alpha(u.t.ok, .14f) : with_alpha(u.t.ink, hot ? .12f : .075f)); u.c.stroke(r, 18, on ? u.t.ok : with_alpha(u.t.ink, .14f), on ? 2.f : 1.f); if (!on) return; Pt m{r.x + r.w - 24, r.y + 24}; u.c.circle(m, 10, u.t.ok); Pt p[] = {{m.x - 4.5f, m.y}, {m.x - 1, m.y + 3.5f}, {m.x + 4.8f, m.y - 3.6f}}; u.c.path(p, u.t.on, 1.9f); }
+static void card(Ui& u, RectF r, bool on) { bool hot = u.hot(); u.c.fill(r, 18, on ? with_alpha(u.t.mark, .14f) : with_alpha(u.t.ink, hot ? .12f : .075f)); u.c.stroke(r, 18, on ? u.t.mark : with_alpha(u.t.ink, .14f), on ? 2.f : 1.f); if (!on) return; Pt m{r.x + r.w - 24, r.y + 24}; u.c.circle(m, 10, u.t.pick); Pt p[] = {{m.x - 4.5f, m.y}, {m.x - 1, m.y + 3.5f}, {m.x + 4.8f, m.y - 3.6f}}; u.c.path(p, u.t.on_pick, 1.9f); }
 void FirstRun::tested(const FetchResult& r) {
   busy_ = false; big_.clear(); result_ok_ = has_data(r.status) && r.status != FetchStatus::SecretRejected; const int64_t here = laptop_now_ms(), now = r.server_ms ? r.server_ms : utc_now_ms(); const bool wrong = r.server_ms && std::llabs(r.server_ms - here) > 2 * kMinute + 30'000;
   if (r.status == FetchStatus::Offline) result_ = ro::kSetOffline; else if (r.status == FetchStatus::Denied) { want_key_ = true; result_ = d_.has_key() ? ro::kSetBadKey : ro::kSetNeedKey; } else if (r.status == FetchStatus::SecretRejected) { want_key_ = true; result_ = ro::kSetBadKey; } else if (r.status == FetchStatus::BadResponse) result_ = ro::kSetBadPage;
@@ -37,7 +38,7 @@ void FirstRun::tested(const FetchResult& r) {
 }
 bool FirstRun::can_continue() const { return step_ == Source ? by_phone_ ? guide_.can_next() || guide_.ok() : !busy_ && !s_.ns_url.empty() : step_ == Terms ? accepted_ : step_ == Alarms ? thresholds_ok(s_.alarms) : true; }
 void FirstRun::go(int n) { if (step_ == Terms && n > Terms) s_.terms = ro::kTerms; step_ = s_.setup_step = n; result_.clear(); big_.clear(); result_ok_ = false; own_values_ = false; d_.save(s_); }
-void FirstRun::finish() { if (step_ == Terms) s_.terms = ro::kTerms; s_.setup_done = true; s_.setup_step = 0; d_.save(s_); d_.done(s_); }
+void FirstRun::finish() { if (step_ == Terms) s_.terms = ro::kTerms; if (step_ == Ready) s_.news.asked = true; s_.setup_done = true; s_.setup_step = 0; d_.save(s_); d_.done(s_); }
 void FirstRun::address(const std::string& v) { auto p = read_address(v); s_.ns_url = p.url; if (!p.key.empty()) d_.save_key(p.key); result_.clear(); big_.clear(); result_ok_ = false; }
 void FirstRun::tryout() { if (busy_ || s_.ns_url.empty()) return; busy_ = true; result_.clear(); big_.clear(); d_.test(s_.ns_url); d_.refresh(); }
 void FirstRun::hello(Ui& u) {
@@ -46,7 +47,7 @@ void FirstRun::hello(Ui& u) {
 }
 void FirstRun::terms(Ui& u) {
   for (int i = 0; i < 6; ++i) { RectF r{40 + float(i % 2) * 416, 182 + float(i / 2) * 112, 404, 104}; box(u, r); Pt m{r.x + 27, r.y + 25}; u.c.circle(m, 12.5f, with_alpha(u.t.high, .95f)); u.text(std::to_wstring(i + 1), {m.x - 14, m.y - 12, 28, 24}, 14, 800, 0x14202FFF, Align::Center); u.text(std::wstring(ro::kTermsHead[i]), {r.x + 50, r.y + 12, r.w - 62, 26}, 15, 700); para(u, std::wstring(ro::kTermsText[i]), {r.x + 50, r.y + 39, r.w - 64, 62}, 12.8f); }
-  RectF q{40, 520, 820, 38}; u.c.fill(q, 12, with_alpha(accepted_ ? u.t.ok : u.t.high, .13f)); u.c.stroke(q, 12, accepted_ ? with_alpha(u.t.ok, .8f) : u.t.high, 1.4f); u.toggle({q.x + 18, q.y + 2, q.w - 36, 34}, ro::kTermsAgree, accepted_, [this](bool v) { accepted_ = v; d_.refresh(); });
+  RectF q{40, 520, 820, 38}; u.c.fill(q, 12, with_alpha(accepted_ ? u.t.mark : u.t.high, .13f)); u.c.stroke(q, 12, accepted_ ? with_alpha(u.t.mark, .8f) : u.t.high, 1.4f); u.toggle({q.x + 18, q.y + 2, q.w - 36, 34}, ro::kTermsAgree, accepted_, [this](bool v) { accepted_ = v; d_.refresh(); });
 }
 static void draw_way(Canvas& c, const Theme& t, Therapy w0, Pt o) {  // stilou, pompă, pastilă
   constexpr float k = .82f; auto X = [&](float x) { return o.x + x * k; }; auto Y = [&](float y) { return o.y + y * k; }; auto f = [&](float x, float y, float w, float h, float r, uint32_t q) { c.fill({X(x), Y(y), w * k, h * k}, r * k, q); }; uint32_t a = 0x4FA8FFFF, w = t.bright ? 0x8FA3B8FF : 0xF4F8FCFF, d = 0x33475EFF;
@@ -86,16 +87,17 @@ void FirstRun::looks(Ui& u) {
   pics_.wear(s_); theme_cards(u, {55, 188, 790, 0}, s_.theme, pics_, [this](const std::string& id) { pick_theme(s_, id, today()); wear_colors(s_); d_.refresh(); }, nullptr); color_chips(u, {150, 464, 600, 40}, colors_of(s_), [this](const std::string& c, bool) { set_colors(s_, c); wear_colors(s_); d_.refresh(); });
 }
 void FirstRun::ready(Ui& u) {
-  struct { const wchar_t *a, *b; } v[] = {{ro::kReady1, ro::kReady1How}, {ro::kReady2, ro::kReady2How}, {ro::kReady3, ro::kReady3How}}; for (int i = 0; i < 3; ++i) { RectF r{55 + float(i) * 270, 204, 250, 186}; box(u, r, 18); Pt m{r.x + r.w / 2, r.y + 50}; if (i == 0) { u.c.ring(m, 30, u.t.ok, 5); u.text(L"142", {m.x - 40, m.y - 17, 80, 34}, 20, 750, u.t.ok, Align::Center); } else if (i == 1) { u.c.circle(m, 30, 0xDB3A33FF); hand_sign(u.c, m, 1.45f, 0xFFFFFFFF); } else { static const wchar_t* keys[] = {L"Ctrl", L"Alt", L"B"}; float w[] = {52, 46, 38}, x = m.x - 76; for (int k = 0; k < 3; ++k) { RectF q{x, m.y - 17, w[k], 34}; u.c.fill(q, 8, with_alpha(u.t.ink, .14f)); u.c.stroke(q, 8, with_alpha(u.t.ink, .22f), 1); u.text(keys[k], q, 14, 650, 0, Align::Center); x += w[k] + 8; } }
-    u.text(v[i].a, {r.x + 10, r.y + 94, r.w - 20, 24}, 15.5f, 700, 0, Align::Center); para(u, v[i].b, {r.x + 18, r.y + 120, r.w - 36, 62}, 13, Align::Center); }
-  if (d_.autostart && d_.set_autostart) { box(u, {55, 406, 790, 66}); u.toggle({73, 408, 754, 36}, ro::kAutostartAsk, d_.autostart(), [this](bool v) { d_.set_autostart(v); d_.refresh(); }, ro::kAutostart); u.text(ro::kAutostartHow, {73, 442, 690, 22}, 12.5f, 500, soft(u.t)); } para(u, ro::kDeskSwapHow, {55, 486, 790, 60}, 13);
+  struct { const wchar_t *a, *b; } v[] = {{ro::kReady1, ro::kReady1How}, {ro::kReady2, ro::kReady2How}, {ro::kReady3, ro::kReady3How}}; for (int i = 0; i < 3; ++i) { RectF r{55 + float(i) * 270, 190, 250, 178}; box(u, r, 18); Pt m{r.x + r.w / 2, r.y + 44}; if (i == 0) { u.c.ring(m, 30, u.t.ok, 5); u.text(L"142", {m.x - 40, m.y - 17, 80, 34}, 20, 750, u.t.ok, Align::Center); } else if (i == 1) { u.c.circle(m, 30, 0xDB3A33FF); hand_sign(u.c, m, 1.45f, 0xFFFFFFFF); } else { static const wchar_t* keys[] = {L"Ctrl", L"Alt", L"B"}; float w[] = {52, 46, 38}, x = m.x - 76; for (int k = 0; k < 3; ++k) { RectF q{x, m.y - 17, w[k], 34}; u.c.fill(q, 8, with_alpha(u.t.ink, .14f)); u.c.stroke(q, 8, with_alpha(u.t.ink, .22f), 1); u.text(keys[k], q, 14, 650, 0, Align::Center); x += w[k] + 8; } }
+    u.text(v[i].a, {r.x + 10, r.y + 86, r.w - 20, 24}, 15.5f, 700, 0, Align::Center); para(u, v[i].b, {r.x + 18, r.y + 112, r.w - 36, 62}, 13, Align::Center); }
+  if (d_.autostart && d_.set_autostart) { box(u, {55, 380, 790, 62}); u.toggle({73, 381, 754, 36}, ro::kAutostartAsk, d_.autostart(), [this](bool v) { d_.set_autostart(v); d_.refresh(); }, ro::kAutostart); u.text(ro::kAutostartHow, {73, 414, 690, 22}, 12.5f, 500, soft(u.t)); }
+  box(u, {55, 450, 790, 62}); u.toggle({73, 451, 754, 36}, ro::kNewsOn, s_.news.on, [this](bool v) { s_.news = {v, true, 0}; d_.refresh(); }); u.text(ro::kNewsShort, {73, 484, 690, 22}, 12.5f, 500, soft(u.t)); para(u, ro::kDeskSwapHow, {55, 520, 790, 44}, 13);
 }
 void FirstRun::build(Ui& u) {
   struct { const wchar_t *a, *b; wchar_t g; uint32_t c; } head[] = {{ro::kHelloQ, ro::kHelloSub, 0, 0x16B8A0FF}, {ro::kTermsQ, ro::kTermsSub, 0xE7BA, 0xD9822BFF}, {ro::kHow, ro::kHowSub, 0xE95E, 0x3B8BF0FF}, {ro::kSource, by_phone_ ? ro::kSourcePhoneSub : ro::kSourceSub, by_phone_ ? wchar_t(0xE8EA) : wchar_t(0xE774), 0x2FA36BFF}, {ro::kNumbersQ, ro::kNumbersSub, 0xE9D9, 0x16A5B8FF}, {ro::kAlarmsQ, ro::kAlarmsSub, 0xEA8F, 0xE0912AFF}, {ro::kPersonQ, ro::kPersonSub, 0xE77B, 0x8A63E0FF}, {ro::kThemeQ, ro::kThemeSub, 0xE790, 0xD65A9BFF}, {ro::kReadyQ, ro::kReadySub, 0xE73E, 0x2FA36BFF}};
-  auto& q = head[step_]; RectF tile{kFirstW / 2 - 28, 26, 56, 56}; u.c.fill(tile, 14, q.c); u.c.fill({tile.x, tile.y, tile.w, tile.h / 2}, 14, 0xFFFFFF1C); u.c.stroke(tile, 14, 0xFFFFFF38, 1); if (q.g) u.c.glyph(q.g, tile, 28, 0xFFFFFFFF); else { Pt m{kFirstW / 2, 54}; u.c.arc(m, 16, .125f + .5f, .75f, 0xFFFFFFFF, 4.4f); u.c.circle(m, 4.6f, 0xFFFFFFFF); }
+  auto& q = head[step_]; RectF tile{kFirstW / 2 - 28, 26, 56, 56}; if (!q.g) draw_logo(u.c, tile); else { u.c.fill(tile, 14, q.c); u.c.fill({tile.x, tile.y, tile.w, tile.h / 2}, 14, 0xFFFFFF1C); u.c.stroke(tile, 14, 0xFFFFFF38, 1); u.c.glyph(q.g, tile, 28, 0xFFFFFFFF); }
   u.text(q.a, {40, 92, kFirstW - 80, 36}, 25, 700, 0, Align::Center); para(u, q.b, {140, 130, kFirstW - 280, 46}, 14.5f, Align::Center);
   void (FirstRun::* page[])(Ui&) = {&FirstRun::hello, &FirstRun::terms, &FirstRun::insulin, &FirstRun::source, &FirstRun::numbers, &FirstRun::alarms, &FirstRun::person, &FirstRun::looks, &FirstRun::ready}; (this->*page[step_])(u);
-  const float y = 584; u.c.line({0, 566}, {kFirstW, 566}, with_alpha(u.t.ink, .12f), 1); if (!one_) { for (int i = 0; i < kPages; ++i) u.c.circle({kFirstW / 2 + (float(i) - (kPages - 1) / 2.f) * 16, y + 18}, i == step_ ? 4.6f : 3.4f, i == step_ ? u.t.ok : with_alpha(u.t.ink, i < step_ ? .60f : .24f)); if (step_ > 0) u.button({32, y, 120, 36}, ro::kBackStep, false, [this] { go(step_ - 1); d_.refresh(); }); }
+  const float y = 584; u.c.line({0, 566}, {kFirstW, 566}, with_alpha(u.t.ink, .12f), 1); if (!one_) { for (int i = 0; i < kPages; ++i) u.c.circle({kFirstW / 2 + (float(i) - (kPages - 1) / 2.f) * 16, y + 18}, i == step_ ? 4.6f : 3.4f, i == step_ ? u.t.mark : with_alpha(u.t.ink, i < step_ ? .60f : .24f)); if (step_ > 0) u.button({32, y, 120, 36}, ro::kBackStep, false, [this] { go(step_ - 1); d_.refresh(); }); }
   bool last = one_ || step_ == Ready, trying = step_ == Source && !(by_phone_ ? guide_.ok() : result_ok_); auto on = [this, last] { if (last) finish(); else { go(step_ + 1); d_.refresh(); } }; if (trying) u.button({kFirstW - 32 - 140 - 132, y, 120, 36}, ro::kLater, false, on);
   u.button({kFirstW - 32 - 140, y, 140, 36}, trying ? by_phone_ ? guide_.busy() ? ro::kTrying : guide_.step() == PhoneGuide::Find ? ro::kFindPhone : ro::kNextStep : busy_ ? ro::kTrying : ro::kTry : last ? one_ ? ro::kDone : ro::kFinish : ro::kContinue, true, !can_continue() ? nullptr : trying ? std::function<void()>([this] { if (by_phone_) guide_.next(); else tryout(); }) : std::function<void()>(on));
 }

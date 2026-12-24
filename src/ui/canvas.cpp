@@ -36,11 +36,15 @@ const wchar_t* font_here(const std::wstring& n) {
   static std::mutex lock; static std::map<std::wstring, std::wstring> known; std::lock_guard k(lock); if (auto i = known.find(n); i != known.end()) return i->second.c_str(); static const bool old = GetEnvironmentVariableW(L"DL_WIN10", nullptr, 0) > 0;  // DL_WIN10: numai pentru probe
   bool fresh = n.starts_with(L"Segoe UI Variable") || n == L"Segoe Fluent Icons" || n.starts_with(L"Cascadia"); auto use = n; if ((old && fresh) || !has_font(n)) use = n == L"Segoe Fluent Icons" ? L"Segoe MDL2 Assets" : n.starts_with(L"Cascadia") ? L"Consolas" : L"Segoe UI"; return known.emplace(n, use).first->second.c_str();
 }
+// Scrisul nostru: „Text” la mărimi mici, unde literele au loc între ele, „Display” la titluri și cifre; grosimea coboară o treaptă, ca scrisul să fie fin și clar
+static bool ours(std::wstring_view n) { return n == L"GlycoGlass"; }
+static const wchar_t* cut_for(const std::wstring& n, float size) { return font_here(!ours(n) ? n : size < 11.5f ? L"Segoe UI Variable Small" : size < 21 ? L"Segoe UI Variable Text" : L"Segoe UI Variable Display"); }
+static int fine_weight(std::wstring_view n, const TextStyle& t) { if (!ours(n)) return t.weight; return t.weight >= 780 ? 700 : t.weight >= 640 ? 600 : t.weight >= 580 ? 500 : t.weight >= 500 ? 400 : t.weight; }
 struct Canvas::Impl {
   std::shared_ptr<Fact> f_ = fact(); int w, h; float s; std::wstring font; com_ptr<IWICBitmap> bmp; com_ptr<ID2D1RenderTarget> rt; com_ptr<ID2D1SolidColorBrush> br; bool open = true; std::vector<D2D1_MATRIX_3X2_F> places;
   ID2D1SolidColorBrush* b(uint32_t c) { c = toned(c); br->SetColor(D2D1::ColorF((c >> 24) / 255.f, (c >> 16 & 255) / 255.f, (c >> 8 & 255) / 255.f, (c & 255) / 255.f)); return br.get(); }
   com_ptr<IDWriteTextLayout> layout(const std::wstring& t, const TextStyle& st, float mw, float mh) {
-    com_ptr<IDWriteTextFormat> f; check_hresult(f_->dw->CreateTextFormat(font_here(st.font ? std::wstring(st.font) : font), nullptr, DWRITE_FONT_WEIGHT(st.weight), DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, st.size, L"ro-RO", f.put()));
+    com_ptr<IDWriteTextFormat> f; check_hresult(f_->dw->CreateTextFormat(cut_for(st.font ? std::wstring(st.font) : font, st.size), nullptr, DWRITE_FONT_WEIGHT(fine_weight(st.font ? std::wstring_view(st.font) : std::wstring_view(font), st)), DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, st.size, L"ro-RO", f.put()));
     f->SetWordWrapping(st.wrap ? DWRITE_WORD_WRAPPING_WRAP : DWRITE_WORD_WRAPPING_NO_WRAP);
     f->SetTextAlignment(st.h == Align::Left ? DWRITE_TEXT_ALIGNMENT_LEADING : st.h == Align::Right ? DWRITE_TEXT_ALIGNMENT_TRAILING : DWRITE_TEXT_ALIGNMENT_CENTER);
     f->SetParagraphAlignment(st.v == Align::Left ? DWRITE_PARAGRAPH_ALIGNMENT_NEAR : st.v == Align::Right ? DWRITE_PARAGRAPH_ALIGNMENT_FAR : DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
