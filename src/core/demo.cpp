@@ -6,7 +6,7 @@
 static int wave(double m) { return int(std::lround(118 + 26 * std::sin(m / 70.0) + 9 * std::sin(m / 23.0))); }
 static int value(const std::string& s, double m) {
   auto from = [&](double v, double k) { double x = v + k * m; return int(std::lround(m < -75 ? wave(m) : m < -45 ? wave(m) + (x - wave(m)) * (m + 75) / 30 : x)); };
-  if (s == "steady" || s == "versiune") return m > 0 ? int(std::lround(142 - 14 * std::sin(m / 40.0))) : from(142, -0.8);
+  if (s == "steady" || s == "versiune") return m > 0 ? int(std::lround(104 - 9 * std::sin(m / 40.0))) : from(104, -0.8);
   if (s == "falling") return std::max(62, from(98, -2.6));
   if (s == "low") return m > 0 ? int(std::lround(std::min(96.0, 66 + std::max(0.0, m - 8) * 1.4))) : from(66, -1.2);
   if (s == "very_low") return m > 0 ? int(std::lround(std::min(98.0, 49 + std::max(0.0, m - 6) * 1.7))) : from(49, -1.6);

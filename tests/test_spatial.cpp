@@ -13,7 +13,7 @@
 #include <cmath>
 #include <fstream>
 static const int64_t N = 1'798'030'000'000; static const Day D{2027, 3, 1}; static const RectI kDesk{0, 28, 1536, 932};
-static Snapshot demo() { auto r = demo_fetch("steady", N, N - 86'400'000, N); Snapshot n; n.last24h = r.readings; n.extras = r.extras; n.source = r.status; n.delta = delta5(n.last24h); n.predict = 130; return n; }
+static Snapshot demo() { auto r = demo_fetch("steady", N, N - 86'400'000, N); Snapshot n; n.last24h = r.readings; n.extras = r.extras; n.source = r.status; n.delta = delta5(n.last24h); n.predict = 92; return n; }
 static bool apart(RectI a, RectI b) { return a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h; }
 TEST(spatial_layout_fits) { for (auto a : {kDesk, RectI{0, 28, 1536, 884}, RectI{0, 28, 1920, 1052}, RectI{0, 28, 1280, 692}, RectI{0, 28, 1366, 740}, RectI{0, 28, 2560, 1412}}) for (auto t : {Therapy::Pens, Therapy::None}) { auto v = spatial_layout(t, a); CHECK(v.size() == 4); for (size_t i = 0; i < v.size(); ++i) { auto& r = v[i].rc; CHECK(r.x >= a.x + 100 && r.y >= a.y && r.x + r.w <= a.x + a.w && r.y + r.h <= a.y + a.h - 60); for (size_t k = 0; k < i; ++k) CHECK(apart(r, v[k].rc)); } } }
 TEST(spatial_keeps_every_figure_and_button) {  // tot ce era pe HUD se găsește și aici

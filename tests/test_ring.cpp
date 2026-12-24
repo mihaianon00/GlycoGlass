@@ -9,7 +9,7 @@
 #include "core/strings_ro.h"
 #include "core/trend.h"
 static constexpr int64_t N = 1'798'000'000'000; static const RectI kDesk{0, 0, 1536, 960};
-static Snapshot demo() { auto r = demo_fetch("steady", N, N - 86'400'000, N); Snapshot n; n.last24h = r.readings; n.extras = r.extras; n.source = r.status; n.delta = delta5(n.last24h); n.predict = 130; return n; }
+static Snapshot demo() { auto r = demo_fetch("steady", N, N - 86'400'000, N); Snapshot n; n.last24h = r.readings; n.extras = r.extras; n.source = r.status; n.delta = delta5(n.last24h); n.predict = 92; return n; }
 static Settings ringed() { Settings s; s.theme = "jucatori"; s.widgets = ring_layout(Therapy::Pens, kDesk); s.layout = "jucatori"; return s; }
 static bool apart(RectI a, RectI b) { return a.x >= b.x + b.w || b.x >= a.x + a.w || a.y >= b.y + b.h || b.y >= a.y + a.h; }
 TEST(ring_layout_fits_every_screen) { for (auto a : {kDesk, RectI{0, 0, 1536, 912}, RectI{0, 0, 1920, 1080}, RectI{0, 0, 1280, 720}, RectI{0, 0, 1366, 768}}) for (auto t : {Therapy::Pens, Therapy::Pump, Therapy::None}) { auto v = ring_layout(t, a); CHECK(v.size() == 5); for (size_t i = 0; i < v.size(); ++i) { auto& r = v[i].rc; CHECK(r.x >= 0 && r.y >= 0 && r.x + r.w <= a.w && r.y + r.h <= a.h - 60); for (size_t k = 0; k < i; ++k) CHECK(apart(r, v[k].rc)); for (auto& p : v[i].pieces) CHECK(p.rc.x + p.rc.w <= 1.001f && p.rc.y + p.rc.h <= 1.001f); } } }
